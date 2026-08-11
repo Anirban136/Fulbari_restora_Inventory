@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
-    "start": "DATABASE_URL=\"postgresql://postgres.qhenvqyaksynenijedeb:Fulbari@2026@aws-1-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true\" DIRECT_URL=\"postgresql://postgres.qhenvqyaksynenijedeb:Fulbari@2026@aws-1-ap-northeast-1.pooler.supabase.com:5432/postgres\" next start",
+    "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate"
   },
