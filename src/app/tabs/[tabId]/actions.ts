@@ -28,7 +28,8 @@ export async function addTabItem(tabId: string, menuItemId: string, price: numbe
     data: { totalAmount: { increment: price * forcedQuantity } }
   })
 
-  revalidatePath(`/tabs/${tabId}`)
+  // Return item so client can sync ID if needed
+  return existingItem || await prisma.tabItem.findFirst({ where: { tabId, menuItemId, isBox } })
 }
 
 export async function removeTabItem(tabItemId: string, tabId: string, priceDesc: number) {
@@ -39,7 +40,7 @@ export async function removeTabItem(tabItemId: string, tabId: string, priceDesc:
     data: { totalAmount: { decrement: priceDesc } }
   })
 
-  revalidatePath(`/tabs/${tabId}`)
+  return true
 }
 
 export async function adjustTabItemQuantity(tabItemId: string, tabId: string, delta: number, pricePerUnit: number) {
@@ -66,7 +67,7 @@ export async function adjustTabItemQuantity(tabItemId: string, tabId: string, de
     data: { totalAmount: { increment: pricePerUnit * appliedDelta } }
   })
 
-  revalidatePath(`/tabs/${tabId}`)
+  return true
 }
 
 export async function updateTabItemQuantity(tabItemId: string, tabId: string, newQuantity: number, pricePerUnit: number) {
@@ -92,7 +93,7 @@ export async function updateTabItemQuantity(tabItemId: string, tabId: string, ne
     })
   }
 
-  revalidatePath(`/tabs/${tabId}`)
+  return true
 }
 
 

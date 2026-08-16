@@ -7,25 +7,26 @@ import { Banknote, CreditCard, SplitSquareHorizontal, Receipt, Printer, CheckCir
 import { PrintReceiptButton } from "@/components/PrintReceiptButton"
 import { toast } from "sonner"
 import { closeTab, assignTokenToTab } from "./actions"
+import { usePos } from "./PosContext"
 
 interface CheckoutSidebarProps {
   tabId: string
-  totalAmount: number
   totalPaid: number
   isCafe: boolean
   outletName: string
   tokenNumber: number | null
   tableName: string | null
   customerName: string | null
-  items: any[]
 }
 
 const BILL_KEY = (tabId: string) => `bill_generated_${tabId}`
 
 export function CheckoutSidebar({
-  tabId, totalAmount, totalPaid, isCafe,
-  outletName, tokenNumber, tableName, customerName, items
+  tabId, totalPaid, isCafe,
+  outletName, tokenNumber, tableName, customerName
 }: CheckoutSidebarProps) {
+  const { cartItems: items, totalAmount } = usePos()
+
   // Initialise from localStorage so state survives back-navigation
   const [billGenerated, setBillGenerated] = useState<boolean>(() => {
     if (typeof window === "undefined") return false

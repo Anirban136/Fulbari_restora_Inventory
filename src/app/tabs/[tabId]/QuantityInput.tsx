@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useTransition } from "react"
-import { updateTabItemQuantity } from "./actions"
+import { usePos } from "./PosContext"
 import { cn } from "@/lib/utils"
 import { Loader2 } from "lucide-react"
 
@@ -12,6 +12,7 @@ interface QuantityInputProps {
 }
 
 export function QuantityInput({ item, tabId, isCafe }: QuantityInputProps) {
+  const { updateQuantity, isPending: globalPending } = usePos()
   const [isPending, startTransition] = useTransition()
   const [localQty, setLocalQty] = useState(item.quantity)
 
@@ -23,9 +24,9 @@ export function QuantityInput({ item, tabId, isCafe }: QuantityInputProps) {
   const syncQuantity = (newQty: number) => {
     if (isNaN(newQty) || newQty === item.quantity || newQty <= 0) return
 
-    startTransition(async () => {
+    startTransition(() => {
       try {
-        await updateTabItemQuantity(item.id, tabId, newQty, item.priceAtTime)
+        updateQuantity(item.id, newQty, item.priceAtTime)
       } catch (err) {
         console.error("Failed to update quantity:", err)
         setLocalQty(item.quantity) // Revert on error
@@ -71,7 +72,7 @@ export function QuantityInput({ item, tabId, isCafe }: QuantityInputProps) {
           "px-1 py-0.5 font-black text-sm min-w-[1.5rem] text-center transition-colors bg-transparent border-none outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
           isCafe ? "text-orange-400" : "text-sky-400",
           (item.isPaid) && "opacity-50 cursor-not-allowed",
-          isPending && "animate-pulse"
+          (isPending || globalPending) && "animate-pulse"
         )}
       />
       {isPending && (
