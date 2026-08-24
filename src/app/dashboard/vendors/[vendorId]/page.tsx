@@ -7,6 +7,7 @@ import Link from "next/link"
 import { formatDateIST, formatTimeIST } from "@/lib/utils"
 import { PayVendorDialog } from "../../inventory/PayVendorDialog"
 import { AddManualBillDialog } from "../../inventory/AddManualBillDialog"
+import { EditManualBillDialog } from "../../inventory/EditManualBillDialog"
 import {
   ArrowLeft, Phone, MapPin, Mail, IndianRupee,
   ShoppingCart, Wallet, Scale, Hash,
@@ -56,7 +57,8 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
     debit: number,  // money we owe (purchase)
     credit: number, // money we paid
     user: string,
-    notes?: string
+    notes?: string,
+    isManualBill?: boolean
   }
 
   const timeline: TimelineEntry[] = []
@@ -99,7 +101,8 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
         debit: amount,
         credit: 0,
         user: entry.User.name,
-        notes: entry.notes || undefined
+        notes: entry.notes || undefined,
+        isManualBill: isManualAdjustment
       })
     } else if (entry.type === "WASTE") {
       timeline.push({
@@ -340,6 +343,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
                         <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Debit (₹)</TableHead>
                         <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Credit (₹)</TableHead>
                         <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Balance (₹)</TableHead>
+                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 w-12"></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -420,6 +424,17 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
                             <span className={`text-sm font-black ${entry.balance > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                               {entry.balance > 0 ? '' : '-'}₹{Math.abs(entry.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                             </span>
+                          </TableCell>
+                          
+                          {/* Actions */}
+                          <TableCell className="px-4 py-4 text-right">
+                            {entry.isManualBill && (
+                              <EditManualBillDialog 
+                                ledgerId={entry.id} 
+                                currentAmount={entry.debit} 
+                                currentDescription={entry.description} 
+                              />
+                            )}
                           </TableCell>
                         </TableRow>
                       ))}

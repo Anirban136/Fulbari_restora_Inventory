@@ -482,3 +482,63 @@ export async function adjustOutletStock(data: FormData) {
   revalidatePath("/dashboard/stores")
   revalidatePath("/dashboard/inventory/dispatch")
 }
+
+export async function editManualBill(data: FormData) {
+  const session = await getServerSession(authOptions)
+  if (!session || (session.user.role !== "OWNER" && session.user.role !== "INV_MANAGER" && session.user.role !== "ADMIN")) {
+    throw new Error("Unauthorized")
+  }
+
+  const ledgerId = data.get("ledgerId") as string
+  const amountStr = data.get("amount") as string
+  const notes = data.get("notes") as string || "Manual Bill Entry"
+  const amount = parseFloat(amountStr)
+
+  if (!ledgerId || isNaN(amount) || amount <= 0) {
+    throw new Error("Invalid bill data")
+  }
+
+  const entry = await prisma.inventoryLedger.findUnique({
+    where: { id: ledgerId }
+  })
+
+  if (!entry || entry.itemId !== "manual_adjustment_item") {
+    throw new Error("Invalid manual bill entry")
+  }
+
+  await prisma.inventoryLedger.update({
+    where: { id: ledgerId },
+    data: {
+      notes: `${notes} Cost=${amount}`,
+    }
+  })
+
+  revalidatePath("/dashboard/vendors")
+}
+
+export async function deleteManualBill(data: FormData) {
+  const session = await getServerSession(authOptions)
+  if (!session || (session.user.role !== "OWNER" && session.user.role !== "INV_MANAGER" && session.user.role !== "ADMIN")) {
+    throw new Error("Unauthorized")
+  }
+
+  const ledgerId = data.get("ledgerId") as string
+
+  if (!ledgerId) {
+    throw new Error("Invalid ledger ID")
+  }
+
+  const entry = await prisma.inventoryLedger.findUnique({
+    where: { id: ledgerId }
+  })
+
+  if (!entry || entry.itemId !== "manual_adjustment_item") {
+    throw new Error("Invalid manual bill entry")
+  }
+
+  await prisma.inventoryLedger.delete({
+    where: { id: ledgerId }
+  })
+
+  revalidatePath("/dashboard/vendors")
+}
