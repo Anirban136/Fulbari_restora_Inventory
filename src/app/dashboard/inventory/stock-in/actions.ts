@@ -99,3 +99,48 @@ export async function logStockIn(data: FormData) {
     return { error: "Failed to log intake. Please try again." }
   }
 }
+
+export async function editStockInPrice(data: FormData) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session || (session.user.role !== "OWNER" && session.user.role !== "INV_MANAGER")) {
+      throw new Error("Unauthorized")
+    }
+
+    const ledgerId = data.get("ledgerId") as string
+    const newCostStr = data.get("newCost") as string
+    const newCost = parseFloat(newCostStr)
+
+    if (!ledgerId || isNaN(newCost) || newCost < 0) {
+      return { error: "Invalid cost data provided." }
+    }
+
+    const ledger = await prisma.inventoryLedger.findUnique({
+      where: { id: ledgerId }
+    })
+
+    if (!ledger || ledger.type !== "STOCK_IN") {
+      return { error: "Invalid transaction record." }
+    }
+
+    let updatedNotes = ledger.notes || ""
+    if (updatedNotes.includes("Cost=")) {
+      updatedNotes = updatedNotes.replace(/Cost=[\d.]+/, `Cost=${newCost.toFixed(4)}`)
+    } else {
+      updatedNotes = updatedNotes.trim() + ` Cost Info: Cost=${newCost.toFixed(4)}.`
+    }
+
+    await prisma.inventoryLedger.update({
+      where: { id: ledgerId },
+      data: { notes: updatedNotes }
+    })
+
+    revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/vendors") // since vendor balances may change
+    return { success: true }
+  } catch (error) {
+    console.error("Edit Stock In Price Error:", error)
+    return { error: "Failed to update price. Please try again." }
+  }
+}

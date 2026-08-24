@@ -11,6 +11,8 @@ import { Truck, Search, Undo2, History } from "lucide-react"
 import { StockInForm } from "./StockInForm"
 import { StockIntakeTabs } from "./StockIntakeTabs"
 import { BulkStockManager } from "@/components/BulkStockManager"
+import { ExportStockInButton } from "../ExportStockInButton"
+import { EditStockInPriceDialog } from "./EditStockInPriceDialog"
 import {
   Table,
   TableBody,
@@ -29,6 +31,12 @@ import {
 } from "@/components/ui/dialog"
 import { formatTimeIST, formatDateIST } from "@/lib/utils"
 import { HeroHeader } from "@/components/ui/hero-header"
+
+function extractUnitCost(notes: string | null): number {
+  if (!notes) return 0
+  const match = notes.match(/Cost=([\d.]+)/)
+  return match ? parseFloat(match[1]) : 0
+}
 
 export default async function StockInPage() {
   const session = await getServerSession(authOptions)
@@ -54,6 +62,11 @@ export default async function StockInPage() {
         subtitle="Log new warehouse deliveries and update central inventory."
         badgeText="Inbound"
         icon={<Truck className="w-6 h-6 text-foreground" />}
+        sideComponent={
+          <div className="flex items-center">
+            <ExportStockInButton />
+          </div>
+        }
         colorGradient="from-emerald-500/50 to-teal-500"
       />
 
@@ -99,6 +112,7 @@ export default async function StockInPage() {
                     <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-muted/20 dark:bg-black/40 sticky top-0 z-20">Date / Time</TableHead>
                     <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-muted/20 dark:bg-black/40 sticky top-0 z-20">Item</TableHead>
                     <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-muted/20 dark:bg-black/40 sticky top-0 z-20 text-right">Qty In</TableHead>
+                    <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-muted/20 dark:bg-black/40 sticky top-0 z-20 text-right">Unit Rate (₹)</TableHead>
                     <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-muted/20 dark:bg-black/40 sticky top-0 z-20">Received By</TableHead>
                     {isOwner && (
                       <TableHead className="font-bold text-muted-foreground uppercase tracking-widest text-[10px] h-12 bg-black/40 sticky top-0 z-20 text-center">Revert</TableHead>
@@ -136,6 +150,22 @@ export default async function StockInPage() {
                               </span>
                             )}
                           </span>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <span className="font-bold text-foreground">
+                              {extractUnitCost(log.notes).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
+                            </span>
+                            {(isOwner || session?.user?.role === "INV_MANAGER") && (
+                              <EditStockInPriceDialog 
+                                ledgerId={log.id} 
+                                itemName={log.Item.name} 
+                                quantity={log.quantity}
+                                unit={log.Item.piecesPerBox ? 'pcs' : log.Item.unit}
+                                currentRate={extractUnitCost(log.notes)}
+                              />
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm font-medium">{log.User.name}</TableCell>
                         {isOwner && (
