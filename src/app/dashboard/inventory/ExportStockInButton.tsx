@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { FileText, Loader2, Calendar, X, ClipboardList } from "lucide-react"
+import { FileText, Loader2, Calendar, X, ClipboardList, FileSpreadsheet } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -19,7 +19,8 @@ import { generateInventoryReportPDF } from "@/lib/report-generator"
 
 export function ExportStockInButton() {
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(false)
+  const [loadingPdf, setLoadingPdf] = useState(false)
+  const [loadingCsv, setLoadingCsv] = useState(false)
 
   // Default date calculations
   const getThirtyDaysAgo = () => {
@@ -52,7 +53,7 @@ export function ExportStockInButton() {
     }))
   }
 
-  const handleExport = async (e: React.FormEvent) => {
+  const handleExport = async (e: React.FormEvent, format: "PDF" | "CSV") => {
     e.preventDefault()
 
     // Extract active transaction types
@@ -65,7 +66,9 @@ export function ExportStockInButton() {
       return
     }
 
-    setLoading(true)
+    if (format === "PDF") setLoadingPdf(true)
+    else setLoadingCsv(true)
+
     try {
       const queryParams = new URLSearchParams()
       if (startDate) queryParams.set("start", startDate)
@@ -80,19 +83,59 @@ export function ExportStockInButton() {
 
       const data = await response.json()
       
-      // Generate and save the PDF report
-      await generateInventoryReportPDF(data, startDate || "All-Time", endDate || "All-Time")
-
-      toast.success("PDF ledger report downloaded successfully!", {
-        icon: <FileText className="w-5 h-5 text-emerald-500" />,
-      })
+      if (format === "PDF") {
+        await generateInventoryReportPDF(data, startDate || "All-Time", endDate || "All-Time")
+        toast.success("PDF ledger report downloaded successfully!", {
+          icon: <FileText className="w-5 h-5 text-emerald-500" />,
+        })
+      } else {
+        generateCSV(data, startDate, endDate)
+        toast.success("CSV report downloaded successfully!", {
+          icon: <FileSpreadsheet className="w-5 h-5 text-emerald-500" />,
+        })
+      }
+      
       setOpen(false)
     } catch (error) {
       console.error("Export Ledger Error:", error)
       toast.error(error instanceof Error ? error.message : "Failed to export PDF ledger report.")
     } finally {
-      setLoading(false)
+      setLoadingPdf(false)
+      setLoadingCsv(false)
     }
+  }
+
+  const generateCSV = (data: any, start: string, end: string) => {
+    let csv = "Inventory Ledger Report\\n"
+    csv += `Date Range: ${start || "All-Time"} to ${end || "All-Time"}\\n\\n`
+    
+    // Summary Section
+    csv += "--- SUMMARY BY ITEM ---\\n"
+    csv += "Item Name,Category,Current Stock,Unit,Stock In Qty,Value In (INR),Dispatch Qty,Waste Qty,Consumed Qty,Adjusted Qty,Last Activity\\n"
+    
+    data.summary.forEach((row: any) => {
+      if (row.qtyStockedIn > 0 || row.qtyDispatched > 0 || row.qtyWasted > 0 || row.qtyConsumed > 0 || row.qtyAdjusted > 0) {
+        csv += `"${row.name}","${row.category}",${row.currentStock},${row.unit},${row.qtyStockedIn},${row.valueStockedIn.toFixed(2)},${row.qtyDispatched},${row.qtyWasted},${row.qtyConsumed},${row.qtyAdjusted},"${row.lastActivityDate}"\\n`
+      }
+    })
+    
+    csv += "\\n--- DETAILED TRANSACTION LOG ---\\n"
+    csv += "Date & Time,Item,Category,Type,Quantity,Unit,Unit Rate (INR),Total Value (INR),Outlet,Vendor,User,Notes\\n"
+    
+    data.logs.forEach((log: any) => {
+      const dt = new Date(log.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }).replace(/,/g, "")
+      csv += `"${dt}","${log.itemName}","${log.category}","${log.type}",${log.quantity},"${log.unit}",${log.rate.toFixed(2)},${log.value.toFixed(2)},"${log.outletName || ""}","${log.vendorName || ""}","${log.userName}","${log.notes.replace(/"/g, '""')}"\\n`
+    })
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement("a")
+    const url = URL.createObjectURL(blob)
+    link.setAttribute("href", url)
+    link.setAttribute("download", `inventory_ledger_${start || "all"}_to_${end || "all"}.csv`)
+    link.style.visibility = "hidden"
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
   }
 
   return (
@@ -126,7 +169,7 @@ export function ExportStockInButton() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleExport} className="space-y-6 sm:space-y-8">
+          <form className="space-y-6 sm:space-y-8">
             {/* Date Selection */}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2.5">
@@ -239,23 +282,29 @@ export function ExportStockInButton() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-4 pt-2">
+            <div className="flex gap-3 pt-2">
               <DialogClose render={
-                <Button type="button" variant="outline" className="flex-1 h-14 rounded-2xl border-border bg-foreground/5 hover:bg-foreground/10 text-foreground font-black text-xs uppercase tracking-widest transition-all">
+                <Button type="button" variant="outline" className="flex-[1] h-14 rounded-2xl border-border bg-foreground/5 hover:bg-foreground/10 text-foreground font-black text-[10px] uppercase tracking-widest transition-all">
                   Cancel
                 </Button>
               } />
               <Button
-                type="submit"
-                disabled={loading}
-                className="flex-[2] h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-widest text-xs"
+                type="button"
+                onClick={(e) => handleExport(e, "CSV")}
+                disabled={loadingCsv || loadingPdf}
+                className="flex-[2] h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(245,158,11,0.5)] transition-all active:scale-95 gap-2 uppercase tracking-widest text-[11px]"
               >
-                {loading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                ) : (
-                  <FileText className="w-5 h-5" />
-                )}
-                {loading ? "Generating..." : "Download PDF"}
+                {loadingCsv ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileSpreadsheet className="w-5 h-5" />}
+                {loadingCsv ? "..." : "CSV"}
+              </Button>
+              <Button
+                type="button"
+                onClick={(e) => handleExport(e, "PDF")}
+                disabled={loadingCsv || loadingPdf}
+                className="flex-[3] h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-widest text-[11px]"
+              >
+                {loadingPdf ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
+                {loadingPdf ? "Generating..." : "Download PDF"}
               </Button>
             </div>
           </form>

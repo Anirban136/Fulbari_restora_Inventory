@@ -5,6 +5,7 @@ import { getISTDateBounds } from "@/lib/utils"
 import { GrossRevenueModal } from "@/components/GrossRevenueModal"
 import { TransactionsFeed } from "@/components/TransactionsFeed"
 import { OutletStockFeed } from "@/components/OutletStockFeed"
+import { ProductPerformanceBoard } from "@/components/ProductPerformanceBoard"
 import { CriticalSupplyAlert } from "./CriticalSupplyAlert"
 
 import { getServerSession } from "next-auth"
@@ -82,7 +83,9 @@ export default async function DashboardOverview() {
 
   const outletStats: Record<string, { total: number, cash: number, online: number, split: number }> = {}
   const categorySales: Record<string, number> = {}
-  const itemSales: Record<string, {name: string, qty: number, rev: number}> = {}
+  
+  const cafeItemSales: Record<string, {name: string, qty: number, rev: number}> = {}
+  const chaiItemSales: Record<string, {name: string, qty: number, rev: number}> = {}
 
   todaysClosedTabs.forEach(tab => {
     const outletName = tab.Outlet.name.toUpperCase();
@@ -127,11 +130,13 @@ export default async function DashboardOverview() {
       const itemRev = tab.paymentMode === "COMPLEMENTARY" ? 0 : (item.priceAtTime * item.quantity)
       categorySales[cat] += itemRev
 
-      if (!itemSales[item.menuItemId]) {
-        itemSales[item.menuItemId] = { name: item.MenuItem.name, qty: 0, rev: 0 }
+      const targetSales = isCafe ? cafeItemSales : (isChai ? chaiItemSales : cafeItemSales) // fallback to cafe if unknown
+      
+      if (!targetSales[item.menuItemId]) {
+        targetSales[item.menuItemId] = { name: item.MenuItem.name, qty: 0, rev: 0 }
       }
-      itemSales[item.menuItemId].qty += item.quantity
-      itemSales[item.menuItemId].rev += itemRev
+      targetSales[item.menuItemId].qty += item.quantity
+      targetSales[item.menuItemId].rev += itemRev
     })
   })
 
@@ -161,15 +166,18 @@ export default async function DashboardOverview() {
     if (!categorySales[cat]) categorySales[cat] = 0
     categorySales[cat] += stock.salesAmount
 
-    if (!itemSales[stock.menuItemId]) {
-      itemSales[stock.menuItemId] = { name: stock.menuItemName, qty: 0, rev: 0 }
+    const targetSales = isCafe ? cafeItemSales : (isChai ? chaiItemSales : chaiItemSales) // fallback to chai
+
+    if (!targetSales[stock.menuItemId]) {
+      targetSales[stock.menuItemId] = { name: stock.menuItemName, qty: 0, rev: 0 }
     }
-    itemSales[stock.menuItemId].qty += stock.salesQty || 0
-    itemSales[stock.menuItemId].rev += stock.salesAmount
+    targetSales[stock.menuItemId].qty += stock.salesQty || 0
+    targetSales[stock.menuItemId].rev += stock.salesAmount
   })
 
   const sortedCategories = Object.entries(categorySales).sort((a, b) => b[1] - a[1])
-  const sortedItems = Object.entries(itemSales).sort((a, b) => b[1].qty - a[1].qty)
+  const sortedCafeItems = Object.values(cafeItemSales).sort((a, b) => b.qty - a.qty)
+  const sortedChaiItems = Object.values(chaiItemSales).sort((a, b) => b.qty - a.qty)
 
   // Explicitly extract cafe and chai entries for the cards
   const cafeEntry = Object.entries(outletStats).find(([name]) => name.toUpperCase().includes("CAFE"));
@@ -333,44 +341,8 @@ export default async function DashboardOverview() {
           </div>
         </div>
 
-        {/* Elite Rank (Top Sellers) */}
-        <div className="glass-panel p-8 rounded-[3rem] relative overflow-hidden group">
-          <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-amber-500/10 rounded-full blur-[80px]"></div>
-          
-          <div className="flex justify-between items-center mb-10">
-            <div>
-              <h3 className="text-2xl font-black text-foreground tracking-tight uppercase">High Selling Product</h3>
-              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1 opacity-80">High-Velocity Items</p>
-            </div>
-            <Crown className="text-amber-500 w-8 h-8 animate-pulse" />
-          </div>
-
-          <div className="space-y-5">
-            {sortedItems.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground font-black uppercase tracking-widest opacity-20 italic">Awaiting performers</div>
-            ) : (
-              sortedItems.slice(0, 5).map(([id, stats], idx) => (
-                <div key={id} className={`flex items-center gap-5 p-5 rounded-[2rem] transition-all border ${idx === 0 ? 'bg-amber-500/10 border-amber-500/30' : 'bg-muted/5 border-transparent hover:border-border'}`}>
-                  <div className={`h-14 w-14 rounded-2xl flex items-center justify-center font-black text-xl shadow-inner ${idx === 0 ? 'bg-amber-500 text-primary-foreground shadow-[0_20px_30px_-10px_rgba(245,158,11,0.5)]' : 'bg-muted/20 text-muted-foreground'}`}>
-                    {idx + 1}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-black text-foreground uppercase truncate tracking-tight">{stats.name}</p>
-                    <p className="text-[10px] font-black text-muted-foreground uppercase mt-0.5">{stats.qty} Units Sold</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-lg font-black text-foreground">₹{stats.rev.toFixed(0)}</p>
-                    <div className="flex gap-1 mt-1 justify-end">
-                      {[...Array(5 - idx)].map((_, i) => (
-                        <div key={i} className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+        {/* Product Performance Board (Cafe & Chai) */}
+        <ProductPerformanceBoard cafeItems={sortedCafeItems} chaiItems={sortedChaiItems} />
 
         {/* Local Outlet Stock View */}
         <div className="lg:col-span-2">

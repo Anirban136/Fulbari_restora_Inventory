@@ -99,14 +99,31 @@ export default async function ChaiDashboard({ searchParams }: { searchParams: Pr
     include: { Items: { include: { MenuItem: true } } }
   })
 
-  const itemStats: Record<string, number> = {}
+  const monthlyBulkSales = await prisma.chaiHubDailyStock.findMany({
+    where: {
+      outletId: chaiJoint.id,
+      date: { gte: reportStart, lte: reportEnd }
+    }
+  })
+
+  const itemStats: Record<string, { qty: number, amount: number }> = {}
   monthlyTabs.forEach(tab => {
     tab.Items.forEach(item => {
       const name = item.MenuItem.name
-      itemStats[name] = (itemStats[name] || 0) + item.quantity
+      if (!itemStats[name]) itemStats[name] = { qty: 0, amount: 0 }
+      itemStats[name].qty += item.quantity
+      itemStats[name].amount += item.quantity * item.priceAtTime
     })
   })
-  const sortedItemStats = Object.entries(itemStats).sort((a, b) => b[1] - a[1])
+  
+  monthlyBulkSales.forEach(stock => {
+    const name = stock.menuItemName
+    if (!itemStats[name]) itemStats[name] = { qty: 0, amount: 0 }
+    itemStats[name].qty += stock.salesQty || 0
+    itemStats[name].amount += stock.salesAmount || 0
+  })
+
+  const sortedItemStats = Object.entries(itemStats).sort((a, b) => b[1].amount - a[1].amount)
 
   const todaysTabs = recentTabs;
 
@@ -222,7 +239,7 @@ export default async function ChaiDashboard({ searchParams }: { searchParams: Pr
                         <PackageOpen className="w-6 h-6 text-blue-500" />
                         <span>Monthly Performance</span>
                       </h2>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Item-wise incentive count</p>
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Item-wise Sales</p>
                     </div>
                     <div className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] font-black text-blue-600 dark:text-blue-400 tracking-widest uppercase">
                       {formatDateIST(reportStart)} - {formatDateIST(reportEnd)}
@@ -241,14 +258,21 @@ export default async function ChaiDashboard({ searchParams }: { searchParams: Pr
                       </div>
                     ) : (
                       <div className="space-y-3">
-                        {sortedItemStats.map(([name, qty]) => (
+                        {sortedItemStats.map(([name, stats]) => (
                           <div key={name} className="flex items-center justify-between p-4 rounded-2xl bg-foreground/5 border border-border group hover:border-blue-500/20 transition-all">
                             <span className="text-sm font-bold text-foreground group-hover:text-blue-500 transition-colors uppercase tracking-tight truncate mr-4">
                               {name}
                             </span>
-                            <div className="flex items-center gap-2 shrink-0">
-                               <span className="text-2xl font-black text-foreground tracking-tighter">{qty}</span>
-                               <span className="text-[10px] font-black text-blue-500/60 uppercase">Units</span>
+                            <div className="flex items-center gap-4 shrink-0">
+                               <div className="flex flex-col items-end">
+                                 <span className="text-lg font-black text-foreground tracking-tighter">{stats.qty}</span>
+                                 <span className="text-[8px] font-black text-blue-500/60 uppercase">Units</span>
+                               </div>
+                               <div className="w-px h-8 bg-border"></div>
+                               <div className="flex flex-col items-end w-16">
+                                 <span className="text-lg font-black text-foreground tracking-tighter">₹{stats.amount.toFixed(0)}</span>
+                                 <span className="text-[8px] font-black text-blue-500/60 uppercase">Sales</span>
+                               </div>
                             </div>
                           </div>
                         ))}
@@ -278,14 +302,14 @@ export default async function ChaiDashboard({ searchParams }: { searchParams: Pr
                </div>
             </div>
 
-            {/* D. Daily Closing Stock (Priority 1) */}
+            {/* D. Daily Sales (Priority 1) */}
             <div className="lg:col-span-4 order-1">
                <div className="glass-panel p-8 rounded-[2.5rem] group hover:border-blue-500/30 transition-all border border-border bg-foreground/5 relative overflow-hidden shadow-2xl">
                   <div className="absolute -right-4 -top-4 w-32 h-32 bg-blue-500/5 rounded-full blur-[40px] group-hover:bg-blue-500/10 transition-all pointer-events-none"></div>
                   <div className="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                     <ClipboardList className="w-7 h-7 text-blue-600 dark:text-blue-500 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]" />
                   </div>
-                  <h2 className="text-3xl font-black text-foreground mb-2 leading-none uppercase tracking-tighter italic">Daily Closing</h2>
+                  <h2 className="text-3xl font-black text-foreground mb-2 leading-none uppercase tracking-tighter italic">Daily Sales</h2>
                   <p className="text-muted-foreground font-medium text-xs mb-8 uppercase tracking-widest opacity-80">Record ending stock & get sales Excel</p>
                   <Link href="/chai/daily-stock" className="w-full flex">
                     <Button className="flex-1 w-full h-16 text-sm font-black tracking-[0.2em] uppercase bg-blue-600 text-primary-foreground hover:bg-blue-700 transition-all rounded-2xl active:scale-95 shadow-[0_10px_30px_-10px_rgba(37,99,235,0.4)]">

@@ -206,7 +206,7 @@ export function ChaiDailyStockSheet({
       setSubmitted(true)
 
       toast.success(
-        `Daily closing stock submitted! ₹${result.summary.totalSalesAmount.toFixed(2)} total revenue`,
+        `Daily sales stock submitted! ₹${result.summary.totalSalesAmount.toFixed(2)} total revenue`,
         {
           description: `${result.summary.totalItems} products processed. Downloading Excel report...`,
           duration: 5000,
@@ -241,7 +241,7 @@ export function ChaiDailyStockSheet({
       }, 1500)
     } catch (err) {
       toast.error("Download failed", {
-        description: err instanceof Error ? err.message : "Submit the closing stock first.",
+        description: err instanceof Error ? err.message : "Submit the daily sales stock first.",
       })
       setIsDownloading(false)
     }
@@ -314,7 +314,7 @@ export function ChaiDailyStockSheet({
         <div className="flex items-center gap-4 p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 animate-in fade-in">
           <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
           <div className="flex-1">
-            <p className="text-sm font-black text-emerald-500 uppercase tracking-tight">Today's closing stock has been submitted</p>
+            <p className="text-sm font-black text-emerald-500 uppercase tracking-tight">Today's sales stock has been submitted</p>
             <p className="text-[10px] text-emerald-500/60 font-bold uppercase tracking-widest">You can re-submit to update any figures</p>
           </div>
           <Button
@@ -623,8 +623,8 @@ export function ChaiDailyStockSheet({
             <>
               <ClipboardCheck className="w-6 h-6 mr-3" />
               {submitted
-                ? "Re-Submit & Update Closing Stock"
-                : `Finalise Daily Closing Stock (${totals.filled} items)`}
+                ? "Re-Submit & Update Sales Stock"
+                : `Finalise Daily Sales Stock (${totals.filled} items)`}
             </>
           )}
         </Button>

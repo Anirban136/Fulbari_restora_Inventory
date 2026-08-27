@@ -20,12 +20,26 @@ export async function GET() {
     const offsetDate = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
     const { startUTC, endUTC } = getISTDateBounds(offsetDate);
 
+    // Calculate logical date for ChaiHubDailyStock
+    const logicalDate = new Date(offsetDate.getTime() + 5.5 * 3600000);
+    if (logicalDate.getUTCHours() < 4) {
+      logicalDate.setUTCDate(logicalDate.getUTCDate() - 1);
+    }
+    const targetLogicalDate = new Date(
+      Date.UTC(logicalDate.getUTCFullYear(), logicalDate.getUTCMonth(), logicalDate.getUTCDate())
+    );
+
     const tabs = await prisma.tab.findMany({
       where: {
         status: { in: ["CLOSED", "PAID_HOLD"] },
         closedAt: { gte: startUTC, lte: endUTC },
       },
       select: { totalAmount: true, paymentMode: true, splitCashAmount: true, splitOnlineAmount: true },
+    });
+
+    const bulkSales = await prisma.chaiHubDailyStock.findMany({
+      where: { date: targetLogicalDate },
+      select: { salesAmount: true }
     });
 
     let cash = 0,
@@ -39,6 +53,10 @@ export async function GET() {
         online += tab.splitOnlineAmount || 0;
         split += tab.totalAmount;
       }
+    }
+
+    for (const stock of bulkSales) {
+      cash += stock.salesAmount || 0;
     }
 
     // Label in IST

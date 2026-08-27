@@ -105,7 +105,7 @@ export default async function ChaiDailyStockPage() {
       <div className="w-full max-w-6xl px-6 py-10 relative z-10 flex flex-col min-h-full">
 
         <HeroHeader 
-          title="Daily Closing"
+          title="Daily Sales"
           highlightedWord="Stock"
           subtitle="Count the physical stock remaining at the Chai Hub counter"
           badgeText={chaiJoint.name}
@@ -143,7 +143,7 @@ export default async function ChaiDailyStockPage() {
               <span className="font-black text-blue-500">Ending Stock</span> column.
               The system automatically calculates <span className="font-black text-foreground">Today's Sales</span> and{" "}
               <span className="font-black text-foreground">Revenue</span>.
-              When done, press <span className="font-black text-foreground">Finalise Daily Closing Stock</span> — this saves
+              When done, press <span className="font-black text-foreground">Finalise Daily Sales Stock</span> — this saves
               the data and downloads the Excel report. The ending stock you enter tonight becomes tomorrow's starting stock.
             </p>
           </div>
