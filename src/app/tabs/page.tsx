@@ -10,6 +10,7 @@ import { UserControls } from "@/components/user-controls"
 import { Utensils, Coffee, LayoutGrid } from "lucide-react"
 import AppLayout from "@/components/layouts/app-layout"
 import { TableGrid } from "@/components/pos/table-grid"
+import { ThemeBTerminal } from "./ThemeBTerminal"
 
 export default async function ActiveTabsPage({ searchParams }: { searchParams: Promise<{ target?: string }> }) {
   const { target } = await searchParams || {}
@@ -101,7 +102,15 @@ export default async function ActiveTabsPage({ searchParams }: { searchParams: P
 
         <div className="w-full flex-1 pt-4">
             {outlet ? (
-                <TableGrid activeTabs={activeTabs} outletId={outlet.id} isCafe={isCafe} />
+                outlet.posTheme === "THEME_B" ? (
+                  <ThemeBTerminal 
+                    outlet={outlet} 
+                    activeTabs={activeTabs} 
+                    isCafe={isCafe} 
+                  />
+                ) : (
+                  <TableGrid activeTabs={activeTabs} outletId={outlet.id} isCafe={isCafe} />
+                )
             ) : (
                 <div className="flex flex-col items-center justify-center py-20 bg-black/20 rounded-[3rem] border-2 border-dashed border-foreground/5">
                     <LayoutGrid className="w-16 h-16 text-foreground mb-4" />

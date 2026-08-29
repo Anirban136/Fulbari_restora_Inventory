@@ -42,6 +42,25 @@ export async function createTab(data: FormData) {
   redirect(`/tabs/${tab.id}`)
 }
 
+export async function createTabWithoutRedirect(outletId: string, tableName: string) {
+  const session = await getServerSession(authOptions)
+  if (!session || !["CAFE_STAFF", "CHAI_STAFF", "OWNER"].includes(session.user.role)) {
+    throw new Error("Unauthorized")
+  }
+
+  const tab = await (prisma.tab as any).create({
+    data: {
+      outletId,
+      userId: session.user.id,
+      customerName: "Walk-in",
+      tableName: tableName || null,
+      status: "OPEN",
+    }
+  })
+
+  return tab.id
+}
+
 export async function cancelTab(tabId: string) {
   const session = await getServerSession(authOptions)
   if (!session || !["OWNER", "CAFE_STAFF", "CHAI_STAFF"].includes(session.user.role)) {

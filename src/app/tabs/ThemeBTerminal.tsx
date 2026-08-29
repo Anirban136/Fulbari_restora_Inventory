@@ -1,0 +1,36 @@
+import { prisma } from "@/lib/prisma"
+import { ThemeBTerminalClient } from "./ThemeBTerminalClient"
+
+export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: any, activeTabs: any[], isCafe: boolean }) {
+  // Fetch available menu for Theme B
+  const availableMenu = await prisma.menuItem.findMany({
+    where: { outletId: outlet.id, isAvailable: true },
+    include: { 
+      Item: true,
+      ingredients: {
+        include: {
+          Item: true
+        }
+      }
+    },
+    orderBy: { categoryId: 'asc' }
+  })
+
+  // Group menu by category
+  const categorizedMenu = availableMenu.reduce((acc: any, item) => {
+    const defaultCat = item.categoryId || 'GENERAL'
+    const categoryName = defaultCat.toUpperCase().trim()
+    if (!acc[categoryName]) acc[categoryName] = []
+    acc[categoryName].push(item)
+    return acc
+  }, {})
+
+  return (
+    <ThemeBTerminalClient 
+      outlet={outlet} 
+      activeTabs={activeTabs} 
+      categorizedMenu={categorizedMenu}
+      isCafe={isCafe}
+    />
+  )
+}

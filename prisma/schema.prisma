@@ -26,6 +26,7 @@ model Outlet {
   id        String            @id @default(cuid())
   name      String
   type      String
+  posTheme  String            @default("THEME_A")
   createdAt DateTime          @default(now())
   Ledger         InventoryLedger[]
   Menus          MenuItem[]
@@ -91,6 +92,9 @@ model InventoryLedger {
   Outlet    Outlet?  @relation(fields: [outletId], references: [id])
   User      User     @relation(fields: [userId], references: [id])
   Vendor    Vendor?  @relation(fields: [vendorId], references: [id])
+
+  @@index([createdAt])
+  @@index([type])
 }
 
 model OutletStock {
@@ -150,6 +154,9 @@ model Tab {
   Outlet            Outlet    @relation(fields: [outletId], references: [id])
   User              User      @relation(fields: [userId], references: [id])
   Items             TabItem[]
+
+  @@index([closedAt])
+  @@index([status, outletId])
 }
 
 model TabItem {
@@ -163,6 +170,9 @@ model TabItem {
   isBox       Boolean  @default(false)
   MenuItem    MenuItem @relation(fields: [menuItemId], references: [id])
   Tab         Tab      @relation(fields: [tabId], references: [id])
+
+  @@index([tabId])
+  @@index([menuItemId])
 }
 
 model ChaiHubDailyStock {
@@ -185,6 +195,7 @@ model ChaiHubDailyStock {
   User     User     @relation(fields: [submittedBy], references: [id])
 
   @@unique([date, outletId, menuItemId])
+  @@index([date])
 }
 
 model daily_transaction_snapshot {
