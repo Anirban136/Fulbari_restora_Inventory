@@ -116,28 +116,37 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         })}
       </div>
 
+const getCategoryColor = (catName: string) => {
+  const catColors = [
+    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[inset_4px_0_0_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
+    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[inset_4px_0_0_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
+    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[inset_4px_0_0_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
+    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[inset_4px_0_0_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
+    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[inset_4px_0_0_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
+    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[inset_4px_0_0_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
+    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[inset_4px_0_0_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
+  ];
+  let hash = 0;
+  for (let i = 0; i < catName.length; i++) {
+    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return catColors[Math.abs(hash) % catColors.length];
+}
+
       <div className="flex flex-1 overflow-hidden">
         {/* 2. Categories Sidebar (Vertical Left) */}
         {selectedTable && (
           <div className="w-[110px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col custom-scrollbar-premium">
             {categories.map((cat, index) => {
-              const catColors = [
-                "border-red-500 text-red-600 bg-red-500/10",
-                "border-emerald-500 text-emerald-600 bg-emerald-500/10",
-                "border-purple-500 text-purple-600 bg-purple-500/10",
-                "border-blue-500 text-blue-600 bg-blue-500/10",
-                "border-amber-500 text-amber-600 bg-amber-500/10",
-                "border-pink-500 text-pink-600 bg-pink-500/10",
-                "border-cyan-500 text-cyan-600 bg-cyan-500/10"
-              ]
-              const colorClass = catColors[index % catColors.length]
+              const colorInfo = getCategoryColor(cat)
               const isSelected = selectedCategory === cat
+              const colorClass = isSelected ? colorInfo.catActive : colorInfo.catInactive
               
               return (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`w-full p-3 py-4 font-black text-sm leading-tight uppercase tracking-wide text-left transition-all border-l-4 ${isSelected ? colorClass : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
+                  className={`w-full p-3 py-4 font-black text-sm leading-tight uppercase tracking-wide text-left transition-all border-l-4 ${colorClass}`}
                   style={{ wordBreak: 'break-word' }}
                 >
                   {cat}
@@ -154,6 +163,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
               {categorizedMenu[selectedCategory]?.map((item: any) => {
                 const cartItem = cart.find(c => c.menuItemId === item.id)
                 const count = cartItem?.quantity || 0
+                const colorInfo = getCategoryColor(selectedCategory)
 
                 let stock: number | null = null
                 const hasIngredients = item.ingredients && item.ingredients.length > 0
@@ -173,7 +183,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                   <div 
                     key={item.id} 
                     onClick={() => { if (!isOutOfStock) handleAddToCart(item) }}
-                    className={`relative bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.3)]") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${!isOutOfStock ? `cursor-pointer active:scale-95 active:ring-4 ${isCafe ? "active:ring-orange-500/40 active:bg-orange-500/10" : "active:ring-sky-500/40 active:bg-sky-500/10"}` : "opacity-60 grayscale-[80%]"} transition-all duration-75 select-none overflow-hidden`}
+                    className={`relative border-2 ${colorInfo.tile} rounded-xl p-3 flex flex-col justify-between h-32 ${!isOutOfStock ? 'cursor-pointer active:scale-95' : 'opacity-60 grayscale-[80%]'} transition-all duration-75 select-none overflow-hidden group`}
                   >
                     {isOutOfStock && (
                       <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/40 backdrop-blur-[1px]">
@@ -181,8 +191,8 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                       </div>
                     )}
                     <div className="pointer-events-none relative z-0 pr-12">
-                      <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2">{item.name}</h3>
-                      <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
+                      <h3 className={`font-black ${colorInfo.text} text-xl leading-tight line-clamp-2 drop-shadow-md`}>{item.name}</h3>
+                      <p className="text-foreground/70 font-bold text-xs mt-1">₹{item.price}</p>
                     </div>
 
                     {item.BoxMenuItem && !isOutOfStock && (

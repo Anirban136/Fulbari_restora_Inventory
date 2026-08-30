@@ -4,6 +4,23 @@ import { useState } from "react"
 import { usePos } from "./PosContext"
 import { ArrowLeft, Tag } from "lucide-react"
 
+const getCategoryColor = (catName: string) => {
+  const catColors = [
+    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[0_0_20px_-5px_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
+    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[0_0_20px_-5px_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
+    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[0_0_20px_-5px_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
+    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[0_0_20px_-5px_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
+    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[0_0_20px_-5px_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
+    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[0_0_20px_-5px_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
+    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[0_0_20px_-5px_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
+  ];
+  let hash = 0;
+  for (let i = 0; i < catName.length; i++) {
+    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return catColors[Math.abs(hash) % catColors.length];
+}
+
 export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMenu: Record<string, any[]>, tabId: string, isCafe: boolean }) {
   const categories = Object.keys(categorizedMenu)
   
@@ -30,16 +47,13 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
       <div className="w-[120px] lg:w-[150px] shrink-0 border-r border-border bg-foreground/5 overflow-y-auto flex flex-col p-2 space-y-2 pb-32">
         {categories.map((category) => {
           const isActive = category === activeCategory
+          const colorInfo = getCategoryColor(category)
           return (
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
               className={`w-full text-left p-3 lg:p-4 rounded-xl transition-all active:scale-95 flex flex-col items-center justify-center gap-2 text-center border-2 ${
-                isActive 
-                  ? isCafe 
-                    ? "bg-orange-500/20 border-orange-500 shadow-[0_0_20px_-5px_#f97316] text-orange-400" 
-                    : "bg-sky-500/20 border-sky-500 shadow-[0_0_20px_-5px_#0ea5e9] text-sky-400"
-                  : "bg-foreground/5 border-transparent text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
+                isActive ? colorInfo.catActive : colorInfo.catInactive
               }`}
             >
               <Tag className={`w-5 h-5 lg:w-6 lg:h-6 ${isActive ? "" : "opacity-60"}`} />
@@ -84,8 +98,10 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
               piecesPerBox = item.ingredients[0]?.Item?.piecesPerBox || 1
             }
 
+            const colorInfo = getCategoryColor(activeCategory)
+
             return (
-              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-foreground/5 backdrop-blur-md ${isOutOfStock ? "opacity-70 grayscale-[50%]" : ""} ${isCafe ? "hover:bg-orange-500/10 hover:border-orange-500/50 hover:shadow-[0_0_25px_-5px_rgba(249,115,22,0.3)] border-border" : "hover:bg-sky-500/10 hover:border-sky-500/50 hover:shadow-[0_0_25px_-5px_rgba(14,165,233,0.3)] border-border"} border-2 rounded-2xl transition-all group shadow-lg h-full min-h-[160px] flex flex-col overflow-hidden`}>
+              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-foreground/5 backdrop-blur-md ${isOutOfStock ? "opacity-70 grayscale-[50%]" : ""} border-2 ${colorInfo.tile} rounded-2xl transition-all group h-full min-h-[160px] flex flex-col overflow-hidden`}>
                 
                 {/* MAIN CLICKABLE AREA */}
                 <button type="button" onClick={() => addItem(item, item.price, 1, false)} className="flex-1 flex flex-col p-4 lg:p-6 pb-12 w-full text-left relative z-0 cursor-pointer">
@@ -107,7 +123,7 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
                     )}
 
                     {/* Product Name */}
-                    <div className={`font-bold text-foreground ${isCafe ? "group-hover:text-orange-400" : "group-hover:text-sky-400"} text-sm lg:text-lg mb-4 whitespace-normal leading-tight transition-colors w-full`}>
+                    <div className={`font-bold ${colorInfo.text} text-sm lg:text-lg mb-4 whitespace-normal leading-tight drop-shadow-md w-full`}>
                       {item.name}
                     </div>
 
