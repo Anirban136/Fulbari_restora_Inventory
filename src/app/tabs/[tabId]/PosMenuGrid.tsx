@@ -119,7 +119,12 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
                 </button>
 
                 {/* SECONDARY BOX BUTTON */}
-                {isTobaccoCategory && piecesPerBox > 1 && (
+                {item.BoxMenuItem && (
+                  <button type="button" onClick={(e) => { e.stopPropagation(); addItem(item.BoxMenuItem, item.BoxMenuItem.price, 1, false); }} className="absolute bottom-4 right-4 z-20 px-3 py-1.5 bg-foreground/10 hover:bg-foreground/20 text-[10px] font-black tracking-widest uppercase rounded-lg transition-colors border border-foreground/10 active:scale-95 text-foreground backdrop-blur-md cursor-pointer shadow-sm">
+                      SELL BOX (₹{item.BoxMenuItem.price})
+                  </button>
+                )}
+                {!item.BoxMenuItem && isTobaccoCategory && piecesPerBox > 1 && (
                   <button type="button" onClick={(e) => { e.stopPropagation(); addItem(item, item.price * piecesPerBox, 1, true); }} className="absolute bottom-4 right-4 z-20 px-3 py-1.5 bg-foreground/10 hover:bg-foreground/20 text-[10px] font-black tracking-widest uppercase rounded-lg transition-colors border border-foreground/10 active:scale-95 text-foreground backdrop-blur-md cursor-pointer">
                       BOX ({piecesPerBox})
                   </button>

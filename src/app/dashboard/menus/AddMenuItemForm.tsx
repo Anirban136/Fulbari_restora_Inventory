@@ -15,10 +15,12 @@ export function AddMenuItemForm({
   outlets,
   globalItems,
   existingCategories,
+  boxMenuItems = [],
 }: {
   outlets: any[]
   globalItems: any[]
   existingCategories: string[]
+  boxMenuItems?: any[]
 }) {
   const [selectedOutletId, setSelectedOutletId] = useState("")
   const [ingredients, setIngredients] = useState<{ itemId: string, quantity: number, unitUsed?: string }[]>([])
@@ -151,6 +153,25 @@ export function AddMenuItemForm({
           </Label>
           <CategoryCombobox name="category" suggestions={suggestions} />
         </div>
+      </div>
+
+      {/* BOX VARIANT MAPPING (OPTIONAL) */}
+      <div className="space-y-2">
+        <Label htmlFor="boxMenuItemId" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+          Map to Box Variant (Optional)
+        </Label>
+        <select
+          name="boxMenuItemId"
+          id="boxMenuItemId"
+          className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
+        >
+          <option value="" className="bg-background text-muted-foreground">No Box Mapping (Standard Item)</option>
+          {boxMenuItems.filter((b: any) => b.outletId === selectedOutletId || selectedOutletId === "BOTH").map((b: any) => (
+            <option key={b.id} value={b.id} className="bg-background text-foreground">
+              {b.name} (₹{b.price}) - {b.Outlet?.name}
+            </option>
+          ))}
+        </select>
       </div>
 
       {/* RECIPE BUILDER (REPLACED AUTO-DEDUCT) */}

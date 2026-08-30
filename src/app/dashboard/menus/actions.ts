@@ -17,6 +17,7 @@ export async function addMenuItem(data: FormData) {
   const price = parseFloat(data.get("price") as string)
   const categoryId = (data.get("category") as string)?.toUpperCase().trim() || "GENERAL"
   const itemId = data.get("itemId") as string // Keep for legacy
+  const boxMenuItemId = data.get("boxMenuItemId") as string
   const ingredientsRaw = data.get("ingredients") as string
   
   // Parse ingredients if provided
@@ -46,6 +47,7 @@ export async function addMenuItem(data: FormData) {
             price,
             categoryId,
             itemId: itemId || null,
+            boxMenuItemId: boxMenuItemId || null,
           }
         })
         
@@ -69,6 +71,7 @@ export async function addMenuItem(data: FormData) {
         price,
         categoryId: categoryId,
         itemId: itemId || null,
+        boxMenuItemId: boxMenuItemId || null,
       }
     })
     
@@ -109,6 +112,7 @@ export async function updateMenuItem(data: FormData) {
   const price = parseFloat(data.get("price") as string)
   const categoryId = (data.get("category") as string)?.toUpperCase().trim() || "GENERAL"
   const itemId = data.get("itemId") as string
+  const boxMenuItemId = data.get("boxMenuItemId") as string
   const ingredientsRaw = data.get("ingredients") as string
 
   let ingredients: { itemId: string, quantity: number, unitUsed?: string }[] = []
@@ -146,6 +150,7 @@ export async function updateMenuItem(data: FormData) {
           price,
           categoryId,
           itemId: itemId || null,
+          boxMenuItemId: boxMenuItemId || null,
         }
       })
 
@@ -172,7 +177,7 @@ export async function updateMenuItem(data: FormData) {
         if (existing) {
           await tx.menuItem.update({
             where: { id: existing.id },
-            data: { price, categoryId, itemId: itemId || null }
+            data: { price, categoryId, itemId: itemId || null, boxMenuItemId: boxMenuItemId || null }
           })
           await tx.menuItemIngredient.deleteMany({ where: { menuItemId: existing.id } })
           if (ingredients.length > 0) {
@@ -193,6 +198,7 @@ export async function updateMenuItem(data: FormData) {
               price,
               categoryId,
               itemId: itemId || null,
+              boxMenuItemId: boxMenuItemId || null,
             }
           })
           if (ingredients.length > 0) {
@@ -217,6 +223,7 @@ export async function updateMenuItem(data: FormData) {
           price,
           categoryId,
           itemId: itemId || null,
+          boxMenuItemId: boxMenuItemId || null,
         }
       })
 

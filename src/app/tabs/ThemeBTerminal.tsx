@@ -9,6 +9,7 @@ export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: a
       Item: {
         include: { OutletStock: { where: { outletId: outlet.id } } }
       },
+      BoxMenuItem: true,
       ingredients: {
         include: {
           Item: {
@@ -24,6 +25,10 @@ export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: a
   const categorizedMenu = availableMenu.reduce((acc: any, item) => {
     const defaultCat = item.categoryId || 'GENERAL'
     const categoryName = defaultCat.toUpperCase().trim()
+    
+    // Hide the "Cigarette Box" category from the UI
+    if (categoryName.includes("BOX") && categoryName.includes("CIGARETTE")) return acc;
+    
     if (!acc[categoryName]) acc[categoryName] = []
     acc[categoryName].push(item)
     return acc

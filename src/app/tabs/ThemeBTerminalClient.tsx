@@ -180,10 +180,19 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                         <span className="bg-red-500 text-white font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full shadow-lg border border-red-600/50 rotate-[-12deg]">Out of Stock</span>
                       </div>
                     )}
-                    <div className="pointer-events-none relative z-0">
+                    <div className="pointer-events-none relative z-0 pr-12">
                       <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2">{item.name}</h3>
                       <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                     </div>
+
+                    {item.BoxMenuItem && !isOutOfStock && (
+                       <button 
+                         onClick={(e) => { e.stopPropagation(); handleAddToCart(item.BoxMenuItem) }} 
+                         className="absolute top-2 right-2 z-20 px-2 py-1 bg-background/80 hover:bg-background border border-border text-[9px] font-black tracking-widest uppercase rounded-md transition-colors active:scale-95 text-foreground backdrop-blur-md cursor-pointer shadow-sm"
+                       >
+                         BOX (₹{item.BoxMenuItem.price})
+                       </button>
+                    )}
                     
                     {count > 0 && (
                       <div className="relative z-20 flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">

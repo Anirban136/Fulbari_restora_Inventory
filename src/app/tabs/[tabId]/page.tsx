@@ -115,6 +115,7 @@ export default async function TabTerminal({ params }: { params: Promise<{ tabId:
           } 
         } 
       },
+      BoxMenuItem: true,
       ingredients: {
         include: {
           Item: {
@@ -134,6 +135,10 @@ export default async function TabTerminal({ params }: { params: Promise<{ tabId:
   const categorizedMenu = availableMenu.reduce((acc: any, item) => {
     const defaultCat = item.categoryId || 'GENERAL'
     const categoryName = defaultCat.toUpperCase().trim()
+    
+    // Hide the "Cigarette Box" category from the UI
+    if (categoryName.includes("BOX") && categoryName.includes("CIGARETTE")) return acc;
+
     if (!acc[categoryName]) acc[categoryName] = []
     acc[categoryName].push(item)
     return acc

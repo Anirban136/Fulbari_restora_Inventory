@@ -31,6 +31,7 @@ export default async function MenusPage() {
   const globalItems = await prisma.item.findMany({ orderBy: { name: 'asc' } })
 
   const existingCategories = Array.from(new Set(validMenuItems.map((item: any) => item.categoryId).filter(Boolean))) as string[]
+  const boxMenuItems = validMenuItems.filter((item: any) => item.categoryId?.toLowerCase().includes("box"))
 
   return (
     <div className="space-y-12 relative pb-20">
@@ -55,7 +56,7 @@ export default async function MenusPage() {
              <h3 className="text-xl font-bold text-foreground">Add Menu Item</h3>
           </div>
           
-          <AddMenuItemForm outlets={outlets} globalItems={globalItems} existingCategories={existingCategories} />
+          <AddMenuItemForm outlets={outlets} globalItems={globalItems} existingCategories={existingCategories} boxMenuItems={boxMenuItems} />
         </div>
 
         {/* MENU LIST (Filterable Client Table) */}

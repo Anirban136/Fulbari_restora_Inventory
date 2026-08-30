@@ -124,6 +124,9 @@ model MenuItem {
   ingredients    MenuItemIngredient[]
   TabItems       TabItem[]
   ChaiDailyStock ChaiHubDailyStock[]
+  boxMenuItemId  String?
+  BoxMenuItem    MenuItem?         @relation("MenuItemToBox", fields: [boxMenuItemId], references: [id])
+  BaseMenuItems  MenuItem[]        @relation("MenuItemToBox")
 }
 
 model MenuItemIngredient {
