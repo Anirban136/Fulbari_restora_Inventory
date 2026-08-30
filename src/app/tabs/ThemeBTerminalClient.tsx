@@ -188,7 +188,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                     {item.BoxMenuItem && !isOutOfStock && (
                        <button 
                          onClick={(e) => { e.stopPropagation(); handleAddToCart(item.BoxMenuItem) }} 
-                         className="absolute top-2 right-2 z-20 px-2 py-1 bg-background/80 hover:bg-background border border-border text-[9px] font-black tracking-widest uppercase rounded-md transition-colors active:scale-95 text-foreground backdrop-blur-md cursor-pointer shadow-sm"
+                         className={`absolute right-2 z-20 px-2 py-1 ${isCafe ? 'bg-orange-500 hover:bg-orange-600 shadow-[0_0_10px_rgba(249,115,22,0.4)]' : 'bg-sky-500 hover:bg-sky-600 shadow-[0_0_10px_rgba(14,165,233,0.4)]'} text-white text-[9px] font-black tracking-widest uppercase rounded-md transition-all active:scale-95 cursor-pointer ${count > 0 ? 'top-2' : 'bottom-2'}`}
                        >
                          BOX (₹{item.BoxMenuItem.price})
                        </button>
@@ -229,9 +229,17 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
           {cart.length > 0 && (
             <div className="max-h-56 overflow-y-auto mb-3 space-y-1 pr-1 custom-scrollbar-premium">
               {cart.map(item => (
-                <div key={item.menuItemId} className="flex justify-between items-center text-sm bg-foreground/5 p-1.5 rounded-md">
+                <div key={item.menuItemId} className="flex justify-between items-center text-sm bg-foreground/5 p-1.5 rounded-md group">
                   <span className="font-bold flex-1 truncate pr-2"><span className="text-muted-foreground mr-1">{item.quantity}x</span>{item.menuItem.name}</span>
-                  <span className="font-black">₹{item.price * item.quantity}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-black">₹{item.price * item.quantity}</span>
+                    <button 
+                      onClick={() => handleRemoveFromCart(item.menuItemId)} 
+                      className="w-6 h-6 flex items-center justify-center bg-red-500/10 text-red-500 rounded hover:bg-red-500 hover:text-white transition-colors active:scale-90"
+                    >
+                      <Minus className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
