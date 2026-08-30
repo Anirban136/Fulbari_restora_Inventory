@@ -17,11 +17,13 @@ export function EditMenuItemDialog({
   outlets,
   globalItems,
   existingCategories,
+  boxMenuItems = [],
 }: {
   menuItem: any
   outlets: any[]
   globalItems: any[]
   existingCategories: string[]
+  boxMenuItems?: any[]
 }) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -147,6 +149,23 @@ export function EditMenuItemDialog({
               <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Global category</Label>
               <CategoryCombobox name="category" defaultValue={defaultCategory} suggestions={suggestions} />
             </div>
+          </div>
+
+          {/* BOX VARIANT MAPPING */}
+          <div className="space-y-2">
+            <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Map to Box Variant (Optional)</Label>
+            <select
+              name="boxMenuItemId"
+              defaultValue={menuItem.boxMenuItemId || ""}
+              className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-foreground focus:ring-2 focus:ring-primary/50 transition-all font-medium"
+            >
+              <option value="" className="bg-background text-muted-foreground">No Box Mapping (Standard Item)</option>
+              {boxMenuItems.filter((b: any) => b.outletId === selectedOutletId || selectedOutletId === "BOTH").map((b: any) => (
+                <option key={b.id} value={b.id} className="bg-background text-foreground">
+                  {b.name} (₹{b.price}) - {b.Outlet?.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* RECIPE BUILDER */}

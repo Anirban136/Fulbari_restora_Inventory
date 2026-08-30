@@ -31,11 +31,13 @@ export function MenuManagementTable({
   outlets,
   globalItems,
   existingCategories,
+  boxMenuItems,
 }: {
   menuItems: any[]
   outlets: any[]
   globalItems: any[]
   existingCategories: string[]
+  boxMenuItems?: any[]
 }) {
   const [outletFilter, setOutletFilter] = useState<'ALL' | 'CAFE' | 'CHAI_JOINT'>('ALL')
   const [searchQuery, setSearchQuery] = useState("")
@@ -146,7 +148,7 @@ export function MenuManagementTable({
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-2">
-                      <EditMenuItemDialog menuItem={menuItem} outlets={outlets} globalItems={globalItems} existingCategories={existingCategories} />
+                      <EditMenuItemDialog menuItem={menuItem} outlets={outlets} globalItems={globalItems} existingCategories={existingCategories} boxMenuItems={boxMenuItems || []} />
                       <form action={toggleMenuItem.bind(null, menuItem.id, menuItem.isAvailable)}>
                         <Button 
                           type="submit" 

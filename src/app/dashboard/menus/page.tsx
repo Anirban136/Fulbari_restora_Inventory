@@ -66,6 +66,7 @@ export default async function MenusPage() {
             outlets={outlets} 
             globalItems={globalItems} 
             existingCategories={existingCategories} 
+            boxMenuItems={boxMenuItems}
           />
         </div>
       </div>
