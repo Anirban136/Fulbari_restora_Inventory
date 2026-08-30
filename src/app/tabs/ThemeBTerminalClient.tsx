@@ -8,7 +8,7 @@ import { Loader2, Plus, Minus, Check, Banknote, CreditCard } from "lucide-react"
 
 export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCafe }: { outlet: any, activeTabs: any[], categorizedMenu: any, isCafe: boolean }) {
   const categories = Object.keys(categorizedMenu)
-  const [selectedTable, setSelectedTable] = useState<string | null>("1")
+  const [selectedTable, setSelectedTable] = useState<string | null>("T1")
   const [selectedCategory, setSelectedCategory] = useState<string | null>(categories.length > 0 ? categories[0] : null)
   
   // Local carts state mapping tableId -> items
@@ -16,7 +16,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   const cart = selectedTable && carts[selectedTable] ? carts[selectedTable] : []
   const [isProcessing, setIsProcessing] = useState(false)
 
-  const quickTables = Array.from({ length: 4 }, (_, i) => (i + 1).toString())
+  const quickTables = ["T1", "W1", "W2", "W3"]
 
   const handleTableSelect = (table: string) => {
     setSelectedTable(table)
@@ -110,7 +110,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
               onClick={() => handleTableSelect(table)}
               className={`flex-1 min-w-[70px] h-12 rounded-xl flex flex-col items-center justify-center transition-all ${isSelected ? (isCafe ? "bg-orange-500 text-white shadow-lg" : "bg-sky-500 text-white shadow-lg") : "bg-background border border-border text-foreground"}`}
             >
-              <span className="text-lg font-black">T-{table}</span>
+              <span className="text-lg font-black">{table}</span>
             </button>
           )
         })}
@@ -211,7 +211,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
 
           <div className="flex justify-between items-end mb-3">
             <div>
-              <span className="font-black text-lg">T-{selectedTable}</span>
+              <span className="font-black text-lg">{selectedTable}</span>
               <span className="text-muted-foreground text-xs ml-2 font-medium">{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
             </div>
             <span className="text-2xl font-black">₹{totalAmount}</span>
