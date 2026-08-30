@@ -6,6 +6,23 @@ import { createTabWithoutRedirect } from "./actions"
 import { addTabItem, closeTab } from "./[tabId]/actions"
 import { Loader2, Plus, Minus, Check, Banknote, CreditCard } from "lucide-react"
 
+const getCategoryColor = (catName: string) => {
+  const catColors = [
+    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[inset_4px_0_0_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
+    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[inset_4px_0_0_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
+    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[inset_4px_0_0_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
+    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[inset_4px_0_0_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
+    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[inset_4px_0_0_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
+    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[inset_4px_0_0_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
+    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[inset_4px_0_0_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
+  ];
+  let hash = 0;
+  for (let i = 0; i < catName.length; i++) {
+    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return catColors[Math.abs(hash) % catColors.length];
+}
+
 export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCafe }: { outlet: any, activeTabs: any[], categorizedMenu: any, isCafe: boolean }) {
   const categories = Object.keys(categorizedMenu)
   const [selectedTable, setSelectedTable] = useState<string | null>("T1")
@@ -116,22 +133,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         })}
       </div>
 
-const getCategoryColor = (catName: string) => {
-  const catColors = [
-    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[inset_4px_0_0_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
-    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[inset_4px_0_0_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
-    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[inset_4px_0_0_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
-    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[inset_4px_0_0_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
-    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[inset_4px_0_0_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
-    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[inset_4px_0_0_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
-    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[inset_4px_0_0_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
-  ];
-  let hash = 0;
-  for (let i = 0; i < catName.length; i++) {
-    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return catColors[Math.abs(hash) % catColors.length];
-}
+
 
       <div className="flex flex-1 overflow-hidden">
         {/* 2. Categories Sidebar (Vertical Left) */}
