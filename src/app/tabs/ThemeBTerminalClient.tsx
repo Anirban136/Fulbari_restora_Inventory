@@ -7,8 +7,9 @@ import { addTabItem, closeTab } from "./[tabId]/actions"
 import { Loader2, Plus, Minus, Check, Banknote, CreditCard } from "lucide-react"
 
 export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCafe }: { outlet: any, activeTabs: any[], categorizedMenu: any, isCafe: boolean }) {
-  const [selectedTable, setSelectedTable] = useState<string | null>(null)
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
+  const categories = Object.keys(categorizedMenu)
+  const [selectedTable, setSelectedTable] = useState<string | null>("1")
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(categories.length > 0 ? categories[0] : null)
   
   // Local carts state mapping tableId -> items
   const [carts, setCarts] = useState<Record<string, any[]>>({})
@@ -16,7 +17,6 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   const [isProcessing, setIsProcessing] = useState(false)
 
   const quickTables = Array.from({ length: 4 }, (_, i) => (i + 1).toString())
-  const categories = Object.keys(categorizedMenu)
 
   const handleTableSelect = (table: string) => {
     setSelectedTable(table)
@@ -83,8 +83,6 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         if (selectedTable) delete newCarts[selectedTable]
         return newCarts
       })
-      setSelectedTable(null)
-      alert(`Payment of ₹${cart.reduce((sum, i) => sum + (i.price * i.quantity), 0)} via ${paymentMode} successful!`)
       
     } catch (error) {
       console.error("Checkout failed:", error)
@@ -164,7 +162,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                     className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
                   >
                     <div className={count === 0 ? "pointer-events-none" : ""}>
-                      <h3 className="font-black text-foreground text-base leading-tight line-clamp-2">{item.name}</h3>
+                      <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2">{item.name}</h3>
                       <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                     </div>
                     
