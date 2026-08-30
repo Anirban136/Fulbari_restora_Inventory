@@ -14,7 +14,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   const [cart, setCart] = useState<any[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
 
-  const quickTables = ["T1", "T2", "T3", "T4"]
+  const quickTables = Array.from({ length: 20 }, (_, i) => (i + 1).toString())
   const categories = Object.keys(categorizedMenu)
 
   const handleTableSelect = (table: string) => {
@@ -95,7 +95,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
               onClick={() => handleTableSelect(table)}
               className={`flex-1 min-w-[100px] h-20 rounded-2xl flex flex-col items-center justify-center transition-all ${isSelected ? (isCafe ? "bg-orange-500 text-white shadow-lg shadow-orange-500/20" : "bg-sky-500 text-white shadow-lg shadow-sky-500/20") : "bg-background border border-border hover:bg-foreground/5 text-foreground"}`}
             >
-              <span className="text-2xl font-black">{table}</span>
+              <span className="text-2xl font-black">T-{table}</span>
             </button>
           )
         })}

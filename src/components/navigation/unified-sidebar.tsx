@@ -73,6 +73,7 @@ export function UnifiedSidebar({ user }: { user: any }) {
     { name: "Transactions", href: "/dashboard/transactions", icon: Receipt, roles: ["OWNER"] },
     { name: "Waste Tracking", href: "/dashboard/inventory/waste", icon: Trash2, roles: ["OWNER", "INV_MANAGER"] },
     { name: "Passcode Control", href: "/dashboard/settings/passwords", icon: ShieldCheck, roles: ["OWNER"] },
+    { name: "Outlet Settings", href: "/dashboard/settings/outlets", icon: Settings, roles: ["OWNER"] },
     { name: "Database Reset", href: "/dashboard/wipe", icon: AlertTriangle, roles: ["OWNER"] },
   ]
 
