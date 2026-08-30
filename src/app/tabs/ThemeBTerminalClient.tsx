@@ -158,10 +158,10 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                 return (
                   <div 
                     key={item.id} 
-                    onClick={() => { if (count === 0) handleAddToCart(item) }}
-                    className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
+                    onClick={() => handleAddToCart(item)}
+                    className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.3)]") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm cursor-pointer active:scale-95 active:ring-4 ${isCafe ? "active:ring-orange-500/40 active:bg-orange-500/10" : "active:ring-sky-500/40 active:bg-sky-500/10"} transition-all duration-75 select-none`}
                   >
-                    <div className={count === 0 ? "pointer-events-none" : ""}>
+                    <div className="pointer-events-none">
                       <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2">{item.name}</h3>
                       <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                     </div>
