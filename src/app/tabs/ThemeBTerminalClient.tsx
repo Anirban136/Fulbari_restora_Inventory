@@ -119,7 +119,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
       <div className="flex flex-1 overflow-hidden">
         {/* 2. Categories Sidebar (Vertical Left) */}
         {selectedTable && (
-          <div className="w-[90px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col custom-scrollbar-premium">
+          <div className="w-[110px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col custom-scrollbar-premium">
             {categories.map((cat, index) => {
               const catColors = [
                 "border-red-500 text-red-600 bg-red-500/10",
@@ -137,7 +137,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`w-full p-3 py-4 font-black text-[10px] leading-tight uppercase tracking-widest text-left transition-all border-l-4 ${isSelected ? colorClass : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
+                  className={`w-full p-3 py-4 font-black text-sm leading-tight uppercase tracking-wide text-left transition-all border-l-4 ${isSelected ? colorClass : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
                   style={{ wordBreak: 'break-word' }}
                 >
                   {cat}
