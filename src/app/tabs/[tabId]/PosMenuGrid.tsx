@@ -4,21 +4,20 @@ import { useState } from "react"
 import { usePos } from "./PosContext"
 import { ArrowLeft, Tag } from "lucide-react"
 
-const getCategoryColor = (catName: string) => {
+const getCategoryColor = (catName: string, categories: string[]) => {
   const catColors = [
-    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[0_0_20px_-5px_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
-    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[0_0_20px_-5px_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
-    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[0_0_20px_-5px_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
-    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[0_0_20px_-5px_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
-    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[0_0_20px_-5px_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
-    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[0_0_20px_-5px_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
-    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[0_0_20px_-5px_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
+    { catActive: "border-red-500 text-red-400 bg-red-500/20 shadow-[0_0_20px_-5px_#ef4444]", catInactive: "border-transparent text-red-400/70 hover:bg-red-500/10", tile: "bg-gradient-to-br from-red-500/20 to-red-500/5 border border-red-500/20 shadow-lg backdrop-blur-md", text: "text-red-400" },
+    { catActive: "border-emerald-500 text-emerald-400 bg-emerald-500/20 shadow-[0_0_20px_-5px_#10b981]", catInactive: "border-transparent text-emerald-400/70 hover:bg-emerald-500/10", tile: "bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/20 shadow-lg backdrop-blur-md", text: "text-emerald-400" },
+    { catActive: "border-purple-500 text-purple-400 bg-purple-500/20 shadow-[0_0_20px_-5px_#a855f7]", catInactive: "border-transparent text-purple-400/70 hover:bg-purple-500/10", tile: "bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20 shadow-lg backdrop-blur-md", text: "text-purple-400" },
+    { catActive: "border-blue-500 text-blue-400 bg-blue-500/20 shadow-[0_0_20px_-5px_#3b82f6]", catInactive: "border-transparent text-blue-400/70 hover:bg-blue-500/10", tile: "bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/20 shadow-lg backdrop-blur-md", text: "text-blue-400" },
+    { catActive: "border-amber-500 text-amber-400 bg-amber-500/20 shadow-[0_0_20px_-5px_#f59e0b]", catInactive: "border-transparent text-amber-400/70 hover:bg-amber-500/10", tile: "bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/20 shadow-lg backdrop-blur-md", text: "text-amber-400" },
+    { catActive: "border-pink-500 text-pink-400 bg-pink-500/20 shadow-[0_0_20px_-5px_#ec4899]", catInactive: "border-transparent text-pink-400/70 hover:bg-pink-500/10", tile: "bg-gradient-to-br from-pink-500/20 to-pink-500/5 border border-pink-500/20 shadow-lg backdrop-blur-md", text: "text-pink-400" },
+    { catActive: "border-cyan-500 text-cyan-400 bg-cyan-500/20 shadow-[0_0_20px_-5px_#06b6d4]", catInactive: "border-transparent text-cyan-400/70 hover:bg-cyan-500/10", tile: "bg-gradient-to-br from-cyan-500/20 to-cyan-500/5 border border-cyan-500/20 shadow-lg backdrop-blur-md", text: "text-cyan-400" },
+    { catActive: "border-fuchsia-500 text-fuchsia-400 bg-fuchsia-500/20 shadow-[0_0_20px_-5px_#d946ef]", catInactive: "border-transparent text-fuchsia-400/70 hover:bg-fuchsia-500/10", tile: "bg-gradient-to-br from-fuchsia-500/20 to-fuchsia-500/5 border border-fuchsia-500/20 shadow-lg backdrop-blur-md", text: "text-fuchsia-400" },
+    { catActive: "border-orange-500 text-orange-400 bg-orange-500/20 shadow-[0_0_20px_-5px_#f97316]", catInactive: "border-transparent text-orange-400/70 hover:bg-orange-500/10", tile: "bg-gradient-to-br from-orange-500/20 to-orange-500/5 border border-orange-500/20 shadow-lg backdrop-blur-md", text: "text-orange-400" },
   ];
-  let hash = 0;
-  for (let i = 0; i < catName.length; i++) {
-    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return catColors[Math.abs(hash) % catColors.length];
+  const idx = Math.max(0, categories.indexOf(catName));
+  return catColors[idx % catColors.length];
 }
 
 export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMenu: Record<string, any[]>, tabId: string, isCafe: boolean }) {
@@ -47,7 +46,7 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
       <div className="w-[120px] lg:w-[150px] shrink-0 border-r border-border bg-foreground/5 overflow-y-auto flex flex-col p-2 space-y-2 pb-32">
         {categories.map((category) => {
           const isActive = category === activeCategory
-          const colorInfo = getCategoryColor(category)
+          const colorInfo = getCategoryColor(category, categories)
           return (
             <button
               key={category}
@@ -98,10 +97,10 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
               piecesPerBox = item.ingredients[0]?.Item?.piecesPerBox || 1
             }
 
-            const colorInfo = getCategoryColor(activeCategory)
+            const colorInfo = getCategoryColor(activeCategory, categories)
 
             return (
-              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-foreground/5 backdrop-blur-md ${isOutOfStock ? "opacity-70 grayscale-[50%]" : ""} border-2 ${colorInfo.tile} rounded-2xl transition-all group h-full min-h-[160px] flex flex-col overflow-hidden`}>
+              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-foreground/5 backdrop-blur-md ${isOutOfStock ? "opacity-70 grayscale-[50%]" : "hover:brightness-110"} ${colorInfo.tile} rounded-2xl transition-all group h-full min-h-[160px] flex flex-col overflow-hidden`}>
                 
                 {/* MAIN CLICKABLE AREA */}
                 <button type="button" onClick={() => addItem(item, item.price, 1, false)} className="flex-1 flex flex-col p-4 lg:p-6 pb-12 w-full text-left relative z-0 cursor-pointer">

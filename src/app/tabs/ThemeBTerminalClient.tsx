@@ -6,21 +6,20 @@ import { createTabWithoutRedirect } from "./actions"
 import { addTabItem, closeTab } from "./[tabId]/actions"
 import { Loader2, Plus, Minus, Check, Banknote, CreditCard } from "lucide-react"
 
-const getCategoryColor = (catName: string) => {
+const getCategoryColor = (catName: string, categories: string[]) => {
   const catColors = [
-    { catActive: "border-red-500 text-red-600 bg-red-500/20 shadow-[inset_4px_0_0_#ef4444]", catInactive: "border-transparent text-red-600/70 bg-red-500/5 hover:bg-red-500/10", tile: "border-red-500/50 bg-red-500/5 ring-2 ring-red-500 shadow-[0_0_20px_-5px_#ef4444]", text: "text-red-500" },
-    { catActive: "border-emerald-500 text-emerald-600 bg-emerald-500/20 shadow-[inset_4px_0_0_#10b981]", catInactive: "border-transparent text-emerald-600/70 bg-emerald-500/5 hover:bg-emerald-500/10", tile: "border-emerald-500/50 bg-emerald-500/5 ring-2 ring-emerald-500 shadow-[0_0_20px_-5px_#10b981]", text: "text-emerald-500" },
-    { catActive: "border-purple-500 text-purple-600 bg-purple-500/20 shadow-[inset_4px_0_0_#a855f7]", catInactive: "border-transparent text-purple-600/70 bg-purple-500/5 hover:bg-purple-500/10", tile: "border-purple-500/50 bg-purple-500/5 ring-2 ring-purple-500 shadow-[0_0_20px_-5px_#a855f7]", text: "text-purple-500" },
-    { catActive: "border-blue-500 text-blue-600 bg-blue-500/20 shadow-[inset_4px_0_0_#3b82f6]", catInactive: "border-transparent text-blue-600/70 bg-blue-500/5 hover:bg-blue-500/10", tile: "border-blue-500/50 bg-blue-500/5 ring-2 ring-blue-500 shadow-[0_0_20px_-5px_#3b82f6]", text: "text-blue-500" },
-    { catActive: "border-amber-500 text-amber-600 bg-amber-500/20 shadow-[inset_4px_0_0_#f59e0b]", catInactive: "border-transparent text-amber-600/70 bg-amber-500/5 hover:bg-amber-500/10", tile: "border-amber-500/50 bg-amber-500/5 ring-2 ring-amber-500 shadow-[0_0_20px_-5px_#f59e0b]", text: "text-amber-500" },
-    { catActive: "border-pink-500 text-pink-600 bg-pink-500/20 shadow-[inset_4px_0_0_#ec4899]", catInactive: "border-transparent text-pink-600/70 bg-pink-500/5 hover:bg-pink-500/10", tile: "border-pink-500/50 bg-pink-500/5 ring-2 ring-pink-500 shadow-[0_0_20px_-5px_#ec4899]", text: "text-pink-500" },
-    { catActive: "border-cyan-500 text-cyan-600 bg-cyan-500/20 shadow-[inset_4px_0_0_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 bg-cyan-500/5 hover:bg-cyan-500/10", tile: "border-cyan-500/50 bg-cyan-500/5 ring-2 ring-cyan-500 shadow-[0_0_20px_-5px_#06b6d4]", text: "text-cyan-500" },
+    { catActive: "border-emerald-500 text-emerald-400 bg-emerald-500/20 shadow-[inset_4px_0_0_#10b981]", catInactive: "border-transparent text-emerald-400/70 hover:bg-emerald-500/10", tile: "bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 border border-emerald-500/20 shadow-lg backdrop-blur-md", text: "text-emerald-400" },
+    { catActive: "border-blue-500 text-blue-400 bg-blue-500/20 shadow-[inset_4px_0_0_#3b82f6]", catInactive: "border-transparent text-blue-400/70 hover:bg-blue-500/10", tile: "bg-gradient-to-br from-blue-500/20 to-blue-500/5 border border-blue-500/20 shadow-lg backdrop-blur-md", text: "text-blue-400" },
+    { catActive: "border-purple-500 text-purple-400 bg-purple-500/20 shadow-[inset_4px_0_0_#a855f7]", catInactive: "border-transparent text-purple-400/70 hover:bg-purple-500/10", tile: "bg-gradient-to-br from-purple-500/20 to-purple-500/5 border border-purple-500/20 shadow-lg backdrop-blur-md", text: "text-purple-400" },
+    { catActive: "border-amber-500 text-amber-400 bg-amber-500/20 shadow-[inset_4px_0_0_#f59e0b]", catInactive: "border-transparent text-amber-400/70 hover:bg-amber-500/10", tile: "bg-gradient-to-br from-amber-500/20 to-amber-500/5 border border-amber-500/20 shadow-lg backdrop-blur-md", text: "text-amber-400" },
+    { catActive: "border-rose-500 text-rose-400 bg-rose-500/20 shadow-[inset_4px_0_0_#f43f5e]", catInactive: "border-transparent text-rose-400/70 hover:bg-rose-500/10", tile: "bg-gradient-to-br from-rose-500/20 to-rose-500/5 border border-rose-500/20 shadow-lg backdrop-blur-md", text: "text-rose-400" },
+    { catActive: "border-cyan-500 text-cyan-400 bg-cyan-500/20 shadow-[inset_4px_0_0_#06b6d4]", catInactive: "border-transparent text-cyan-400/70 hover:bg-cyan-500/10", tile: "bg-gradient-to-br from-cyan-500/20 to-cyan-500/5 border border-cyan-500/20 shadow-lg backdrop-blur-md", text: "text-cyan-400" },
+    { catActive: "border-fuchsia-500 text-fuchsia-400 bg-fuchsia-500/20 shadow-[inset_4px_0_0_#d946ef]", catInactive: "border-transparent text-fuchsia-400/70 hover:bg-fuchsia-500/10", tile: "bg-gradient-to-br from-fuchsia-500/20 to-fuchsia-500/5 border border-fuchsia-500/20 shadow-lg backdrop-blur-md", text: "text-fuchsia-400" },
+    { catActive: "border-lime-500 text-lime-400 bg-lime-500/20 shadow-[inset_4px_0_0_#84cc16]", catInactive: "border-transparent text-lime-400/70 hover:bg-lime-500/10", tile: "bg-gradient-to-br from-lime-500/20 to-lime-500/5 border border-lime-500/20 shadow-lg backdrop-blur-md", text: "text-lime-400" },
+    { catActive: "border-orange-500 text-orange-400 bg-orange-500/20 shadow-[inset_4px_0_0_#f97316]", catInactive: "border-transparent text-orange-400/70 hover:bg-orange-500/10", tile: "bg-gradient-to-br from-orange-500/20 to-orange-500/5 border border-orange-500/20 shadow-lg backdrop-blur-md", text: "text-orange-400" },
   ];
-  let hash = 0;
-  for (let i = 0; i < catName.length; i++) {
-    hash = catName.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return catColors[Math.abs(hash) % catColors.length];
+  const idx = Math.max(0, categories.indexOf(catName));
+  return catColors[idx % catColors.length];
 }
 
 export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCafe }: { outlet: any, activeTabs: any[], categorizedMenu: any, isCafe: boolean }) {
@@ -140,7 +139,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         {selectedTable && (
           <div className="w-[110px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col custom-scrollbar-premium">
             {categories.map((cat, index) => {
-              const colorInfo = getCategoryColor(cat)
+              const colorInfo = getCategoryColor(cat, categories)
               const isSelected = selectedCategory === cat
               const colorClass = isSelected ? colorInfo.catActive : colorInfo.catInactive
               
@@ -165,7 +164,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
               {categorizedMenu[selectedCategory]?.map((item: any) => {
                 const cartItem = cart.find(c => c.menuItemId === item.id)
                 const count = cartItem?.quantity || 0
-                const colorInfo = getCategoryColor(selectedCategory)
+                const colorInfo = getCategoryColor(selectedCategory, categories)
 
                 let stock: number | null = null
                 const hasIngredients = item.ingredients && item.ingredients.length > 0
@@ -185,7 +184,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                   <div 
                     key={item.id} 
                     onClick={() => { if (!isOutOfStock) handleAddToCart(item) }}
-                    className={`relative border-2 ${colorInfo.tile} rounded-xl p-3 flex flex-col justify-between h-32 ${!isOutOfStock ? 'cursor-pointer active:scale-95' : 'opacity-60 grayscale-[80%]'} transition-all duration-75 select-none overflow-hidden group`}
+                    className={`relative ${colorInfo.tile} rounded-xl p-3 flex flex-col justify-between h-32 ${!isOutOfStock ? 'cursor-pointer hover:brightness-110 active:scale-95' : 'opacity-60 grayscale-[80%]'} transition-all duration-200 select-none overflow-hidden group`}
                   >
                     {isOutOfStock && (
                       <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/40 backdrop-blur-[1px]">
