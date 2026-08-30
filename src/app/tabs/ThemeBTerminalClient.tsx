@@ -10,8 +10,9 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   const [selectedTable, setSelectedTable] = useState<string | null>(null)
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   
-  // Local cart state for fast UX before creating/syncing with DB tab
-  const [cart, setCart] = useState<any[]>([])
+  // Local carts state mapping tableId -> items
+  const [carts, setCarts] = useState<Record<string, any[]>>({})
+  const cart = selectedTable && carts[selectedTable] ? carts[selectedTable] : []
   const [isProcessing, setIsProcessing] = useState(false)
 
   const quickTables = Array.from({ length: 4 }, (_, i) => (i + 1).toString())
@@ -19,29 +20,38 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
 
   const handleTableSelect = (table: string) => {
     setSelectedTable(table)
-    setCart([]) // reset cart for new table selection
     if (categories.length > 0 && !selectedCategory) {
       setSelectedCategory(categories[0])
     }
   }
 
   const handleAddToCart = (menuItem: any) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.menuItemId === menuItem.id)
+    if (!selectedTable) return
+    setCarts(prev => {
+      const tableCart = prev[selectedTable] || []
+      const existing = tableCart.find(item => item.menuItemId === menuItem.id)
+      let newTableCart
       if (existing) {
-        return prev.map(item => item.menuItemId === menuItem.id ? { ...item, quantity: item.quantity + 1 } : item)
+        newTableCart = tableCart.map(item => item.menuItemId === menuItem.id ? { ...item, quantity: item.quantity + 1 } : item)
+      } else {
+        newTableCart = [...tableCart, { menuItemId: menuItem.id, menuItem, quantity: 1, price: menuItem.price }]
       }
-      return [...prev, { menuItemId: menuItem.id, menuItem, quantity: 1, price: menuItem.price }]
+      return { ...prev, [selectedTable]: newTableCart }
     })
   }
 
   const handleRemoveFromCart = (menuItemId: string) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.menuItemId === menuItemId)
+    if (!selectedTable) return
+    setCarts(prev => {
+      const tableCart = prev[selectedTable] || []
+      const existing = tableCart.find(item => item.menuItemId === menuItemId)
+      let newTableCart
       if (existing && existing.quantity > 1) {
-        return prev.map(item => item.menuItemId === menuItemId ? { ...item, quantity: item.quantity - 1 } : item)
+        newTableCart = tableCart.map(item => item.menuItemId === menuItemId ? { ...item, quantity: item.quantity - 1 } : item)
+      } else {
+        newTableCart = tableCart.filter(item => item.menuItemId !== menuItemId)
       }
-      return prev.filter(item => item.menuItemId !== menuItemId)
+      return { ...prev, [selectedTable]: newTableCart }
     })
   }
 
@@ -68,7 +78,11 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
       await closeTab(formData)
 
       // 4. Reset UI
-      setCart([])
+      setCarts(prev => {
+        const newCarts = { ...prev }
+        if (selectedTable) delete newCarts[selectedTable]
+        return newCarts
+      })
       setSelectedTable(null)
       alert(`Payment of ₹${cart.reduce((sum, i) => sum + (i.price * i.quantity), 0)} via ${paymentMode} successful!`)
       
@@ -127,29 +141,26 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
             const count = cartItem?.quantity || 0
 
             return (
-              <div key={item.id} className="bg-background border border-border rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm">
-                <div>
+              <div 
+                key={item.id} 
+                onClick={() => { if (count === 0) handleAddToCart(item) }}
+                className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
+              >
+                <div className={count === 0 ? "pointer-events-none" : ""}>
                   <h3 className="font-bold text-foreground text-sm leading-tight line-clamp-2">{item.name}</h3>
                   <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                 </div>
                 
-                {count > 0 ? (
-                  <div className="flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-9">
-                    <button onClick={() => handleRemoveFromCart(item.id)} className="w-8 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-l-lg">
-                      <Minus className="w-4 h-4" />
+                {count > 0 && (
+                  <div className="flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">
+                    <button onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(item.id); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-l-lg active:scale-90 transition-transform">
+                      <Minus className="w-5 h-5" />
                     </button>
-                    <span className="font-black text-sm">{count}</span>
-                    <button onClick={() => handleAddToCart(item)} className="w-8 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg">
-                      <Plus className="w-4 h-4" />
+                    <span className="font-black text-lg">{count}</span>
+                    <button onClick={(e) => { e.stopPropagation(); handleAddToCart(item); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg active:scale-90 transition-transform">
+                      <Plus className="w-5 h-5" />
                     </button>
                   </div>
-                ) : (
-                  <button 
-                    onClick={() => handleAddToCart(item)}
-                    className={`w-full h-9 rounded-lg font-bold text-sm transition-all mt-2 ${isCafe ? "bg-orange-500/10 text-orange-500" : "bg-sky-500/10 text-sky-500"}`}
-                  >
-                    ADD
-                  </button>
                 )}
               </div>
             )
