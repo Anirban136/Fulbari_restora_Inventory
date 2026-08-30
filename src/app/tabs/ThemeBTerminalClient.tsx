@@ -155,24 +155,43 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                 const cartItem = cart.find(c => c.menuItemId === item.id)
                 const count = cartItem?.quantity || 0
 
+                let stock: number | null = null
+                const hasIngredients = item.ingredients && item.ingredients.length > 0
+                if (hasIngredients) {
+                  const possibleUnits = item.ingredients.map((ing: any) => {
+                    const ingStock = ing.Item?.OutletStock?.[0]?.quantity ?? 0
+                    return Math.floor(ingStock / ing.quantity)
+                  })
+                  stock = Math.min(...possibleUnits)
+                } else if (item.Item) {
+                  const itemStock = item.Item?.OutletStock?.[0]?.quantity ?? 0
+                  stock = Math.floor(itemStock)
+                }
+                const isOutOfStock = stock !== null && stock <= 0
+
                 return (
                   <div 
                     key={item.id} 
-                    onClick={() => handleAddToCart(item)}
-                    className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.3)]") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm cursor-pointer active:scale-95 active:ring-4 ${isCafe ? "active:ring-orange-500/40 active:bg-orange-500/10" : "active:ring-sky-500/40 active:bg-sky-500/10"} transition-all duration-75 select-none`}
+                    onClick={() => { if (!isOutOfStock) handleAddToCart(item) }}
+                    className={`relative bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-[0_0_15px_rgba(249,115,22,0.3)]" : "border-sky-500 shadow-[0_0_15px_rgba(14,165,233,0.3)]") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${!isOutOfStock ? `cursor-pointer active:scale-95 active:ring-4 ${isCafe ? "active:ring-orange-500/40 active:bg-orange-500/10" : "active:ring-sky-500/40 active:bg-sky-500/10"}` : "opacity-60 grayscale-[80%]"} transition-all duration-75 select-none overflow-hidden`}
                   >
-                    <div className="pointer-events-none">
+                    {isOutOfStock && (
+                      <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/40 backdrop-blur-[1px]">
+                        <span className="bg-red-500 text-white font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full shadow-lg border border-red-600/50 rotate-[-12deg]">Out of Stock</span>
+                      </div>
+                    )}
+                    <div className="pointer-events-none relative z-0">
                       <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2">{item.name}</h3>
                       <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                     </div>
                     
                     {count > 0 && (
-                      <div className="flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">
+                      <div className="relative z-20 flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">
                         <button onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(item.id); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-l-lg active:scale-90 transition-transform">
                           <Minus className="w-5 h-5" />
                         </button>
                         <span className="font-black text-lg">{count}</span>
-                        <button onClick={(e) => { e.stopPropagation(); handleAddToCart(item); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg active:scale-90 transition-transform">
+                        <button onClick={(e) => { e.stopPropagation(); if (!isOutOfStock) handleAddToCart(item); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg active:scale-90 transition-transform">
                           <Plus className="w-5 h-5" />
                         </button>
                       </div>

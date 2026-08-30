@@ -6,10 +6,14 @@ export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: a
   const availableMenu = await prisma.menuItem.findMany({
     where: { outletId: outlet.id, isAvailable: true },
     include: { 
-      Item: true,
+      Item: {
+        include: { OutletStock: { where: { outletId: outlet.id } } }
+      },
       ingredients: {
         include: {
-          Item: true
+          Item: {
+            include: { OutletStock: { where: { outletId: outlet.id } } }
+          }
         }
       }
     },
