@@ -6,15 +6,15 @@ import { ArrowLeft, Tag } from "lucide-react"
 
 const getCategoryColor = (catName: string, categories: string[]) => {
   const catColors = [
-    { catActive: "border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-500/20 shadow-[0_0_20px_-5px_#10b981]", catInactive: "border-transparent text-emerald-600/70 dark:text-emerald-400/70 hover:bg-emerald-500/10", tile: "bg-gradient-to-br from-emerald-500/40 via-emerald-500/20 to-emerald-500/5 border border-emerald-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-500/20 shadow-[0_0_20px_-5px_#3b82f6]", catInactive: "border-transparent text-blue-600/70 dark:text-blue-400/70 hover:bg-blue-500/10", tile: "bg-gradient-to-br from-blue-500/40 via-blue-500/20 to-blue-500/5 border border-blue-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-purple-500 text-purple-600 dark:text-purple-400 bg-purple-500/20 shadow-[0_0_20px_-5px_#a855f7]", catInactive: "border-transparent text-purple-600/70 dark:text-purple-400/70 hover:bg-purple-500/10", tile: "bg-gradient-to-br from-purple-500/40 via-purple-500/20 to-purple-500/5 border border-purple-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-amber-500 text-amber-600 dark:text-amber-400 bg-amber-500/20 shadow-[0_0_20px_-5px_#f59e0b]", catInactive: "border-transparent text-amber-600/70 dark:text-amber-400/70 hover:bg-amber-500/10", tile: "bg-gradient-to-br from-amber-500/40 via-amber-500/20 to-amber-500/5 border border-amber-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-rose-500 text-rose-600 dark:text-rose-400 bg-rose-500/20 shadow-[0_0_20px_-5px_#f43f5e]", catInactive: "border-transparent text-rose-600/70 dark:text-rose-400/70 hover:bg-rose-500/10", tile: "bg-gradient-to-br from-rose-500/40 via-rose-500/20 to-rose-500/5 border border-rose-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-cyan-500 text-cyan-600 dark:text-cyan-400 bg-cyan-500/20 shadow-[0_0_20px_-5px_#06b6d4]", catInactive: "border-transparent text-cyan-600/70 dark:text-cyan-400/70 hover:bg-cyan-500/10", tile: "bg-gradient-to-br from-cyan-500/40 via-cyan-500/20 to-cyan-500/5 border border-cyan-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-fuchsia-500 text-fuchsia-600 dark:text-fuchsia-400 bg-fuchsia-500/20 shadow-[0_0_20px_-5px_#d946ef]", catInactive: "border-transparent text-fuchsia-600/70 dark:text-fuchsia-400/70 hover:bg-fuchsia-500/10", tile: "bg-gradient-to-br from-fuchsia-500/40 via-fuchsia-500/20 to-fuchsia-500/5 border border-fuchsia-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-lime-500 text-lime-600 dark:text-lime-400 bg-lime-500/20 shadow-[0_0_20px_-5px_#84cc16]", catInactive: "border-transparent text-lime-600/70 dark:text-lime-400/70 hover:bg-lime-500/10", tile: "bg-gradient-to-br from-lime-500/40 via-lime-500/20 to-lime-500/5 border border-lime-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
-    { catActive: "border-orange-500 text-orange-600 dark:text-orange-400 bg-orange-500/20 shadow-[0_0_20px_-5px_#f97316]", catInactive: "border-transparent text-orange-600/70 dark:text-orange-400/70 hover:bg-orange-500/10", tile: "bg-gradient-to-br from-orange-500/40 via-orange-500/20 to-orange-500/5 border border-orange-500/30 shadow-md backdrop-blur-xl", text: "text-foreground" },
+    { catActive: "bg-gradient-to-br from-emerald-500/50 via-emerald-500/30 to-emerald-500/10 border-emerald-500/50 shadow-[0_0_15px_-3px_#10b981] text-foreground ring-1 ring-emerald-500/50", catInactive: "bg-gradient-to-br from-emerald-500/10 to-transparent border-emerald-500/20 hover:border-emerald-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-emerald-500/40 via-emerald-500/20 to-emerald-500/5 border-emerald-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-blue-500/50 via-blue-500/30 to-blue-500/10 border-blue-500/50 shadow-[0_0_15px_-3px_#3b82f6] text-foreground ring-1 ring-blue-500/50", catInactive: "bg-gradient-to-br from-blue-500/10 to-transparent border-blue-500/20 hover:border-blue-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-blue-500/40 via-blue-500/20 to-blue-500/5 border-blue-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-purple-500/50 via-purple-500/30 to-purple-500/10 border-purple-500/50 shadow-[0_0_15px_-3px_#a855f7] text-foreground ring-1 ring-purple-500/50", catInactive: "bg-gradient-to-br from-purple-500/10 to-transparent border-purple-500/20 hover:border-purple-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-purple-500/40 via-purple-500/20 to-purple-500/5 border-purple-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-amber-500/50 via-amber-500/30 to-amber-500/10 border-amber-500/50 shadow-[0_0_15px_-3px_#f59e0b] text-foreground ring-1 ring-amber-500/50", catInactive: "bg-gradient-to-br from-amber-500/10 to-transparent border-amber-500/20 hover:border-amber-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-amber-500/40 via-amber-500/20 to-amber-500/5 border-amber-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-rose-500/50 via-rose-500/30 to-rose-500/10 border-rose-500/50 shadow-[0_0_15px_-3px_#f43f5e] text-foreground ring-1 ring-rose-500/50", catInactive: "bg-gradient-to-br from-rose-500/10 to-transparent border-rose-500/20 hover:border-rose-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-rose-500/40 via-rose-500/20 to-rose-500/5 border-rose-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-cyan-500/50 via-cyan-500/30 to-cyan-500/10 border-cyan-500/50 shadow-[0_0_15px_-3px_#06b6d4] text-foreground ring-1 ring-cyan-500/50", catInactive: "bg-gradient-to-br from-cyan-500/10 to-transparent border-cyan-500/20 hover:border-cyan-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-cyan-500/40 via-cyan-500/20 to-cyan-500/5 border-cyan-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-fuchsia-500/50 via-fuchsia-500/30 to-fuchsia-500/10 border-fuchsia-500/50 shadow-[0_0_15px_-3px_#d946ef] text-foreground ring-1 ring-fuchsia-500/50", catInactive: "bg-gradient-to-br from-fuchsia-500/10 to-transparent border-fuchsia-500/20 hover:border-fuchsia-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-fuchsia-500/40 via-fuchsia-500/20 to-fuchsia-500/5 border-fuchsia-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-lime-500/50 via-lime-500/30 to-lime-500/10 border-lime-500/50 shadow-[0_0_15px_-3px_#84cc16] text-foreground ring-1 ring-lime-500/50", catInactive: "bg-gradient-to-br from-lime-500/10 to-transparent border-lime-500/20 hover:border-lime-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-lime-500/40 via-lime-500/20 to-lime-500/5 border-lime-500/30 shadow-md backdrop-blur-xl" },
+    { catActive: "bg-gradient-to-br from-orange-500/50 via-orange-500/30 to-orange-500/10 border-orange-500/50 shadow-[0_0_15px_-3px_#f97316] text-foreground ring-1 ring-orange-500/50", catInactive: "bg-gradient-to-br from-orange-500/10 to-transparent border-orange-500/20 hover:border-orange-500/40 text-foreground/70 hover:text-foreground opacity-70 hover:opacity-100", tile: "bg-gradient-to-br from-orange-500/40 via-orange-500/20 to-orange-500/5 border-orange-500/30 shadow-md backdrop-blur-xl" },
   ];
   const idx = Math.max(0, categories.indexOf(catName));
   return catColors[idx % catColors.length];
@@ -43,7 +43,7 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
     <div className="flex-1 flex overflow-hidden animate-in fade-in duration-300">
       
       {/* Category Sidebar (Left Pane) */}
-      <div className="w-[120px] lg:w-[150px] shrink-0 border-r border-border bg-foreground/5 overflow-y-auto flex flex-col p-2 space-y-2 pb-32">
+      <div className="w-[120px] lg:w-[150px] shrink-0 border-r border-border/50 bg-background/50 backdrop-blur-xl overflow-y-auto flex flex-col p-2 space-y-2 pb-32">
         {categories.map((category) => {
           const isActive = category === activeCategory
           const colorInfo = getCategoryColor(category, categories)
@@ -51,7 +51,7 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`w-full text-left p-3 lg:p-4 rounded-xl transition-all active:scale-95 flex flex-col items-center justify-center gap-2 text-center border-2 ${
+              className={`w-full text-left p-3 lg:p-4 rounded-xl transition-all active:scale-95 flex flex-col items-center justify-center gap-2 text-center border ${
                 isActive ? colorInfo.catActive : colorInfo.catInactive
               }`}
             >
@@ -100,7 +100,7 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
             const colorInfo = getCategoryColor(activeCategory, categories)
 
             return (
-              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-background backdrop-blur-md ${isOutOfStock ? "opacity-70 grayscale-[50%]" : "hover:brightness-110"} ${colorInfo.tile} rounded-2xl transition-all group h-full min-h-[160px] flex flex-col overflow-hidden`}>
+              <div key={item.id} className={`relative animate-in slide-in-from-bottom-2 duration-300 w-full text-left bg-background/60 backdrop-blur-xl border border-white/10 ${isOutOfStock ? "opacity-70 grayscale-[50%]" : "hover:border-white/20"} ${colorInfo.tile} rounded-2xl transition-all group h-full min-h-[160px] flex flex-col overflow-hidden`}>
                 
                 {/* MAIN CLICKABLE AREA */}
                 <button type="button" onClick={() => addItem(item, item.price, 1, false)} className="flex-1 flex flex-col p-4 lg:p-6 pb-12 w-full text-left relative z-0 cursor-pointer">
@@ -110,25 +110,24 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
                     {stock !== null && (
                       <div className={`mb-3 self-start px-2 py-1 rounded-lg text-[9px] font-black tracking-tight uppercase border transition-all flex items-center gap-2 ${
                         isOutOfStock 
-                          ? "bg-red-500 text-red-950 border-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" 
+                          ? "bg-red-500/20 text-red-500 border-red-500/30" 
                           : isLowStock 
                             ? "bg-amber-500/20 text-amber-500 border-amber-500/30" 
                             : "bg-emerald-500/20 text-emerald-500 border-emerald-500/30"
                       }`}>
                         <span className="opacity-70 max-w-[80px] truncate">{stockItemName}</span>
-                        <div className={`w-1 h-1 rounded-full ${isOutOfStock ? "bg-red-950" : isLowStock ? "bg-amber-500" : "bg-emerald-500"} animate-pulse`}></div>
+                        <div className={`w-1 h-1 rounded-full ${isOutOfStock ? "bg-red-500" : isLowStock ? "bg-amber-500" : "bg-emerald-500"} animate-pulse`}></div>
                         <span className="text-[10px] lg:text-[11px]">{isOutOfStock ? "OUT" : `${stock} LEFT`}</span>
                       </div>
                     )}
 
-                    {/* Product Name */}
-                    <div className={`font-bold ${colorInfo.text} text-sm lg:text-lg mb-4 whitespace-normal leading-tight drop-shadow-md w-full`}>
-                      {item.name}
+                    <div className="pointer-events-none relative z-0 pr-12">
+                      <h3 className={`font-black text-foreground text-sm lg:text-lg leading-tight drop-shadow-md line-clamp-2`}>{item.name}</h3>
                     </div>
 
                     {/* Price - Pushed to bottom */}
-                    <div className="mt-auto pt-2 border-t border-border/50">
-                       <div className={`${isCafe ? "text-orange-500" : "text-sky-500"} font-extrabold text-xl lg:text-2xl`}>₹{item.price.toFixed(0)}</div>
+                    <div className="mt-auto pt-4">
+                       <div className={`font-extrabold text-xl lg:text-2xl text-foreground`}>₹{item.price.toFixed(0)}</div>
                     </div>
                   </div>
                 </button>
