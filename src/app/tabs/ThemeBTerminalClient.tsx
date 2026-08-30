@@ -164,7 +164,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                     className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
                   >
                     <div className={count === 0 ? "pointer-events-none" : ""}>
-                      <h3 className="font-bold text-foreground text-sm leading-tight line-clamp-2">{item.name}</h3>
+                      <h3 className="font-black text-foreground text-base leading-tight line-clamp-2">{item.name}</h3>
                       <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
                     </div>
                     
@@ -201,7 +201,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         <div className="shrink-0 border-t border-border bg-background flex flex-col p-3 pb-6 shadow-[0_-10px_30px_rgba(0,0,0,0.1)]">
           
           {cart.length > 0 && (
-            <div className="max-h-24 overflow-y-auto mb-3 space-y-1 pr-1 custom-scrollbar-premium">
+            <div className="max-h-56 overflow-y-auto mb-3 space-y-1 pr-1 custom-scrollbar-premium">
               {cart.map(item => (
                 <div key={item.menuItemId} className="flex justify-between items-center text-sm bg-foreground/5 p-1.5 rounded-md">
                   <span className="font-bold flex-1 truncate pr-2"><span className="text-muted-foreground mr-1">{item.quantity}x</span>{item.menuItem.name}</span>
