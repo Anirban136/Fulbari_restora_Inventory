@@ -83,7 +83,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
 
   return (
-    <div className="fixed inset-0 z-[100] bg-background flex flex-col overflow-hidden">
+    <div className="fixed top-20 lg:top-0 left-0 lg:left-[280px] right-0 bottom-0 z-[100] bg-background flex flex-col overflow-hidden">
       
       {/* 1. Quick Table Selection (Top Fixed) */}
       <div className="flex gap-2 p-2 border-b border-border bg-foreground/5 overflow-x-auto shrink-0 items-center">
