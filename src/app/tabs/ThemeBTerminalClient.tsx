@@ -118,60 +118,83 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         })}
       </div>
 
-      {/* 2. Categories (Horizontal scroll under tables) */}
-      {selectedTable && (
-        <div className="flex gap-2 p-2 border-b border-border bg-foreground/5 overflow-x-auto shrink-0">
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              className={`shrink-0 px-4 py-2 rounded-xl font-bold text-sm transition-all ${selectedCategory === cat ? (isCafe ? "bg-orange-500/10 text-orange-500 border border-orange-500/20" : "bg-sky-500/10 text-sky-500 border border-sky-500/20") : "bg-background border border-border text-muted-foreground"}`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="flex flex-1 overflow-hidden">
+        {/* 2. Categories Sidebar (Vertical Left) */}
+        {selectedTable && (
+          <div className="w-[90px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col custom-scrollbar-premium">
+            {categories.map((cat, index) => {
+              const catColors = [
+                "border-red-500 text-red-600 bg-red-500/10",
+                "border-emerald-500 text-emerald-600 bg-emerald-500/10",
+                "border-purple-500 text-purple-600 bg-purple-500/10",
+                "border-blue-500 text-blue-600 bg-blue-500/10",
+                "border-amber-500 text-amber-600 bg-amber-500/10",
+                "border-pink-500 text-pink-600 bg-pink-500/10",
+                "border-cyan-500 text-cyan-600 bg-cyan-500/10"
+              ]
+              const colorClass = catColors[index % catColors.length]
+              const isSelected = selectedCategory === cat
+              
+              return (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`w-full p-3 py-4 font-black text-[10px] leading-tight uppercase tracking-widest text-left transition-all border-l-4 ${isSelected ? colorClass : "border-transparent text-muted-foreground hover:bg-foreground/5"}`}
+                  style={{ wordBreak: 'break-word' }}
+                >
+                  {cat}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
-      {/* 3. Products Grid (Scrollable Middle) */}
-      {selectedTable && selectedCategory ? (
-        <div className="flex-1 overflow-y-auto p-2 grid grid-cols-2 sm:grid-cols-3 gap-2 content-start pb-4">
-          {categorizedMenu[selectedCategory]?.map((item: any) => {
-            const cartItem = cart.find(c => c.menuItemId === item.id)
-            const count = cartItem?.quantity || 0
+        {/* 3. Products Grid (Scrollable Middle) */}
+        {selectedTable ? (
+          selectedCategory ? (
+            <div className="flex-1 overflow-y-auto p-2 grid grid-cols-2 gap-2 content-start pb-4">
+              {categorizedMenu[selectedCategory]?.map((item: any) => {
+                const cartItem = cart.find(c => c.menuItemId === item.id)
+                const count = cartItem?.quantity || 0
 
-            return (
-              <div 
-                key={item.id} 
-                onClick={() => { if (count === 0) handleAddToCart(item) }}
-                className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
-              >
-                <div className={count === 0 ? "pointer-events-none" : ""}>
-                  <h3 className="font-bold text-foreground text-sm leading-tight line-clamp-2">{item.name}</h3>
-                  <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
-                </div>
-                
-                {count > 0 && (
-                  <div className="flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">
-                    <button onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(item.id); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-l-lg active:scale-90 transition-transform">
-                      <Minus className="w-5 h-5" />
-                    </button>
-                    <span className="font-black text-lg">{count}</span>
-                    <button onClick={(e) => { e.stopPropagation(); handleAddToCart(item); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg active:scale-90 transition-transform">
-                      <Plus className="w-5 h-5" />
-                    </button>
+                return (
+                  <div 
+                    key={item.id} 
+                    onClick={() => { if (count === 0) handleAddToCart(item) }}
+                    className={`bg-background border ${count > 0 ? (isCafe ? "border-orange-500 shadow-orange-500/20" : "border-sky-500 shadow-sky-500/20") : "border-border"} rounded-xl p-3 flex flex-col justify-between h-32 shadow-sm ${count === 0 ? "cursor-pointer active:scale-95 transition-all" : ""}`}
+                  >
+                    <div className={count === 0 ? "pointer-events-none" : ""}>
+                      <h3 className="font-bold text-foreground text-sm leading-tight line-clamp-2">{item.name}</h3>
+                      <p className="text-muted-foreground font-medium text-xs mt-1">₹{item.price}</p>
+                    </div>
+                    
+                    {count > 0 && (
+                      <div className="flex items-center justify-between bg-foreground/5 rounded-lg border border-border mt-2 h-10 shrink-0">
+                        <button onClick={(e) => { e.stopPropagation(); handleRemoveFromCart(item.id); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-l-lg active:scale-90 transition-transform">
+                          <Minus className="w-5 h-5" />
+                        </button>
+                        <span className="font-black text-lg">{count}</span>
+                        <button onClick={(e) => { e.stopPropagation(); handleAddToCart(item); }} className="w-10 h-full flex items-center justify-center text-foreground hover:bg-foreground/10 rounded-r-lg active:scale-90 transition-transform">
+                          <Plus className="w-5 h-5" />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-      ) : (
-        <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50">
-          <Check className="w-16 h-16 mb-4 opacity-50" />
-          <h2 className="text-xl font-black uppercase tracking-widest text-center">Select table<br/>to begin</h2>
-        </div>
-      )}
+                )
+              })}
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-muted-foreground/50">
+              <span className="font-bold uppercase tracking-widest text-sm">Select Category</span>
+            </div>
+          )
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50">
+            <Check className="w-16 h-16 mb-4 opacity-50" />
+            <h2 className="text-xl font-black uppercase tracking-widest text-center">Select table<br/>to begin</h2>
+          </div>
+        )}
+      </div>
 
       {/* 4. Instant Checkout Bottom Panel */}
       {selectedTable && (
