@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026-09-08] - Vendor Bill Number Tracking & Categorized Vendor Ledger
+
+### Summary
+Vendor raw material bills can now be tagged with a Bill/Invoice Number during stock intake. The purchase amount is posted to the vendor's ledger, and Admins can filter the Vendor Ledger by Bill Number to view bill-specific breakdowns and raw material items.
+
+### Key Additions
+1. **Prisma Schema**: Added `billNo` field and index to `InventoryLedger` model.
+2. **Single Stock Intake**: Added **Bill No. / Invoice #** field to single entry intake form (`StockInForm.tsx`).
+3. **Bulk Stock Intake**: Added **Bill No.** inputs to spreadsheet grid (`ManualBulkEntry.tsx`) and updated API route (`/api/inventory/bulk-stock/manual`).
+4. **Manual Bill Entry**: Added **Bill No.** field to `AddManualBillDialog.tsx`.
+5. **Vendor Ledger Filtering**: Built `VendorLedgerView.tsx` component supporting:
+   - **Filter by Bill Number** dropdown & quick pills.
+   - **Bill Breakdown Card** displaying total bill cost, raw material items, and intake date.
+   - **Bill #** badges on transaction rows in the ledger.
+6. **Deployment**: Pushed to production GitHub repo (`Anirban136/Fulbari_restora_Inventory.git`).
+
 ## [2026-08-16] - POS Performance Optimization (Hostinger Deployment Fix)
 
 ### The Problem
