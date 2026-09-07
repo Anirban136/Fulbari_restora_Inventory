@@ -17,6 +17,7 @@ export async function logStockIn(data: FormData) {
     const costStr = data.get("cost") as string
     const notes = (data.get("notes") as string) || ""
     const vendorId = data.get("vendorId") as string || null
+    const billNo = (data.get("billNo") as string)?.trim() || null
     const unitType = data.get("unitType") as string
     const autoDispatchOutletId = data.get("autoDispatchOutletId") as string || null
 
@@ -46,6 +47,7 @@ export async function logStockIn(data: FormData) {
           itemId,
           quantity: finalQuantity,
           vendorId,
+          billNo,
           userId: session.user.id,
           notes: `${notePrefix}Cost Info: Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
         }

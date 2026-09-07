@@ -86,6 +86,7 @@ model InventoryLedger {
   outletId  String?
   userId    String
   notes     String?
+  billNo    String?
   createdAt DateTime @default(now())
   vendorId  String?
   Item      Item     @relation(fields: [itemId], references: [id])
@@ -95,6 +96,7 @@ model InventoryLedger {
 
   @@index([createdAt])
   @@index([type])
+  @@index([billNo])
 }
 
 model OutletStock {

@@ -17,6 +17,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
 
+import { VendorLedgerView } from "./VendorLedgerView"
+
 export default async function VendorDetailPage({ params }: { params: Promise<{ vendorId: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== "OWNER") {
@@ -58,10 +60,16 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
     credit: number, // money we paid
     user: string,
     notes?: string,
+    billNo?: string,
     isManualBill?: boolean
   }
 
   const timeline: TimelineEntry[] = []
+
+  // Extract all unique bill numbers for this vendor
+  const availableBillNos = Array.from(
+    new Set(vendor.Ledger.map((l: any) => l.billNo).filter(Boolean))
+  ) as string[]
 
   // Add all stock-in and waste entries
   for (const entry of vendor.Ledger) {
@@ -102,6 +110,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
         credit: 0,
         user: entry.User.name,
         notes: entry.notes || undefined,
+        billNo: (entry as any).billNo || undefined,
         isManualBill: isManualAdjustment
       })
     } else if (entry.type === "WASTE") {
@@ -119,7 +128,8 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
         debit: 0,
         credit: amount,
         user: entry.User.name,
-        notes: entry.notes || undefined
+        notes: entry.notes || undefined,
+        billNo: (entry as any).billNo || undefined
       })
     }
   }
@@ -289,192 +299,16 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
         </div>
       </div>
 
-      {/* Transaction Ledger */}
-      <div className="glass-panel rounded-3xl overflow-hidden relative z-10 shadow-2xl">
-        <div className="px-6 py-4 border-b border-foreground/5 flex items-center justify-between">
-          <h3 className="text-lg font-black text-foreground tracking-tight flex items-center gap-2">
-            Transaction Ledger
-            <span className="text-xs font-medium text-muted-foreground bg-foreground/5 px-2 py-0.5 rounded-full">{totalTransactions} entries</span>
-          </h3>
-        </div>
-
-        <div className="p-0 max-h-[65vh] overflow-auto custom-scrollbar-premium">
-          {ledger.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <Package className="w-12 h-12 opacity-20 mb-3" />
-              <p className="text-sm">No transactions with this vendor yet.</p>
-            </div>
-          ) : (
-            Object.entries(monthGroups).reverse().map(([month, entries]) => {
-              const monthDebit = entries.reduce((s, e) => s + (e.type === 'PURCHASE' ? e.debit : 0), 0)
-              const monthCredit = entries.reduce((s, e) => s + (e.type === 'PAYMENT' ? e.credit : 0), 0)
-              const monthWaste = entries.reduce((s, e) => s + (e.type === 'WASTE' ? e.credit : 0), 0)
-
-              return (
-                <div key={month}>
-                  {/* Month Header */}
-                  <div className="sticky top-0 z-10 bg-background/90 backdrop-blur-md px-6 py-3 border-b border-border flex items-center justify-between">
-                    <span className="text-sm font-black text-foreground uppercase tracking-widest">{month}</span>
-                    <div className="flex items-center gap-4 text-xs font-bold">
-                      <span className="text-amber-400 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        ₹{monthDebit.toLocaleString('en-IN', { maximumFractionDigits: 0 })} bought
-                      </span>
-                      <span className="text-emerald-400 flex items-center gap-1">
-                        <TrendingDown className="w-3 h-3" />
-                        ₹{monthCredit.toLocaleString('en-IN', { maximumFractionDigits: 0 })} paid
-                      </span>
-                      {monthWaste > 0 && (
-                        <span className="text-red-400 flex items-center gap-1">
-                          <TrendingDown className="w-3 h-3" />
-                          ₹{monthWaste.toLocaleString('en-IN', { maximumFractionDigits: 0 })} waste
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <Table>
-                    <TableHeader>
-                      <TableRow className="border-b border-foreground/5 hover:bg-transparent">
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6">Date</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6">Type</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6">Description</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6">By</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Debit (₹)</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Credit (₹)</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 text-right">Balance (₹)</TableHead>
-                        <TableHead className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest h-10 px-6 w-12"></TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {entries.map((entry) => (
-                        <TableRow key={entry.id} className="border-b border-border hover:bg-foreground/[0.03] transition-colors">
-                          {/* Date */}
-                          <TableCell className="px-6 py-4">
-                            <div className="text-xs text-foreground font-medium">{formatDateIST(entry.date)}</div>
-                            <div className="text-[10px] text-muted-foreground">{formatTimeIST(entry.date)}</div>
-                          </TableCell>
-
-                          {/* Type Badge */}
-                          <TableCell className="px-6 py-4">
-                            {entry.type === 'PURCHASE' ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-bold uppercase tracking-wider">
-                                <ShoppingCart className="w-3 h-3" />
-                                Purchase
-                              </span>
-                            ) : entry.type === 'PAYMENT' ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
-                                <Wallet className="w-3 h-3" />
-                                Payment
-                              </span>
-                            ) : (
-                               <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/20 text-red-500 text-[10px] font-bold uppercase tracking-wider">
-                                <Trash2 className="w-3 h-3" />
-                                Waste
-                              </span>
-                            )}
-                          </TableCell>
-
-                          {/* Description */}
-                          <TableCell className="px-6 py-4">
-                            <div className="text-sm text-foreground font-medium">{entry.description}</div>
-                            {entry.type === 'PURCHASE' && entry.rate !== undefined && entry.rate > 0 && (
-                              <div className="text-[10px] text-muted-foreground mt-0.5">
-                                {entry.isPieceBased ? (
-                                    <>
-                                        @ ₹{entry.rate.toFixed(2)} /piece 
-                                        <span className="ml-1 opacity-60">(@ ₹{(entry.rate * (entry.piecesPerBox || 1)).toFixed(2)} /{entry.unit})</span>
-                                    </>
-                                ) : (
-                                    `@ ₹${entry.rate.toFixed(2)} /${entry.unit}`
-                                )}
-                              </div>
-                            )}
-                          </TableCell>
-
-                          {/* User */}
-                          <TableCell className="px-6 py-4">
-                            <span className="text-xs text-muted-foreground">{entry.user}</span>
-                          </TableCell>
-
-                          {/* Debit */}
-                          <TableCell className="px-6 py-4 text-right">
-                            {entry.debit > 0 ? (
-                              <span className="text-sm font-bold text-amber-400">
-                                {entry.debit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
-                          </TableCell>
-
-                          {/* Credit */}
-                          <TableCell className="px-6 py-4 text-right">
-                            {entry.credit > 0 ? (
-                              <span className="text-sm font-bold text-emerald-400">
-                                {entry.credit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                              </span>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
-                            )}
-                          </TableCell>
-
-                          {/* Running Balance */}
-                          <TableCell className="px-6 py-4 text-right">
-                            <span className={`text-sm font-black ${entry.balance > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-                              {entry.balance > 0 ? '' : '-'}₹{Math.abs(entry.balance).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                            </span>
-                          </TableCell>
-                          
-                          {/* Actions */}
-                          <TableCell className="px-4 py-4 text-right">
-                            {entry.isManualBill && (
-                              <EditManualBillDialog 
-                                ledgerId={entry.id} 
-                                currentAmount={entry.debit} 
-                                currentDescription={entry.description} 
-                              />
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              )
-            })
-          )}
-        </div>
-
-        {/* Ledger Footer */}
-        {ledger.length > 0 && (
-          <div className="px-6 py-4 border-t border-border bg-muted/40 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Closing Balance</span>
-              <div className="flex items-center gap-6">
-                <div className="text-right">
-                  <span className="text-[10px] text-amber-400/60 uppercase block">Total Debit</span>
-                  <span className="text-sm font-black text-amber-400">₹{totalPurchased.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] text-emerald-400/60 uppercase block">Total Credit</span>
-                  <span className="text-sm font-black text-emerald-400">₹{totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] text-red-400/60 uppercase block">Waste Deducted</span>
-                  <span className="text-sm font-black text-red-400">₹{totalWaste.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                </div>
-                <div className="text-right pl-4 border-l border-foreground/10">
-                  <span className="text-[10px] text-muted-foreground uppercase block">Net Balance</span>
-                  <span className={`text-lg font-black ${balanceDue > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-                    ₹{Math.abs(balanceDue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
+      {/* Transaction Ledger View with Bill Filter */}
+      <VendorLedgerView
+        initialLedger={ledger}
+        availableBillNos={availableBillNos}
+        totalPurchased={totalPurchased}
+        totalPaid={totalPaid}
+        totalWaste={totalWaste}
+        balanceDue={balanceDue}
+        vendorName={vendor.name}
+      />
     </div>
   )
 }

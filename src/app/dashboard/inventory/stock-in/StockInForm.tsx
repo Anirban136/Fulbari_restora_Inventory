@@ -181,25 +181,35 @@ export function StockInForm({ items, vendors, outlets }: { items: Item[], vendor
                <Truck className="w-20 h-20 text-purple-500" />
             </div>
             
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex items-center justify-between px-1">
                 <Label className="text-[10px] font-black text-purple-500/60 uppercase tracking-[0.2em] flex items-center gap-2">
-                  <Truck className="w-3 h-3" /> Step 2: Vendor Origin
+                  <Truck className="w-3 h-3" /> Step 2: Vendor Origin & Bill Reference
                 </Label>
                 <AddVendorDialog />
               </div>
-              <div className="relative group/select">
-                <select
-                  id="vendorId"
-                  name="vendorId"
-                  className="w-full h-14 pl-5 pr-10 rounded-2xl border border-purple-500/20 bg-background/50 hover:bg-background transition-all shadow-inner font-bold text-foreground appearance-none focus:ring-2 focus:ring-purple-500/20 outline-none"
-                >
-                  <option value="">No Direct Vendor Assigned</option>
-                  {vendors.map(v => (
-                    <option key={v.id} value={v.id}>{v.name}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-hover/select:text-purple-500 transition-colors pointer-events-none" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="relative group/select">
+                  <select
+                    id="vendorId"
+                    name="vendorId"
+                    className="w-full h-14 pl-5 pr-10 rounded-2xl border border-purple-500/20 bg-background/50 hover:bg-background transition-all shadow-inner font-bold text-foreground appearance-none focus:ring-2 focus:ring-purple-500/20 outline-none"
+                  >
+                    <option value="">No Direct Vendor Assigned</option>
+                    {vendors.map(v => (
+                      <option key={v.id} value={v.id}>{v.name}</option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-hover/select:text-purple-500 transition-colors pointer-events-none" />
+                </div>
+                <div className="relative">
+                  <Input
+                    id="billNo"
+                    name="billNo"
+                    placeholder="Bill No. / Invoice # (e.g. INV-1002)"
+                    className="h-14 bg-background/50 border-purple-500/20 text-foreground font-bold rounded-2xl focus-visible:ring-purple-500/20 shadow-inner"
+                  />
+                </div>
               </div>
             </div>
           </div>

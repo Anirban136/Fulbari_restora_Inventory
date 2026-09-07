@@ -75,21 +75,35 @@ export function AddManualBillDialog({ vendor }: AddManualBillDialogProps) {
         <form action={handleSubmit} className="space-y-5 px-6 mt-4 pb-6">
           <input type="hidden" name="vendorId" value={vendor.id} />
 
-          <div className="space-y-2">
-            <Label htmlFor="amount" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-              Bill Amount (₹)
-            </Label>
-            <div className="relative">
-              <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="amount" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                Bill Amount (₹)
+              </Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="e.g. 50000"
+                  required
+                  className="h-12 pl-10 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-amber-500/50 text-lg font-bold"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="billNo" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
+                Bill No. / Invoice #
+              </Label>
               <Input
-                id="amount"
-                name="amount"
-                type="number"
-                step="0.01"
-                min="0.01"
-                placeholder="e.g. 50000"
-                required
-                className="h-12 pl-10 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-amber-500/50 text-lg font-bold"
+                id="billNo"
+                name="billNo"
+                placeholder="e.g. INV-9901"
+                className="h-12 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-amber-500/50 font-bold"
               />
             </div>
           </div>
@@ -101,7 +115,7 @@ export function AddManualBillDialog({ vendor }: AddManualBillDialogProps) {
             <Input
               id="notes"
               name="notes"
-              placeholder="e.g. Opening Balance, Invoice #123"
+              placeholder="e.g. Bulk Raw Material Purchase"
               required
               className="h-12 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-amber-500/50"
             />

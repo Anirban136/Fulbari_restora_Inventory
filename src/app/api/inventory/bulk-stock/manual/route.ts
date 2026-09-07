@@ -45,6 +45,7 @@ export async function POST(req: NextRequest) {
         const sellPrice = row.sellPrice !== undefined && row.sellPrice !== "" && row.sellPrice !== null ? parseFloat(row.sellPrice) : undefined
         const piecesPerBox = row.multiplier !== undefined && row.multiplier !== "" && row.multiplier !== null ? parseInt(row.multiplier) : undefined
         const vendorName = row.vendorName?.trim()
+        const billNo = row.billNo?.trim() || null
         const notes = row.notes?.trim() || ""
 
         const validUnits = ["pieces", "pcs", "box", "packet", "plate", "kg", "liter", "l", "g", "ml", "gm"]
@@ -141,6 +142,7 @@ export async function POST(req: NextRequest) {
               itemId: item.id,
               quantity: Math.abs(stockDifference),
               vendorId: vendor?.id || null,
+              billNo,
               userId: session.user.id,
               notes: `[MANUAL-BULK] ${isAdjustment ? "TOTAL_UPDATE" : "ENTRY"}: Diff=${stockDifference > 0 ? "+" : ""}${stockDifference} ${unitType}. Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
             }

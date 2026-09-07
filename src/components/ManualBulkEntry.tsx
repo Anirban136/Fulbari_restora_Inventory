@@ -39,6 +39,7 @@ interface ManualRow {
   sellPrice: number | ""
   vendorName: string
   selectedVendorId: string | null
+  billNo: string
   notes: string
   isNew: boolean
   isNewVendor: boolean
@@ -178,6 +179,7 @@ export function ManualBulkEntry({
 }) {
   // State
   const [rows, setRows] = useState<ManualRow[]>([])
+  const [batchBillNo, setBatchBillNo] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [importResult, setImportResult] = useState<ImportResult | null>(null)
   const [allCategories, setAllCategories] = useState<string[]>(existingCategories)
@@ -194,7 +196,8 @@ export function ManualBulkEntry({
   }, [])
 
   // Handlers
-  const addEmptyRow = () => {
+  const addEmptyRow = (overrideBillNo?: string) => {
+    const initialBillNo = typeof overrideBillNo === "string" ? overrideBillNo : batchBillNo
     setRows(prev => [...prev, {
       id: `row-${Date.now()}-${Math.random()}`,
       itemName: "",
@@ -207,6 +210,7 @@ export function ManualBulkEntry({
       sellPrice: "",
       vendorName: "",
       selectedVendorId: null,
+      billNo: initialBillNo,
       notes: "",
       isNew: true,
       isNewVendor: false,
@@ -468,6 +472,12 @@ export function ManualBulkEntry({
                            icon={Truck}
                            className="bg-background shadow-none"
                         />
+                        <Input 
+                          placeholder="Bill No. / Invoice #"
+                          value={row.billNo}
+                          onChange={(e) => updateRow(row.id, "billNo", e.target.value)}
+                          className="h-8 text-xs bg-purple-500/5 border-purple-500/20 text-purple-600 dark:text-purple-400 font-bold placeholder:text-purple-400/40 shadow-none"
+                        />
                         <div className="relative group/select w-full">
                           <select
                             value={row.autoDispatchOutletId || ""}
@@ -506,7 +516,7 @@ export function ManualBulkEntry({
          </table>
          
          <div className="p-4 border-t border-border/50 bg-background">
-            <Button onClick={addEmptyRow} variant="outline" className="w-full border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-xl font-black uppercase tracking-widest text-xs h-12 transition-all">
+            <Button onClick={() => addEmptyRow()} variant="outline" className="w-full border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-xl font-black uppercase tracking-widest text-xs h-12 transition-all">
                <Plus className="w-4 h-4 mr-2" /> Insert New Row
             </Button>
          </div>
@@ -662,20 +672,31 @@ export function ManualBulkEntry({
                      </div>
                   </div>
                   
-                  <div className="space-y-2">
-                     <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes</label>
-                     <Input 
-                       placeholder="Invoice..."
-                       value={row.notes}
-                       onChange={(e) => updateRow(row.id, "notes", e.target.value)}
-                       className="h-10 bg-background border-border/50 text-foreground text-sm shadow-sm"
-                     />
+                  <div className="grid grid-cols-2 gap-4">
+                     <div className="space-y-2">
+                        <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Bill No. / Invoice #</label>
+                        <Input 
+                          placeholder="e.g. INV-102"
+                          value={row.billNo}
+                          onChange={(e) => updateRow(row.id, "billNo", e.target.value)}
+                          className="h-10 bg-background border-border/50 text-foreground font-bold text-sm shadow-sm"
+                        />
+                     </div>
+                     <div className="space-y-2">
+                        <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes</label>
+                        <Input 
+                          placeholder="Invoice notes..."
+                          value={row.notes}
+                          onChange={(e) => updateRow(row.id, "notes", e.target.value)}
+                          className="h-10 bg-background border-border/50 text-foreground text-sm shadow-sm"
+                        />
+                     </div>
                   </div>
                </div>
             </div>
          ))}
          
-         <Button onClick={addEmptyRow} variant="outline" className="w-full border-2 border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-[2rem] font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
+         <Button onClick={() => addEmptyRow()} variant="outline" className="w-full border-2 border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-[2rem] font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
             <Plus className="w-5 h-5 mr-3" /> Insert New Row
          </Button>
       </div>

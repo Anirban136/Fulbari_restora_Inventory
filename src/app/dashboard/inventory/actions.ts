@@ -115,6 +115,7 @@ export async function addManualBill(data: FormData) {
 
   const vendorId = data.get("vendorId") as string
   const amountStr = data.get("amount") as string
+  const billNo = (data.get("billNo") as string)?.trim() || null
   const notes = data.get("notes") as string || "Manual Bill Entry"
 
   const amount = parseFloat(amountStr)
@@ -130,6 +131,7 @@ export async function addManualBill(data: FormData) {
       itemId: "manual_adjustment_item",
       quantity: 1,
       vendorId,
+      billNo,
       userId: session.user.id,
       notes: `${notes} Cost=${amount}`,
     }
