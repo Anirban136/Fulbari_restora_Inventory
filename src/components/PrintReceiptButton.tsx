@@ -152,10 +152,65 @@ function generateReceiptBytes(data: {
     r += STAR + LF
   }
 
-  // Feed paper
+// Feed paper
   r += LF + LF + LF + LF + LF
 
   return encoder.encode(r)
+}
+
+function printViaBrowser(receiptText: string) {
+  if (typeof document === 'undefined') return
+  const iframe = document.createElement('iframe')
+  iframe.style.position = 'fixed'
+  iframe.style.right = '0'
+  iframe.style.bottom = '0'
+  iframe.style.width = '0'
+  iframe.style.height = '0'
+  iframe.style.border = '0'
+  document.body.appendChild(iframe)
+
+  const doc = iframe.contentWindow?.document
+  if (!doc) return
+  doc.open()
+  doc.write(`
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <title>Receipt</title>
+        <style>
+          @page {
+            size: 58mm auto;
+            margin: 0;
+          }
+          body {
+            margin: 0;
+            padding: 2mm 1mm;
+            font-family: monospace;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #000;
+            white-space: pre-wrap;
+            word-break: break-all;
+            width: 50mm;
+          }
+        </style>
+      </head>
+      <body>${receiptText}</body>
+    </html>
+  `)
+  doc.close()
+  setTimeout(() => {
+    iframe.contentWindow?.focus()
+    iframe.contentWindow?.print()
+    setTimeout(() => {
+      try {
+        if (document.body.contains(iframe)) {
+          document.body.removeChild(iframe)
+        }
+      } catch {}
+    }, 1000)
+  }, 250)
 }
 
 // Persistent global variables to keep Bluetooth connection active across component unmounts
@@ -422,38 +477,44 @@ export function PrintReceiptButton({
       return
     }
 
-    // 3. Desktop: Web Bluetooth or Serial (must be connected first if bridge isn't running)
-    if (!charRef.current && !globalSerialPort) {
-      setPrintStatus("error")
-      setErrorMsg("Printer not connected! Start the POS bridge or connect via BLE/Serial.")
-      setTimeout(() => setPrintStatus("idle"), 4000)
-      return
+    // 3. Desktop: If BLE or Serial is connected, use it
+    if (charRef.current || globalSerialPort) {
+      try {
+        const bytesToPrint = generateReceiptBytes({ ...baseData, isKitchenCopy: isKitchen })
+        if (globalSerialPort) {
+          const writer = globalSerialPort.writable.getWriter()
+          await writer.write(bytesToPrint)
+          writer.releaseLock()
+        } else {
+          await sendChunks(charRef.current, bytesToPrint)
+        }
+        setPrintStatus("success")
+        setTimeout(() => setPrintStatus("idle"), 4000)
+        return
+      } catch (e: any) {
+        console.error('[Print]', e)
+        setBtStatus("disconnected")
+        charRef.current = null
+        globalDevice = null
+        globalChar = null
+        globalSerialPort = null
+        globalDeviceName = ""
+      }
     }
 
+    // 4. Desktop Fallback: Standard Browser Print Dialog (direct to POS-58)
     try {
       const bytesToPrint = generateReceiptBytes({ ...baseData, isKitchenCopy: isKitchen })
-      
-      if (globalSerialPort) {
-        const writer = globalSerialPort.writable.getWriter()
-        await writer.write(bytesToPrint)
-        writer.releaseLock()
-      } else {
-        await sendChunks(charRef.current, bytesToPrint)
-      }
-      
+      const decoder = new TextDecoder()
+      printViaBrowser(decoder.decode(bytesToPrint))
       setPrintStatus("success")
-      setTimeout(() => setPrintStatus("idle"), 4000)
+      setTimeout(() => setPrintStatus("idle"), 3000)
+      return
     } catch (e: any) {
-      console.error('[Print]', e)
+      console.error('[Browser Print]', e)
       setPrintStatus("error")
-      setErrorMsg(e.message || 'Print failed')
-      setBtStatus("disconnected")
-      charRef.current = null
-      globalDevice = null
-      globalChar = null
-      globalSerialPort = null
-      globalDeviceName = ""
-      setTimeout(() => setPrintStatus("idle"), 5000)
+      setErrorMsg("Failed to open print dialog")
+      setTimeout(() => setPrintStatus("idle"), 4000)
     }
   }
 
@@ -532,7 +593,7 @@ export function PrintReceiptButton({
       {/* Print Customer Copy */}
       <button
         onClick={() => handlePrint('CUSTOMER')}
-        disabled={printStatus.startsWith("printing") || (!isAndroid && !localBridgeAvailable && btStatus !== "connected")}
+        disabled={printStatus.startsWith("printing")}
         className={`w-full flex items-center justify-center gap-2 ${isSidebar ? "px-3 py-2 text-xs" : "px-4 py-3.5 text-sm"} rounded-xl border font-black uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed ${
           printStatus === "success"
             ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-500"
@@ -553,7 +614,7 @@ export function PrintReceiptButton({
       {/* Print Kitchen Copy */}
       <button
         onClick={() => handlePrint('KITCHEN')}
-        disabled={printStatus.startsWith("printing") || (!isAndroid && !localBridgeAvailable && btStatus !== "connected")}
+        disabled={printStatus.startsWith("printing")}
         className={`w-full flex items-center justify-center gap-2 ${isSidebar ? "px-3 py-2 text-xs" : "px-4 py-3.5 text-sm"} rounded-xl border font-black uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed ${
           printStatus === "success"
             ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-500"
