@@ -173,11 +173,44 @@ export function PrintReceiptButton({
   const [printStatus, setPrintStatus] = useState<"idle" | "printing_customer" | "printing_kitchen" | "success" | "error">("idle")
   const [deviceName, setDeviceName] = useState("")
   const [errorMsg, setErrorMsg] = useState("")
+  const [localBridgeAvailable, setLocalBridgeAvailable] = useState(false)
   
   const charRef = useRef<any>(null)
   const deviceRef = useRef<any>(null)
 
   const isAndroid = typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)
+
+  // Check if local USB thermal printer bridge is running on the POS laptop
+  useEffect(() => {
+    let isMounted = true
+    const checkBridge = async () => {
+      try {
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 1500)
+        const res = await fetch('http://127.0.0.1:8989/health', {
+          method: 'GET',
+          signal: controller.signal
+        })
+        clearTimeout(timeoutId)
+        if (res.ok && isMounted) {
+          setLocalBridgeAvailable(true)
+        } else if (isMounted) {
+          setLocalBridgeAvailable(false)
+        }
+      } catch {
+        if (isMounted) {
+          setLocalBridgeAvailable(false)
+        }
+      }
+    }
+
+    checkBridge()
+    const interval = setInterval(checkBridge, 5000)
+    return () => {
+      isMounted = false
+      clearInterval(interval)
+    }
+  }, [])
 
   // Restore printer connection if already connected globally
   useEffect(() => {
@@ -354,7 +387,31 @@ export function PrintReceiptButton({
 
     const isKitchen = type === 'KITCHEN'
 
-    // Android: RawBT - single copy based on button clicked
+    // 1. Desktop: Try local USB printer bridge first (1-click instant print via CUPS/lp)
+    if (!isAndroid) {
+      try {
+        const bytesToPrint = generateReceiptBytes({ ...baseData, isKitchenCopy: isKitchen })
+        const controller = new AbortController()
+        const timeoutId = setTimeout(() => controller.abort(), 3000)
+        const res = await fetch('http://127.0.0.1:8989/print', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: new Blob([bytesToPrint as any]),
+          signal: controller.signal
+        })
+        clearTimeout(timeoutId)
+        if (res.ok) {
+          setLocalBridgeAvailable(true)
+          setPrintStatus("success")
+          setTimeout(() => setPrintStatus("idle"), 3000)
+          return
+        }
+      } catch (bridgeErr) {
+        // Bridge unreachable or not running, fall back to BLE/Serial
+      }
+    }
+
+    // 2. Android: RawBT - single copy based on button clicked
     if (isAndroid) {
       const text = generateReceiptBytes({ ...baseData, isKitchenCopy: isKitchen })
       const decoder = new TextDecoder()
@@ -365,11 +422,11 @@ export function PrintReceiptButton({
       return
     }
 
-    // Desktop: Web Bluetooth or Serial (must be connected first)
+    // 3. Desktop: Web Bluetooth or Serial (must be connected first if bridge isn't running)
     if (!charRef.current && !globalSerialPort) {
       setPrintStatus("error")
-      setErrorMsg("Connect printer first!")
-      setTimeout(() => setPrintStatus("idle"), 3000)
+      setErrorMsg("Printer not connected! Start the POS bridge or connect via BLE/Serial.")
+      setTimeout(() => setPrintStatus("idle"), 4000)
       return
     }
 
@@ -404,56 +461,65 @@ export function PrintReceiptButton({
 
   return (
     <div className="flex flex-col items-center gap-3 w-full">
-      {/* Connect Printer Buttons (desktop only) */}
+      {/* Connect Printer Buttons / Status (desktop only) */}
       {!isAndroid && (
         <div className="w-full flex flex-col gap-2">
-          <button
-            onClick={handleConnect}
-            disabled={btStatus === "connecting" || btStatus === "connected"}
-            className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
-              btStatus === "connected"
-                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 cursor-default"
-                : btStatus === "connecting"
-                ? "bg-amber-500/10 border-amber-500/20 text-amber-500 cursor-wait opacity-70"
-                : btStatus === "error"
-                ? "bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20"
-                : "bg-foreground/5 border-border text-muted-foreground hover:bg-foreground/10"
-            }`}
-          >
-            {btStatus === "connected" ? (
-              <>
-                <Bluetooth className="w-4 h-4 text-emerald-500" />
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
-                  {deviceName || "Printer"} Connected
-                </span>
-              </>
-            ) : btStatus === "connecting" ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Searching for printer...
-              </>
-            ) : btStatus === "error" ? (
-              <>
-                <BluetoothOff className="w-4 h-4" />
-                Retry Connection
-              </>
-            ) : (
-              <>
-                <Bluetooth className="w-4 h-4" />
-                Connect Printer (BLE)
-              </>
-            )}
-          </button>
-          
-          {btStatus !== "connected" && (
-            <button
-              onClick={handleSerialConnect}
-              disabled={btStatus === "connecting"}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-foreground/10 transition-all active:scale-[0.98]"
-            >
-              Or connect via USB / COM Port
-            </button>
+          {localBridgeAvailable ? (
+            <div className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 text-xs font-bold uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
+              <span>USB Printer Active (POS-58)</span>
+            </div>
+          ) : (
+            <>
+              <button
+                onClick={handleConnect}
+                disabled={btStatus === "connecting" || btStatus === "connected"}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
+                  btStatus === "connected"
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 cursor-default"
+                    : btStatus === "connecting"
+                    ? "bg-amber-500/10 border-amber-500/20 text-amber-500 cursor-wait opacity-70"
+                    : btStatus === "error"
+                    ? "bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20"
+                    : "bg-foreground/5 border-border text-muted-foreground hover:bg-foreground/10"
+                }`}
+              >
+                {btStatus === "connected" ? (
+                  <>
+                    <Bluetooth className="w-4 h-4 text-emerald-500" />
+                    <span className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
+                      {deviceName || "Printer"} Connected
+                    </span>
+                  </>
+                ) : btStatus === "connecting" ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Searching for printer...
+                  </>
+                ) : btStatus === "error" ? (
+                  <>
+                    <BluetoothOff className="w-4 h-4" />
+                    Retry Connection
+                  </>
+                ) : (
+                  <>
+                    <Bluetooth className="w-4 h-4" />
+                    Connect Printer (BLE)
+                  </>
+                )}
+              </button>
+              
+              {btStatus !== "connected" && (
+                <button
+                  onClick={handleSerialConnect}
+                  disabled={btStatus === "connecting"}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-foreground/10 transition-all active:scale-[0.98]"
+                >
+                  Or connect via USB / COM Port
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
@@ -466,7 +532,7 @@ export function PrintReceiptButton({
       {/* Print Customer Copy */}
       <button
         onClick={() => handlePrint('CUSTOMER')}
-        disabled={printStatus.startsWith("printing") || (!isAndroid && btStatus !== "connected")}
+        disabled={printStatus.startsWith("printing") || (!isAndroid && !localBridgeAvailable && btStatus !== "connected")}
         className={`w-full flex items-center justify-center gap-2 ${isSidebar ? "px-3 py-2 text-xs" : "px-4 py-3.5 text-sm"} rounded-xl border font-black uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed ${
           printStatus === "success"
             ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-500"
@@ -487,7 +553,7 @@ export function PrintReceiptButton({
       {/* Print Kitchen Copy */}
       <button
         onClick={() => handlePrint('KITCHEN')}
-        disabled={printStatus.startsWith("printing") || (!isAndroid && btStatus !== "connected")}
+        disabled={printStatus.startsWith("printing") || (!isAndroid && !localBridgeAvailable && btStatus !== "connected")}
         className={`w-full flex items-center justify-center gap-2 ${isSidebar ? "px-3 py-2 text-xs" : "px-4 py-3.5 text-sm"} rounded-xl border font-black uppercase tracking-widest transition-all active:scale-[0.98] disabled:opacity-30 disabled:cursor-not-allowed ${
           printStatus === "success"
             ? "bg-emerald-500/20 border-emerald-500/30 text-emerald-500"
