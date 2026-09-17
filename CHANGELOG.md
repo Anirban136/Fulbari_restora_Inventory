@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2026-09-17] - USB Thermal Receipt Printing Infrastructure (POS-58)
+
+### Summary
+Added direct USB thermal receipt printing for POS terminals running on laptops (Linux/Zorin OS and Windows). The system supports 1-click instant silent printing for Customer and Kitchen copies without browser dialog interruptions, plus an automatic 58mm browser print fallback.
+
+### Key Additions
+1. **Local POS Printer Bridge (`scripts/pos-printer-bridge.py`)**:
+   - Zero-dependency Python 3 HTTP server (`127.0.0.1:8989`).
+   - Accepts print payloads from Vercel HTTPS origin via Private Network Access (PNA) and CORS.
+   - Pipes raw ESC/POS text directly into the system spooler (`lp -d POS-58`).
+2. **Dynamic Client Component (`PrintReceiptButton.tsx`)**:
+   - Auto-detects local USB bridge with health checks.
+   - Shows live indicator: `🟢 USB PRINTER ACTIVE (POS-58)`.
+   - 1-click instant printing for Customer and Kitchen orders.
+   - Built-in `printViaBrowser` fallback with 58mm CSS print styling.
+3. **OS & Driver Configuration**:
+   - Identified hardware `VID: 0456, PID: 0808` (`Thermal Printer H58 Printer USB`).
+   - Configured CUPS default raw queue on Linux and port `USB002` on Windows.
+
 ## [2026-09-08] - Vendor Bill Number Tracking & Categorized Vendor Ledger
 
 ### Summary

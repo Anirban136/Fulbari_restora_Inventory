@@ -8,6 +8,7 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 | Feature Module | Status | Deployment Target | Last Updated |
 |---|---|---|---|
+| **USB Thermal Receipt Printing (POS-58)** | ✅ Completed | Production (`main`) | 2026-09-17 |
 | **Vendor Bill Number Tracking & Filtered Ledger** | ✅ Completed | Production (`main`) | 2026-09-08 |
 | **Single Stock Intake with Bill Reference** | ✅ Completed | Production (`main`) | 2026-09-08 |
 | **Bulk Stock Intake with Shared Invoice Bills** | ✅ Completed | Production (`main`) | 2026-09-08 |
@@ -18,6 +19,33 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 ---
 
 ## Detailed Milestone Log
+
+### Milestone: USB Thermal Receipt Printing & Hardware Integration (2026-09-17)
+
+#### Objectives Achieved
+- Resolved receipt printing for laptop POS terminals connected via USB to 58mm thermal receipt printers (`H58` / `POS-58`).
+- Eliminated browser/OS communication barriers between public HTTPS deployment (`fulbari-inventory-pos.vercel.app`) and local USB hardware.
+- Enabled instant 1-click silent receipt printing for Customer and Kitchen orders without popup interruptions.
+- Added graceful fallback to native browser printing formatted specifically for 58mm roll dimensions.
+
+#### Diagnostics & System Configuration
+- Identified USB hardware device `VID: 0456, PID: 0808` (`Thermal Printer H58 Printer USB`).
+- Configured native CUPS default printer queue `POS-58` mapped to the direct USB URI on Linux (Zorin OS) and port `USB002` on Windows.
+- Identified that raster drivers generate 24-pin dot-matrix gibberish on thermal mechanisms; switched queue to Raw text mode for sharp, high-speed ESC/POS receipt output.
+
+#### Components Implemented & Modified
+1. **Local POS Thermal Printer Bridge (`scripts/pos-printer-bridge.py`)**:
+   - Developed standalone Python 3 HTTP server (`127.0.0.1:8989`) using zero external dependencies.
+   - Handles Private Network Access (PNA) and CORS preflights (`Access-Control-Allow-Private-Network`) to allow secure communication from Vercel HTTPS origin.
+   - Dispatches incoming print payloads directly to `lp -d POS-58`.
+2. **Interactive Print Component (`src/components/PrintReceiptButton.tsx`)**:
+   - Added automatic background polling for local bridge (`127.0.0.1:8989/health`).
+   - Added live indicator badge: `🟢 USB PRINTER ACTIVE (POS-58)`.
+   - Enabled instant 1-click print for `CUSTOMER COPY` and `KITCHEN COPY`.
+   - Implemented `printViaBrowser` iframe helper styled with `@page { size: 58mm auto; margin: 0; }` for seamless fallback.
+   - Retained full multi-platform support for Android (RawBT) and Web Bluetooth/Serial.
+
+---
 
 ### Milestone: Vendor Bill Number Tracking & Categorized Vendor Ledger (2026-09-08)
 
