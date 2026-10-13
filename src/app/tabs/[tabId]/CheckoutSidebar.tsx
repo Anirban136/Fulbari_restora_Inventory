@@ -25,7 +25,7 @@ export function CheckoutSidebar({
   tabId, totalPaid, isCafe,
   outletName, tokenNumber, tableName, customerName
 }: CheckoutSidebarProps) {
-  const { cartItems: items, totalAmount } = usePos()
+  const { cartItems: items, totalAmount, subtotal, cgstAmount, sgstAmount, effCgstPct, effSgstPct } = usePos()
 
   // Initialise from localStorage so state survives back-navigation
   const [billGenerated, setBillGenerated] = useState<boolean>(() => {
@@ -66,11 +66,33 @@ export function CheckoutSidebar({
 
   return (
     <div className="p-3 sm:p-8 bg-background/80 dark:bg-card border-t lg:border-t-0 border-border z-10 backdrop-blur-xl shrink-0">
-      <div className="flex justify-between items-center mb-4 sm:mb-8">
-        <span className="text-muted-foreground text-xs sm:text-sm font-bold tracking-widest uppercase">Total Due</span>
-        <span className="text-3xl sm:text-5xl font-black text-foreground tracking-tighter">
-          ₹{dueAmount.toFixed(2)}
-        </span>
+      <div className="space-y-1.5 mb-4 sm:mb-6">
+        {(cgstAmount > 0 || sgstAmount > 0) && (
+          <div className="space-y-1 pb-2 border-b border-border/50 text-[11px] sm:text-xs">
+            <div className="flex justify-between items-center text-muted-foreground font-semibold">
+              <span>Items Subtotal</span>
+              <span className="font-mono">₹{subtotal.toFixed(2)}</span>
+            </div>
+            {cgstAmount > 0 && (
+              <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span>CGST ({effCgstPct}%)</span>
+                <span className="font-mono">+₹{cgstAmount.toFixed(2)}</span>
+              </div>
+            )}
+            {sgstAmount > 0 && (
+              <div className="flex justify-between items-center text-emerald-600 dark:text-emerald-400 font-semibold">
+                <span>SGST ({effSgstPct}%)</span>
+                <span className="font-mono">+₹{sgstAmount.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+        )}
+        <div className="flex justify-between items-center pt-1">
+          <span className="text-muted-foreground text-xs sm:text-sm font-bold tracking-widest uppercase">Total Due</span>
+          <span className="text-3xl sm:text-5xl font-black text-foreground tracking-tighter">
+            ₹{dueAmount.toFixed(2)}
+          </span>
+        </div>
       </div>
 
       {!billGenerated ? (

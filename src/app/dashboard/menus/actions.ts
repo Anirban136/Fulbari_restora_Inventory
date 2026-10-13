@@ -19,6 +19,11 @@ export async function addMenuItem(data: FormData) {
   const itemId = data.get("itemId") as string // Keep for legacy
   const boxMenuItemId = data.get("boxMenuItemId") as string
   const ingredientsRaw = data.get("ingredients") as string
+  const hasGst = data.get("hasGst") === "true" || data.get("hasGst") === "on"
+  const parsedCgst = parseFloat(data.get("cgstRate") as string)
+  const parsedSgst = parseFloat(data.get("sgstRate") as string)
+  const cgstRate = isNaN(parsedCgst) ? 2.5 : parsedCgst
+  const sgstRate = isNaN(parsedSgst) ? 2.5 : parsedSgst
   
   // Parse ingredients if provided
   let ingredients: { itemId: string, quantity: number, unitUsed?: string }[] = []
@@ -46,6 +51,9 @@ export async function addMenuItem(data: FormData) {
             name,
             price,
             categoryId,
+            hasGst,
+            cgstRate,
+            sgstRate,
             itemId: itemId || null,
             boxMenuItemId: boxMenuItemId || null,
           }
@@ -70,6 +78,9 @@ export async function addMenuItem(data: FormData) {
         name,
         price,
         categoryId: categoryId,
+        hasGst,
+        cgstRate,
+        sgstRate,
         itemId: itemId || null,
         boxMenuItemId: boxMenuItemId || null,
       }
@@ -114,6 +125,11 @@ export async function updateMenuItem(data: FormData) {
   const itemId = data.get("itemId") as string
   const boxMenuItemId = data.get("boxMenuItemId") as string
   const ingredientsRaw = data.get("ingredients") as string
+  const hasGst = data.get("hasGst") === "true" || data.get("hasGst") === "on"
+  const parsedCgst = parseFloat(data.get("cgstRate") as string)
+  const parsedSgst = parseFloat(data.get("sgstRate") as string)
+  const cgstRate = isNaN(parsedCgst) ? 2.5 : parsedCgst
+  const sgstRate = isNaN(parsedSgst) ? 2.5 : parsedSgst
 
   let ingredients: { itemId: string, quantity: number, unitUsed?: string }[] = []
   if (ingredientsRaw) {
@@ -149,6 +165,9 @@ export async function updateMenuItem(data: FormData) {
           name,
           price,
           categoryId,
+          hasGst,
+          cgstRate,
+          sgstRate,
           itemId: itemId || null,
           boxMenuItemId: boxMenuItemId || null,
         }
@@ -177,7 +196,15 @@ export async function updateMenuItem(data: FormData) {
         if (existing) {
           await tx.menuItem.update({
             where: { id: existing.id },
-            data: { price, categoryId, itemId: itemId || null, boxMenuItemId: boxMenuItemId || null }
+            data: { 
+              price, 
+              categoryId, 
+              hasGst, 
+              cgstRate, 
+              sgstRate, 
+              itemId: itemId || null, 
+              boxMenuItemId: boxMenuItemId || null 
+            }
           })
           await tx.menuItemIngredient.deleteMany({ where: { menuItemId: existing.id } })
           if (ingredients.length > 0) {
@@ -197,6 +224,9 @@ export async function updateMenuItem(data: FormData) {
               name,
               price,
               categoryId,
+              hasGst,
+              cgstRate,
+              sgstRate,
               itemId: itemId || null,
               boxMenuItemId: boxMenuItemId || null,
             }
@@ -222,6 +252,9 @@ export async function updateMenuItem(data: FormData) {
           name,
           price,
           categoryId,
+          hasGst,
+          cgstRate,
+          sgstRate,
           itemId: itemId || null,
           boxMenuItemId: boxMenuItemId || null,
         }
@@ -284,6 +317,9 @@ export async function addBulkMenuItems(items: any[]) {
         const name = item.name as string
         const price = parseFloat(item.price as string)
         const categoryId = item.category?.toUpperCase().trim() || "GENERAL"
+        const hasGst = Boolean(item.hasGst)
+        const cgstRate = typeof item.cgstRate === "number" ? item.cgstRate : 2.5
+        const sgstRate = typeof item.sgstRate === "number" ? item.sgstRate : 2.5
         
         if (!name || isNaN(price)) continue
 
@@ -295,6 +331,9 @@ export async function addBulkMenuItems(items: any[]) {
                 name,
                 price,
                 categoryId,
+                hasGst,
+                cgstRate,
+                sgstRate,
               }
             })
             if (item.ingredientItemId) {
@@ -315,6 +354,9 @@ export async function addBulkMenuItems(items: any[]) {
               name,
               price,
               categoryId,
+              hasGst,
+              cgstRate,
+              sgstRate,
             }
           })
           if (item.ingredientItemId) {

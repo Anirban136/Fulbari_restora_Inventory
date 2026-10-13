@@ -40,11 +40,26 @@ export function PosCartList({ isCafe }: { isCafe: boolean }) {
                 </div>
                 <p className="font-bold text-foreground text-sm sm:text-lg line-clamp-2 whitespace-normal flex-1">{item.MenuItem?.name}{item.isBox && " (Box)"}</p>
             </div>
-            <p className="text-muted-foreground font-medium text-[10px] sm:text-xs pl-1">₹{item.priceAtTime.toFixed(2)} each</p>
+            <div className="flex items-center gap-2 pl-1">
+              <p className="text-muted-foreground font-medium text-[10px] sm:text-xs">₹{item.priceAtTime.toFixed(2)} each</p>
+              {(item.hasGst || item.MenuItem?.hasGst) && (
+                <span className="text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
+                  +{(((item.cgstRate ?? item.MenuItem?.cgstRate ?? 2.5) + (item.sgstRate ?? item.MenuItem?.sgstRate ?? 2.5))).toFixed(1)}% GST
+                </span>
+              )}
+            </div>
           </div>
           <div className="text-right flex flex-col items-end shrink-0">
             <p className="font-black text-foreground text-sm sm:text-xl">₹{(item.quantity * item.priceAtTime).toFixed(2)}</p>
-            <button type="button" onClick={() => removeItem(item.id, item.quantity * item.priceAtTime)} className="text-[10px] sm:text-xs text-red-400/70 hover:text-red-400 mt-1 sm:mt-2 font-bold tracking-widest uppercase hover:underline transition-all cursor-pointer">
+            <button 
+              type="button" 
+              onClick={() => {
+                const hasGst = item.hasGst || item.MenuItem?.hasGst
+                const taxMultiplier = hasGst ? (1 + ((item.cgstRate ?? item.MenuItem?.cgstRate ?? 2.5) + (item.sgstRate ?? item.MenuItem?.sgstRate ?? 2.5)) / 100) : 1
+                removeItem(item.id, item.quantity * item.priceAtTime * taxMultiplier)
+              }} 
+              className="text-[10px] sm:text-xs text-red-400/70 hover:text-red-400 mt-1 sm:mt-2 font-bold tracking-widest uppercase hover:underline transition-all cursor-pointer"
+            >
               Remove
             </button>
           </div>

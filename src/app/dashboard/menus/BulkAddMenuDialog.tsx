@@ -27,6 +27,9 @@ interface BulkMenuItemRow {
   ingredientItemId: string
   ingredientQty: string
   ingredientUnitUsed: string
+  hasGst?: boolean
+  cgstRate?: number
+  sgstRate?: number
 }
 
 export function BulkAddMenuDialog({ 
@@ -51,7 +54,10 @@ export function BulkAddMenuDialog({
     outletId: "BOTH",
     ingredientItemId: "",
     ingredientQty: "1",
-    ingredientUnitUsed: ""
+    ingredientUnitUsed: "",
+    hasGst: false,
+    cgstRate: 2.5,
+    sgstRate: 2.5,
   })
 
   const [rows, setRows] = useState<BulkMenuItemRow[]>([createEmptyRow()])
@@ -64,7 +70,7 @@ export function BulkAddMenuDialog({
     }
   }
 
-  const handleUpdateRow = (id: string, field: keyof BulkMenuItemRow, value: string) => {
+  const handleUpdateRow = (id: string, field: keyof BulkMenuItemRow, value: any) => {
     setRows(rows.map(r => {
       if (r.id === id) {
         const newRow = { ...r, [field]: value }
@@ -195,6 +201,7 @@ export function BulkAddMenuDialog({
                     <th className="p-3 w-[150px]">Outlet</th>
                     <th className="p-3 w-[180px]">Mapped Item (Optional)</th>
                     <th className="p-3 w-[80px]">Deduct Qty</th>
+                    <th className="p-3 w-[100px] text-center">GST (5%)</th>
                     <th className="p-3 w-[50px]"></th>
                   </tr>
                 </thead>
@@ -251,6 +258,19 @@ export function BulkAddMenuDialog({
                             </span>
                           )
                         })()}
+                      </td>
+                      <td className="p-2 text-center">
+                        <button
+                          type="button"
+                          onClick={() => handleUpdateRow(row.id, "hasGst", !row.hasGst)}
+                          className={`px-2.5 py-1 text-[10px] font-black rounded-lg uppercase tracking-wider transition-all border ${
+                            row.hasGst 
+                              ? "bg-emerald-500/20 text-emerald-500 border-emerald-500/40" 
+                              : "bg-muted/40 text-muted-foreground border-transparent hover:border-border"
+                          }`}
+                        >
+                          {row.hasGst ? "5% GST" : "No Tax"}
+                        </button>
                       </td>
                       <td className="p-2 text-right">
                         <Button variant="ghost" size="icon" onClick={() => handleRemoveRow(row.id)} className="h-8 w-8 text-red-500/50 hover:text-red-500 hover:bg-red-500/10">

@@ -8,6 +8,7 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 | Feature Module | Status | Deployment Target | Last Updated |
 |---|---|---|---|
+| **Product CGST & SGST Tax Module (POS)** | ✅ Completed | Production (`main`) | 2026-10-12 |
 | **USB Thermal Receipt Printing (POS-58)** | ✅ Completed | Production (`main`) | 2026-09-17 |
 | **Vendor Bill Number Tracking & Filtered Ledger** | ✅ Completed | Production (`main`) | 2026-09-08 |
 | **Single Stock Intake with Bill Reference** | ✅ Completed | Production (`main`) | 2026-09-08 |
@@ -19,6 +20,39 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 ---
 
 ## Detailed Milestone Log
+
+### Milestone: Product CGST & SGST Tax Module & POS Integration (2026-10-12)
+
+#### Objectives Achieved
+- Added full support for CGST & SGST tax tagging per menu item in both Chai Hub and Cafe Hub.
+- Built interactive toggle switch and customizable rate inputs (defaulting to 2.5% CGST + 2.5% SGST = 5.0% GST) across Menu Item Creation, Edit Dialog, and Bulk Add.
+- Implemented real-time Tax Exclusive checkout calculations across POS carts and bill generation.
+- Formatted clean CGST & SGST breakdown lines across POS Cart UI, Checkout Summary drawer, Receipt View Modal, and 58mm Thermal Printed Receipts (ESC/POS and Web print).
+
+#### Components Implemented & Modified
+1. **Database Schema (`prisma/schema.prisma`)**:
+   - Added `hasGst Boolean @default(false)`, `cgstRate Float @default(2.5)`, and `sgstRate Float @default(2.5)` to `MenuItem`.
+   - Added `hasGst Boolean @default(false)`, `cgstRate Float @default(0)`, and `sgstRate Float @default(0)` to `TabItem` for point-of-sale tax snapshotting.
+   - Pushed schema updates to PostgreSQL production database and generated Prisma client.
+2. **Menu Management (`src/app/dashboard/menus/`)**:
+   - `AddMenuItemForm.tsx`: Added interactive toggle switch and configurable percentage fields with total tax preview.
+   - `EditMenuItemDialog.tsx`: Added toggle switch and rate inputs initialized with existing item values.
+   - `BulkAddMenuDialog.tsx`: Added GST toggle button per row in the grid table.
+   - `MenuManagementTable.tsx`: Added visual `GST X%` badges and tax breakdown under item prices.
+   - `actions.ts`: Updated `addMenuItem`, `updateMenuItem`, and `addBulkMenuItems` server actions to persist tax settings.
+3. **POS Checkout & Cart Context (`src/app/tabs/`)**:
+   - `PosContext.tsx`: Derives `subtotal`, `cgstAmount`, `sgstAmount`, and `totalAmount`.
+   - `CheckoutSidebar.tsx`: Added tax breakdown section displaying Items Subtotal, CGST, SGST, and Total Due.
+   - `PosCartList.tsx`: Added `+GST` badge on cart item cards and accurate line tax calculations on removal.
+   - `PosMenuGrid.tsx`: Added `+GST` indicator next to item pricing.
+   - `ThemeBTerminalClient.tsx`: Computed and rendered CGST/SGST breakdown in Theme B quick-checkout bar.
+   - `actions.ts`: Recorded tax snapshotting in `TabItem` and calculated taxes in `addTabItem`, `adjustTabItemQuantity`, `updateTabItemQuantity`, and `closeTab`.
+4. **Receipts & Thermal Printing (`src/components/`, `src/lib/`)**:
+   - `PrintReceiptButton.tsx`: Added Subtotal, CGST, and SGST lines before grand total for thermal USB, Web Bluetooth, Android RawBT, and browser print fallback.
+   - `TabReceiptModal.tsx`: Added Subtotal, CGST, and SGST breakdown in customer bill modal.
+   - `thermal-printer.ts`: Added Subtotal, CGST, and SGST lines in raw ESC/POS receipt generation.
+
+---
 
 ### Milestone: USB Thermal Receipt Printing & Hardware Integration (2026-09-17)
 

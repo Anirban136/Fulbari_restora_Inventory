@@ -139,12 +139,28 @@ export function MenuManagementTable({
                       {menuItem.Outlet.name}
                     </span>
                   </TableCell>
-                  <TableCell className="font-bold text-foreground/90 text-base">{menuItem.name}</TableCell>
+                  <TableCell className="font-bold text-foreground/90 text-base">
+                    <div className="flex items-center gap-2">
+                      <span>{menuItem.name}</span>
+                      {menuItem.hasGst && (
+                        <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          GST {((menuItem.cgstRate ?? 2.5) + (menuItem.sgstRate ?? 2.5)).toFixed(1)}%
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell className="text-muted-foreground font-black text-[10px] tracking-widest uppercase">{menuItem.categoryId}</TableCell>
                   <TableCell className="text-right">
-                    <span className="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-black text-lg">
-                      ₹{menuItem.price.toFixed(2)}
-                    </span>
+                    <div className="flex flex-col items-end">
+                      <span className="inline-flex items-center text-emerald-600 dark:text-emerald-400 font-black text-lg">
+                        ₹{menuItem.price.toFixed(2)}
+                      </span>
+                      {menuItem.hasGst && (
+                        <span className="text-[10px] text-muted-foreground font-mono">
+                          +₹{(menuItem.price * ((menuItem.cgstRate ?? 2.5) + (menuItem.sgstRate ?? 2.5)) / 100).toFixed(2)} tax
+                        </span>
+                      )}
+                    </div>
                   </TableCell>
                   <TableCell className="text-center">
                     <div className="flex items-center justify-center gap-2">

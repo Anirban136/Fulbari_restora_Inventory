@@ -51,6 +51,28 @@ export function TabReceiptModal({
   }[accentColor]
 
   const subtotal = items.reduce((s, i) => s + i.priceAtTime * i.quantity, 0)
+  let totalCgst = 0
+  let totalSgst = 0
+  let cgstSubtotal = 0
+  let sgstSubtotal = 0
+  let cgstWeighted = 0
+  let sgstWeighted = 0
+  items.forEach(i => {
+    const hasGst = (i as any).hasGst || (i as any).MenuItem?.hasGst
+    const cr = hasGst ? ((i as any).cgstRate ?? (i as any).MenuItem?.cgstRate ?? 2.5) : 0
+    const sr = hasGst ? ((i as any).sgstRate ?? (i as any).MenuItem?.sgstRate ?? 2.5) : 0
+    const lineTotal = i.priceAtTime * i.quantity
+    if (hasGst) {
+      totalCgst += lineTotal * (cr / 100)
+      totalSgst += lineTotal * (sr / 100)
+      cgstSubtotal += lineTotal
+      sgstSubtotal += lineTotal
+      cgstWeighted += lineTotal * cr
+      sgstWeighted += lineTotal * sr
+    }
+  })
+  const effCgstPct = cgstSubtotal > 0 ? (cgstWeighted / cgstSubtotal).toFixed(1) : '2.5'
+  const effSgstPct = sgstSubtotal > 0 ? (sgstWeighted / sgstSubtotal).toFixed(1) : '2.5'
 
   return (
     <>
@@ -109,28 +131,58 @@ export function TabReceiptModal({
               {items.length === 0 ? (
                 <p className="text-center text-muted-foreground text-sm py-6">No items recorded for this bill.</p>
               ) : (
-                items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between px-4 py-3 rounded-xl bg-foreground/5 border border-border hover:bg-foreground/10 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={`text-xs font-black w-6 h-6 flex items-center justify-center rounded-md ${accent.bg} ${accent.text}`}>
-                        {item.quantity}×
+                items.map((item) => {
+                  const hasGst = (item as any).hasGst || (item as any).MenuItem?.hasGst
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between px-4 py-3 rounded-xl bg-foreground/5 border border-border hover:bg-foreground/10 transition-colors"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={`text-xs font-black w-6 h-6 flex items-center justify-center rounded-md ${accent.bg} ${accent.text}`}>
+                          {item.quantity}×
+                        </span>
+                        <div>
+                          <span className="text-sm font-bold text-foreground/80">{item.MenuItem.name}</span>
+                          {hasGst && (
+                            <span className="ml-2 text-[9px] font-black uppercase text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                              +GST
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <span className="text-sm font-black text-foreground">
+                        ₹{(item.priceAtTime * item.quantity).toFixed(2)}
                       </span>
-                      <span className="text-sm font-bold text-foreground/80">{item.MenuItem.name}</span>
                     </div>
-                    <span className="text-sm font-black text-foreground">
-                      ₹{(item.priceAtTime * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))
+                  )
+                })
               )}
             </div>
 
             {/* Footer totals */}
             <div className="px-5 pb-5 space-y-2">
-              <div className="flex justify-between items-center pt-3 border-t border-border px-1">
+              {(totalCgst > 0 || totalSgst > 0) && (
+                <div className="space-y-1 py-2 border-t border-border px-1 text-xs text-muted-foreground">
+                  <div className="flex justify-between">
+                    <span>Items Subtotal:</span>
+                    <span className="font-mono">₹{subtotal.toFixed(2)}</span>
+                  </div>
+                  {totalCgst > 0 && (
+                    <div className="flex justify-between text-emerald-500">
+                      <span>CGST ({effCgstPct}%):</span>
+                      <span className="font-mono">+₹{totalCgst.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {totalSgst > 0 && (
+                    <div className="flex justify-between text-emerald-500">
+                      <span>SGST ({effSgstPct}%):</span>
+                      <span className="font-mono">+₹{totalSgst.toFixed(2)}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+              <div className="flex justify-between items-center pt-2 border-t border-border px-1">
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Payment</span>
                 <span className={`text-xs font-black uppercase tracking-widest ${accent.text}`}>
                   {paymentMode || "—"}

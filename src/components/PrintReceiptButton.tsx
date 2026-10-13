@@ -42,7 +42,14 @@ function generateReceiptBytes(data: {
   tableName: string | null
   customerName: string
   tabId: string
-  items: Array<{ name: string; quantity: number; price: number }>
+  items: Array<{ 
+    name: string
+    quantity: number
+    price: number
+    hasGst?: boolean
+    cgstRate?: number
+    sgstRate?: number 
+  }>
   totalAmount: number
   paymentMode: string
   closedAt: Date
@@ -124,9 +131,29 @@ function generateReceiptBytes(data: {
     // Customer: Full bill
     r += pad(' ITEM', 'AMOUNT ') + LF
     r += SEP + LF
+    let subtotal = 0
+    let totalCgst = 0
+    let totalSgst = 0
+    let cgstSubtotal = 0 // subtotal of GST-bearing items for rate calc
+    let sgstSubtotal = 0
+    let cgstWeighted = 0 // sum of (lineSubtotal * cgstRate) for weighted avg
+    let sgstWeighted = 0
+
     for (const item of data.items) {
       const il = ' ' + item.quantity + 'x ' + item.name
-      const pr = 'Rs.' + (item.quantity * item.price).toFixed(0) + ' '
+      const lineSubtotal = item.quantity * item.price
+      subtotal += lineSubtotal
+      if (item.hasGst) {
+        const cr = item.cgstRate ?? 2.5
+        const sr = item.sgstRate ?? 2.5
+        totalCgst += lineSubtotal * (cr / 100)
+        totalSgst += lineSubtotal * (sr / 100)
+        cgstSubtotal += lineSubtotal
+        sgstSubtotal += lineSubtotal
+        cgstWeighted += lineSubtotal * cr
+        sgstWeighted += lineSubtotal * sr
+      }
+      const pr = 'Rs.' + lineSubtotal.toFixed(0) + ' '
       if (il.length + pr.length + 1 > W) {
         r += il + LF
         r += pad('', pr) + LF
@@ -134,8 +161,18 @@ function generateReceiptBytes(data: {
         r += pad(il, pr) + LF
       }
     }
+    const effCgstPct = cgstSubtotal > 0 ? (cgstWeighted / cgstSubtotal).toFixed(1) : '2.5'
+    const effSgstPct = sgstSubtotal > 0 ? (sgstWeighted / sgstSubtotal).toFixed(1) : '2.5'
     r += DOT + LF
-    r += pad(' Subtotal:', 'Rs.' + data.totalAmount.toFixed(0) + ' ') + LF
+    r += pad(' Subtotal:', 'Rs.' + subtotal.toFixed(0) + ' ') + LF
+    if (totalCgst > 0 || totalSgst > 0) {
+      if (totalCgst > 0) {
+        r += pad(' CGST (' + effCgstPct + '%):', 'Rs.' + totalCgst.toFixed(2) + ' ') + LF
+      }
+      if (totalSgst > 0) {
+        r += pad(' SGST (' + effSgstPct + '%):', 'Rs.' + totalSgst.toFixed(2) + ' ') + LF
+      }
+    }
     r += DSEP + LF
     r += LF
     r += center('TOTAL: Rs.' + data.totalAmount.toFixed(0) + '/-') + LF
@@ -429,9 +466,19 @@ export function PrintReceiptButton({
     setErrorMsg("")
 
     const dateObj = closedAt ? (typeof closedAt === 'string' ? new Date(closedAt) : closedAt) : new Date()
-    const receiptItems = items.map(item => ({
-      name: item.MenuItem.name + (item.isBox ? " (Box)" : ""), quantity: item.quantity, price: item.priceAtTime
-    }))
+    const receiptItems = items.map(item => {
+      const hasGst = Boolean((item as any).hasGst || (item as any).MenuItem?.hasGst)
+      const cgstRate = hasGst ? ((item as any).cgstRate ?? (item as any).MenuItem?.cgstRate ?? 2.5) : 0
+      const sgstRate = hasGst ? ((item as any).sgstRate ?? (item as any).MenuItem?.sgstRate ?? 2.5) : 0
+      return {
+        name: item.MenuItem.name + (item.isBox ? " (Box)" : ""),
+        quantity: item.quantity,
+        price: item.priceAtTime,
+        hasGst,
+        cgstRate,
+        sgstRate,
+      }
+    })
     const baseData = {
       outletName, 
       tokenNumber: tokenNumber || 0, 

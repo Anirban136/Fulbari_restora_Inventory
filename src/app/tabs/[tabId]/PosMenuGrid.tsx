@@ -127,7 +127,14 @@ export function PosMenuGrid({ categorizedMenu, tabId, isCafe }: { categorizedMen
 
                     {/* Price - Pushed to bottom */}
                     <div className="mt-auto pt-4">
-                       <div className={`font-extrabold text-xl lg:text-2xl text-foreground`}>₹{item.price.toFixed(0)}</div>
+                      <div className="flex items-baseline gap-2">
+                        <div className={`font-extrabold text-xl lg:text-2xl text-foreground`}>₹{item.price.toFixed(0)}</div>
+                        {item.hasGst && (
+                          <span className="text-[10px] font-black uppercase text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
+                            +GST
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </button>

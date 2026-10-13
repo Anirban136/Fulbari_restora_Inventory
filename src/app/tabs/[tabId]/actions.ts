@@ -6,30 +6,49 @@ import { redirect } from "next/navigation"
 import { getISTDateBounds } from "@/lib/utils"
 
 export async function addTabItem(tabId: string, menuItemId: string, price: number, forcedQuantity: number = 1, isBox: boolean = false) {
+  const menuItem = await prisma.menuItem.findUnique({
+    where: { id: menuItemId },
+    select: { hasGst: true, cgstRate: true, sgstRate: true }
+  })
+  const hasGst = menuItem?.hasGst || false
+  const cgstRate = hasGst ? (menuItem?.cgstRate ?? 2.5) : 0
+  const sgstRate = hasGst ? (menuItem?.sgstRate ?? 2.5) : 0
+  const itemTaxMultiplier = hasGst ? (1 + (cgstRate + sgstRate) / 100) : 1
+  const lineItemTotal = price * itemTaxMultiplier * forcedQuantity
+
   // Check if it already exists to increment quantity instead
   const existingItem = await prisma.tabItem.findFirst({
     where: { tabId, menuItemId, isBox }
   })
 
+  let savedItem
   if (existingItem) {
-    await prisma.tabItem.update({
+    savedItem = await prisma.tabItem.update({
       where: { id: existingItem.id },
       data: { quantity: { increment: forcedQuantity } }
     })
   } else {
-    await prisma.tabItem.create({
-      data: { tabId, menuItemId, priceAtTime: price, quantity: forcedQuantity, isBox }
+    savedItem = await prisma.tabItem.create({
+      data: { 
+        tabId, 
+        menuItemId, 
+        priceAtTime: price, 
+        quantity: forcedQuantity, 
+        isBox,
+        hasGst,
+        cgstRate,
+        sgstRate,
+      }
     })
   }
 
   // Update tab total
   await prisma.tab.update({
     where: { id: tabId },
-    data: { totalAmount: { increment: price * forcedQuantity } }
+    data: { totalAmount: { increment: lineItemTotal } }
   })
 
-  // Return item so client can sync ID if needed
-  return existingItem || await prisma.tabItem.findFirst({ where: { tabId, menuItemId, isBox } })
+  return savedItem
 }
 
 export async function removeTabItem(tabItemId: string, tabId: string, priceDesc: number) {
@@ -49,6 +68,7 @@ export async function adjustTabItemQuantity(tabItemId: string, tabId: string, de
   if (delta === 0) return
 
   let appliedDelta = delta
+  const taxMultiplier = item.hasGst ? (1 + (item.cgstRate + item.sgstRate) / 100) : 1
 
   // If decrement would bring quantity to zero (or below), remove item entirely.
   if (item.quantity + delta <= 0) {
@@ -64,7 +84,7 @@ export async function adjustTabItemQuantity(tabItemId: string, tabId: string, de
   // Update tab total amount
   await prisma.tab.update({
     where: { id: tabId },
-    data: { totalAmount: { increment: pricePerUnit * appliedDelta } }
+    data: { totalAmount: { increment: pricePerUnit * taxMultiplier * appliedDelta } }
   })
 
   return true
@@ -73,13 +93,14 @@ export async function adjustTabItemQuantity(tabItemId: string, tabId: string, de
 export async function updateTabItemQuantity(tabItemId: string, tabId: string, newQuantity: number, pricePerUnit: number) {
   const item = await prisma.tabItem.findUnique({ where: { id: tabItemId } })
   if (!item) return
+  const taxMultiplier = item.hasGst ? (1 + (item.cgstRate + item.sgstRate) / 100) : 1
   
   if (newQuantity <= 0) {
     const delta = -item.quantity
     await prisma.tabItem.delete({ where: { id: tabItemId } })
     await prisma.tab.update({
       where: { id: tabId },
-      data: { totalAmount: { increment: pricePerUnit * delta } }
+      data: { totalAmount: { increment: pricePerUnit * taxMultiplier * delta } }
     })
   } else {
     const delta = newQuantity - item.quantity
@@ -89,7 +110,7 @@ export async function updateTabItemQuantity(tabItemId: string, tabId: string, ne
     })
     await prisma.tab.update({
       where: { id: tabId },
-      data: { totalAmount: { increment: pricePerUnit * delta } }
+      data: { totalAmount: { increment: pricePerUnit * taxMultiplier * delta } }
     })
   }
 
@@ -129,7 +150,7 @@ export async function closeTab(data: FormData) {
           } 
         } 
       } 
-    }
+    } 
   })
   if (!tab) return
 
@@ -139,7 +160,11 @@ export async function closeTab(data: FormData) {
 
   for (const tabItem of unpaidItems) {
      const { MenuItem: menuItem, quantity: orderQty } = tabItem
-     sessionSubtotal += tabItem.priceAtTime * orderQty
+     const hasGst = tabItem.hasGst || menuItem.hasGst
+     const cgst = hasGst ? (tabItem.cgstRate || menuItem.cgstRate || 2.5) : 0
+     const sgst = hasGst ? (tabItem.sgstRate || menuItem.sgstRate || 2.5) : 0
+     const itemTax = (cgst + sgst) / 100
+     sessionSubtotal += tabItem.priceAtTime * orderQty * (1 + itemTax)
 
      // 2. Handle Multi-Ingredient Recipes
      if (menuItem.ingredients && menuItem.ingredients.length > 0) {

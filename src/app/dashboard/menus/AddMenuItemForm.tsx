@@ -24,6 +24,9 @@ export function AddMenuItemForm({
 }) {
   const [selectedOutletId, setSelectedOutletId] = useState("")
   const [ingredients, setIngredients] = useState<{ itemId: string, quantity: number, unitUsed?: string }[]>([])
+  const [hasGst, setHasGst] = useState(false)
+  const [cgstRate, setCgstRate] = useState("2.5")
+  const [sgstRate, setSgstRate] = useState("2.5")
   const [loading, setLoading] = useState(false)
   const listId = useId()
 
@@ -72,6 +75,9 @@ export function AddMenuItemForm({
     setLoading(true)
     try {
       formData.set("ingredients", JSON.stringify(ingredients))
+      formData.set("hasGst", hasGst ? "true" : "false")
+      formData.set("cgstRate", cgstRate)
+      formData.set("sgstRate", sgstRate)
       await addMenuItem(formData)
       toast.success("Menu item added successfully!", {
         description: `${formData.get("name")} is now available on the POS.`,
@@ -82,6 +88,9 @@ export function AddMenuItemForm({
       form?.reset()
       setIngredients([])
       setSelectedOutletId("")
+      setHasGst(false)
+      setCgstRate("2.5")
+      setSgstRate("2.5")
     } catch (error) {
       toast.error("Failed to add menu item.")
     } finally {
@@ -91,8 +100,11 @@ export function AddMenuItemForm({
 
   return (
     <form action={handleSubmit} className="space-y-6">
-      {/* Hidden ingredients JSON */}
+      {/* Hidden ingredients & GST fields */}
       <input type="hidden" name="ingredients" value={JSON.stringify(ingredients)} />
+      <input type="hidden" name="hasGst" value={hasGst ? "true" : "false"} />
+      <input type="hidden" name="cgstRate" value={cgstRate} />
+      <input type="hidden" name="sgstRate" value={sgstRate} />
 
       {/* OUTLET SELECTOR */}
       <div className="space-y-2">
@@ -153,6 +165,92 @@ export function AddMenuItemForm({
           </Label>
           <CategoryCombobox name="category" suggestions={suggestions} />
         </div>
+      </div>
+
+      {/* CGST & SGST (TAX) CONFIGURATION */}
+      <div className="p-4 rounded-2xl border border-border bg-foreground/[0.02] space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-black uppercase tracking-widest text-foreground">Apply CGST & SGST</span>
+              {hasGst && (
+                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                  Enabled
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Add tax on top of product price at POS checkout
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setHasGst(!hasGst)}
+            className={`w-12 h-6 rounded-full p-1 transition-colors relative cursor-pointer ${
+              hasGst ? "bg-emerald-500" : "bg-muted"
+            }`}
+          >
+            <div
+              className={`w-4 h-4 rounded-full bg-white transition-transform shadow-md ${
+                hasGst ? "translate-x-6" : "translate-x-0"
+              }`}
+            />
+          </button>
+        </div>
+
+        {hasGst && (
+          <div className="pt-3 border-t border-border/60 animate-in fade-in duration-200 space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="cgstRate" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  CGST Rate (%)
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="cgstRate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={cgstRate}
+                    onChange={(e) => setCgstRate(e.target.value)}
+                    placeholder="2.5"
+                    className="h-10 bg-background border-border text-foreground rounded-xl pr-7 font-mono text-sm"
+                  />
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">%</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="sgstRate" className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                  SGST Rate (%)
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="sgstRate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={sgstRate}
+                    onChange={(e) => setSgstRate(e.target.value)}
+                    placeholder="2.5"
+                    className="h-10 bg-background border-border text-foreground rounded-xl pr-7 font-mono text-sm"
+                  />
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="text-[11px] font-semibold text-muted-foreground/80 flex items-center justify-between px-1">
+              <span>Total Tax Applied:</span>
+              <span className="font-mono font-bold text-foreground">
+                {((parseFloat(cgstRate) || 0) + (parseFloat(sgstRate) || 0)).toFixed(2)}%
+                <span className="font-normal text-muted-foreground ml-1.5">
+                  ({(parseFloat(cgstRate) || 0)}% CGST + {(parseFloat(sgstRate) || 0)}% SGST)
+                </span>
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* BOX VARIANT MAPPING (OPTIONAL) */}

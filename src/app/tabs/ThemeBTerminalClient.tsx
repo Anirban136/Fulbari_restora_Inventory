@@ -108,7 +108,18 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
     }
   }
 
-  const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  const cgstAmount = cart.reduce((sum, item) => {
+    const hasGst = item.menuItem?.hasGst
+    const rate = hasGst ? (item.menuItem?.cgstRate ?? 2.5) : 0
+    return sum + (item.price * item.quantity * rate / 100)
+  }, 0)
+  const sgstAmount = cart.reduce((sum, item) => {
+    const hasGst = item.menuItem?.hasGst
+    const rate = hasGst ? (item.menuItem?.sgstRate ?? 2.5) : 0
+    return sum + (item.price * item.quantity * rate / 100)
+  }, 0)
+  const totalAmount = subtotal + cgstAmount + sgstAmount
 
   return (
     <div className="fixed top-20 lg:top-0 left-0 lg:left-[280px] right-0 bottom-0 z-[100] bg-background flex flex-col overflow-hidden">
@@ -256,12 +267,34 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
             </div>
           )}
 
-          <div className="flex justify-between items-end mb-3">
-            <div>
-              <span className="font-black text-lg">{selectedTable}</span>
-              <span className="text-muted-foreground text-xs ml-2 font-medium">{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
+          <div className="space-y-1 mb-3">
+            {(cgstAmount > 0 || sgstAmount > 0) && (
+              <div className="text-[11px] font-semibold text-muted-foreground space-y-0.5 pb-1 border-b border-border/50">
+                <div className="flex justify-between">
+                  <span>Subtotal:</span>
+                  <span className="font-mono">₹{subtotal.toFixed(2)}</span>
+                </div>
+                {cgstAmount > 0 && (
+                  <div className="flex justify-between text-emerald-500">
+                    <span>CGST:</span>
+                    <span className="font-mono">+₹{cgstAmount.toFixed(2)}</span>
+                  </div>
+                )}
+                {sgstAmount > 0 && (
+                  <div className="flex justify-between text-emerald-500">
+                    <span>SGST:</span>
+                    <span className="font-mono">+₹{sgstAmount.toFixed(2)}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            <div className="flex justify-between items-end pt-1">
+              <div>
+                <span className="font-black text-lg">{selectedTable}</span>
+                <span className="text-muted-foreground text-xs ml-2 font-medium">{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
+              </div>
+              <span className="text-2xl font-black">₹{totalAmount.toFixed(2)}</span>
             </div>
-            <span className="text-2xl font-black">₹{totalAmount}</span>
           </div>
           
           <div className="grid grid-cols-2 gap-2">

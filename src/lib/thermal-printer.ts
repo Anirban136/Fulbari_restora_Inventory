@@ -60,6 +60,9 @@ interface PrintItem {
   name: string
   quantity: number
   price: number
+  hasGst?: boolean
+  cgstRate?: number
+  sgstRate?: number
 }
 
 interface ReceiptData {
@@ -134,9 +137,30 @@ function generateReceipt(data: ReceiptData): Uint8Array {
   addLine()
 
   // Items
+  let subtotal = 0
+  let totalCgst = 0
+  let totalSgst = 0
+  let cgstSubtotal = 0
+  let sgstSubtotal = 0
+  let cgstWeighted = 0
+  let sgstWeighted = 0
+
   for (const item of data.items) {
+    const lineSubtotal = item.quantity * item.price
+    subtotal += lineSubtotal
+    if (item.hasGst) {
+      const cr = item.cgstRate ?? 2.5
+      const sr = item.sgstRate ?? 2.5
+      totalCgst += lineSubtotal * (cr / 100)
+      totalSgst += lineSubtotal * (sr / 100)
+      cgstSubtotal += lineSubtotal
+      sgstSubtotal += lineSubtotal
+      cgstWeighted += lineSubtotal * cr
+      sgstWeighted += lineSubtotal * sr
+    }
+
     const itemLine = `${item.quantity}x ${item.name}`
-    const priceLine = `Rs.${(item.quantity * item.price).toFixed(0)}`
+    const priceLine = `Rs.${lineSubtotal.toFixed(0)}`
 
     // If item name is too long, print on two lines
     if (itemLine.length + priceLine.length + 1 > CHAR_WIDTH) {
@@ -149,7 +173,23 @@ function generateReceipt(data: ReceiptData): Uint8Array {
     }
   }
 
+  const effCgstPct = cgstSubtotal > 0 ? (cgstWeighted / cgstSubtotal).toFixed(1) : '2.5'
+  const effSgstPct = sgstSubtotal > 0 ? (sgstWeighted / sgstSubtotal).toFixed(1) : '2.5'
+
   addLine()
+
+  if (!data.isKitchenCopy) {
+    addText(padLine('Subtotal:', `Rs.${subtotal.toFixed(0)}`))
+    if (totalCgst > 0 || totalSgst > 0) {
+      if (totalCgst > 0) {
+        addText(padLine(`CGST (${effCgstPct}%):`, `Rs.${totalCgst.toFixed(2)}`))
+      }
+      if (totalSgst > 0) {
+        addText(padLine(`SGST (${effSgstPct}%):`, `Rs.${totalSgst.toFixed(2)}`))
+      }
+    }
+    addLine()
+  }
 
   // Total
   add(COMMANDS.BOLD_ON)

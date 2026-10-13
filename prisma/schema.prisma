@@ -118,6 +118,9 @@ model MenuItem {
   price       Float
   categoryId  String?
   isAvailable Boolean              @default(true)
+  hasGst      Boolean              @default(false)
+  cgstRate    Float                @default(2.5)
+  sgstRate    Float                @default(2.5)
   itemId      String?
   createdAt   DateTime             @default(now())
   updatedAt   DateTime             @updatedAt
@@ -170,6 +173,9 @@ model TabItem {
   menuItemId  String
   quantity    Int      @default(1)
   priceAtTime Float
+  hasGst      Boolean  @default(false)
+  cgstRate    Float    @default(0)
+  sgstRate    Float    @default(0)
   addedAt     DateTime @default(now())
   isPaid      Boolean  @default(false)
   isBox       Boolean  @default(false)
