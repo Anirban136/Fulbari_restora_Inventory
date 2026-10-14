@@ -22,20 +22,29 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 ## Detailed Milestone Log
 
-### Milestone: Bluetooth Thermal Printer (SPP / Web Serial COM) Integration (2026-10-14)
+### Milestone: Windows USB & Bluetooth Direct Silent Printing (2026-10-14)
 
 #### Objectives Achieved
-- Resolved connection issues where Bluetooth thermal receipt printers (POS-58/80) paired in Windows would not connect in the web application.
-- Diagnosed root cause: Web Bluetooth (`navigator.bluetooth`) strictly supports BLE (GATT), whereas Windows Bluetooth thermal printers communicate via Classic Bluetooth SPP (Serial Port Profile).
+- Resolved issue where clicking print directed user to a separate browser print dialog / printer selection page instead of printing directly to POS-58.
+- Upgraded `scripts/pos-printer-bridge.py` to support Windows natively using `ctypes.WinDLL('winspool.drv')` to dispatch raw ESC/POS payloads directly to Windows printer queue `POS-58` with zero dependencies.
+- Achieved 100% silent 1-click receipt printing: clicking "Print Customer Copy" or "Print Kitchen Copy" now prints instantly without any browser popups or separate pages.
+- Created `setup-autostart-bridge.bat`, `start-printer-bridge.bat`, and `start-printer-bridge-silent.vbs` to ensure the bridge runs seamlessly in the background on system startup.
 - Integrated Web Serial API (`navigator.serial`) connection channel allowing direct communication with Windows Bluetooth virtual COM ports (`COMx`) and USB COM ports.
 - Added explicit Disconnect controls (`Unplug` button) and clear user guidance when attempting BLE on Classic Bluetooth hardware.
 
 #### Components Implemented & Modified
-1. **Interactive Print Component (`src/components/PrintReceiptButton.tsx`)**:
+1. **POS Printer Bridge (`scripts/pos-printer-bridge.py`)**:
+   - Implemented cross-platform raw spooling (`winspool.drv` for Windows, `lp -d POS-58` for Linux).
+   - Validated end-to-end direct printing over port `8989`.
+2. **Auto-Start & Launch Scripts**:
+   - `start-printer-bridge.bat`: Interactive console launcher.
+   - `start-printer-bridge-silent.vbs`: Headless background runner.
+   - `setup-autostart-bridge.bat`: Configures automatic startup in Windows `shell:startup`.
+3. **Interactive Print Component (`src/components/PrintReceiptButton.tsx`)**:
    - Re-architected connection buttons to prioritize **Connect Bluetooth (COM) / USB**.
    - Added `handleDisconnect` to cleanly release Web Serial / GATT port locks.
    - Enhanced BLE error handling to provide direct instructions for Windows SPP virtual COM ports.
-   - Preserved instant silent print fallback to browser 58mm layout.
+   - Retained instant silent print fallback to browser 58mm layout.
 
 ---
 
