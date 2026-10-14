@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import { Printer, Loader2, CheckCircle2, AlertCircle, Bluetooth, BluetoothOff } from "lucide-react"
+import { Printer, Loader2, CheckCircle2, AlertCircle, Bluetooth, BluetoothOff, Unplug } from "lucide-react"
 
 // Known service UUIDs for thermal printers
 const PRINTER_SERVICES = [
@@ -317,7 +317,30 @@ export function PrintReceiptButton({
     }
   }, [])
 
-  // ---- CONNECT VIA USB / COM (SERIAL API) ----
+  // ---- DISCONNECT PRINTER ----
+  async function handleDisconnect() {
+    try {
+      if (globalSerialPort) {
+        await globalSerialPort.close()
+      }
+    } catch {}
+    try {
+      if (globalDevice && globalDevice.gatt?.connected) {
+        globalDevice.gatt.disconnect()
+      }
+    } catch {}
+    globalDevice = null
+    globalChar = null
+    globalSerialPort = null
+    globalDeviceName = ""
+    charRef.current = null
+    deviceRef.current = null
+    setDeviceName("")
+    setBtStatus("disconnected")
+    setErrorMsg("")
+  }
+
+  // ---- CONNECT VIA USB / COM (SERIAL API - RECOMMENDED FOR WINDOWS BLUETOOTH) ----
   async function handleSerialConnect() {
     if (btStatus === "connected") return
     setBtStatus("connecting")
@@ -325,16 +348,26 @@ export function PrintReceiptButton({
 
     try {
       if (!(navigator as any).serial) {
-        throw new Error('Serial API not supported. Use Chrome/Edge on Desktop.')
+        throw new Error('Web Serial is not supported. Please use Google Chrome or Microsoft Edge on your laptop.')
       }
 
       const port = await (navigator as any).serial.requestPort()
-      await port.open({ baudRate: 9600 }) // Standard thermal printer baud rate
+      try {
+        await port.open({ baudRate: 9600 }) // Standard thermal printer baud rate
+      } catch (openErr: any) {
+        if (!port.writable) throw openErr
+      }
       
+      try {
+        port.addEventListener('disconnect', () => {
+          handleDisconnect()
+        })
+      } catch {}
+
       globalSerialPort = port
-      globalDeviceName = "USB/COM Printer"
+      globalDeviceName = "Bluetooth / COM Printer"
       
-      setDeviceName("USB/COM Printer")
+      setDeviceName("Bluetooth / COM Printer")
       setBtStatus("connected")
     } catch (e: any) {
       console.error('[Serial]', e)
@@ -347,7 +380,7 @@ export function PrintReceiptButton({
     }
   }
 
-  // ---- CONNECT PRINTER (BLUETOOTH) ----
+  // ---- CONNECT PRINTER (BLUETOOTH BLE) ----
   async function handleConnect() {
     if (btStatus === "connected") return // Already connected
 
@@ -356,7 +389,7 @@ export function PrintReceiptButton({
 
     try {
       if (!navigator.bluetooth) {
-        throw new Error('Bluetooth not supported. Use Chrome.')
+        throw new Error('Web Bluetooth not supported in this browser or over insecure HTTP. Use Google Chrome or Microsoft Edge.')
       }
 
       const device = await navigator.bluetooth.requestDevice({
@@ -366,7 +399,7 @@ export function PrintReceiptButton({
 
       setDeviceName(device.name || device.id || 'Printer')
 
-      if (!device.gatt) throw new Error('GATT not available')
+      if (!device.gatt) throw new Error('GATT not available on device')
 
       const server = await device.gatt.connect()
 
@@ -412,7 +445,7 @@ export function PrintReceiptButton({
       }
 
       if (!foundChar) {
-        throw new Error('Printer connected but no writable channel found. It may not support Bluetooth Low Energy (BLE).')
+        throw new Error('Printer connected via BLE, but has no writable channel. It uses Classic Bluetooth (SPP). In Windows, please click "Connect Bluetooth (COM) / USB" above.')
       }
 
       charRef.current = foundChar
@@ -420,14 +453,7 @@ export function PrintReceiptButton({
 
       // Listen for disconnection
       device.addEventListener('gattserverdisconnected', () => {
-        setBtStatus("disconnected")
-        setDeviceName("")
-        charRef.current = null
-        deviceRef.current = null
-        
-        globalDevice = null
-        globalChar = null
-        globalDeviceName = ""
+        handleDisconnect()
       })
 
       globalDevice = device
@@ -441,7 +467,12 @@ export function PrintReceiptButton({
         setBtStatus("disconnected") // User cancelled
       } else {
         setBtStatus("error")
-        setErrorMsg(e.message || 'Connection failed')
+        const msg = e.message || ''
+        if (msg.includes('writable') || msg.includes('GATT') || msg.includes('Connection failed')) {
+          setErrorMsg('Classic Bluetooth printer detected. On Windows laptops, please click "Connect Bluetooth (COM) / USB" above.')
+        } else {
+          setErrorMsg(msg || 'Connection failed. Try the Bluetooth COM option.')
+        }
       }
     }
   }
@@ -577,57 +608,53 @@ export function PrintReceiptButton({
               <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
               <span>USB Printer Active (POS-58)</span>
             </div>
-          ) : (
-            <>
+          ) : btStatus === "connected" ? (
+            <div className="flex items-center gap-2 w-full">
+              <div className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 text-xs font-bold uppercase tracking-wider">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
+                <span className="truncate">{deviceName || "Printer"} Connected</span>
+              </div>
               <button
-                onClick={handleConnect}
-                disabled={btStatus === "connecting" || btStatus === "connected"}
-                className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
-                  btStatus === "connected"
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-500 cursor-default"
-                    : btStatus === "connecting"
+                onClick={handleDisconnect}
+                title="Disconnect Printer"
+                className="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-all active:scale-95 flex-shrink-0"
+              >
+                <Unplug className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-1.5 w-full">
+              <button
+                onClick={handleSerialConnect}
+                disabled={btStatus === "connecting"}
+                className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
+                  btStatus === "connecting"
                     ? "bg-amber-500/10 border-amber-500/20 text-amber-500 cursor-wait opacity-70"
-                    : btStatus === "error"
-                    ? "bg-red-500/10 border-red-500/30 text-red-500 hover:bg-red-500/20"
-                    : "bg-foreground/5 border-border text-muted-foreground hover:bg-foreground/10"
+                    : "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25 shadow-sm"
                 }`}
               >
-                {btStatus === "connected" ? (
-                  <>
-                    <Bluetooth className="w-4 h-4 text-emerald-500" />
-                    <span className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse"></span>
-                      {deviceName || "Printer"} Connected
-                    </span>
-                  </>
-                ) : btStatus === "connecting" ? (
+                {btStatus === "connecting" ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Searching for printer...
-                  </>
-                ) : btStatus === "error" ? (
-                  <>
-                    <BluetoothOff className="w-4 h-4" />
-                    Retry Connection
+                    Connecting...
                   </>
                 ) : (
                   <>
-                    <Bluetooth className="w-4 h-4" />
-                    Connect Printer (BLE)
+                    <Printer className="w-4 h-4" />
+                    <span>Connect Bluetooth (COM) / USB</span>
                   </>
                 )}
               </button>
-              
-              {btStatus !== "connected" && (
-                <button
-                  onClick={handleSerialConnect}
-                  disabled={btStatus === "connecting"}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground hover:bg-foreground/10 transition-all active:scale-[0.98]"
-                >
-                  Or connect via USB / COM Port
-                </button>
-              )}
-            </>
+
+              <button
+                onClick={handleConnect}
+                disabled={btStatus === "connecting"}
+                className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-xl border border-border bg-foreground/5 text-[10px] font-semibold text-muted-foreground hover:bg-foreground/10 transition-all active:scale-[0.98]"
+              >
+                <Bluetooth className="w-3.5 h-3.5" />
+                <span>Or Connect via Bluetooth BLE</span>
+              </button>
+            </div>
           )}
         </div>
       )}

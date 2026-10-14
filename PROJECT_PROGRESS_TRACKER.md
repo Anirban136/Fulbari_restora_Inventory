@@ -8,6 +8,7 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 | Feature Module | Status | Deployment Target | Last Updated |
 |---|---|---|---|
+| **Bluetooth Thermal Printer (Web Serial / COM)** | ✅ Completed | Production (`main`) | 2026-10-14 |
 | **Product CGST & SGST Tax Module (POS)** | ✅ Completed | Production (`main`) | 2026-10-12 |
 | **USB Thermal Receipt Printing (POS-58)** | ✅ Completed | Production (`main`) | 2026-09-17 |
 | **Vendor Bill Number Tracking & Filtered Ledger** | ✅ Completed | Production (`main`) | 2026-09-08 |
@@ -20,6 +21,23 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 ---
 
 ## Detailed Milestone Log
+
+### Milestone: Bluetooth Thermal Printer (SPP / Web Serial COM) Integration (2026-10-14)
+
+#### Objectives Achieved
+- Resolved connection issues where Bluetooth thermal receipt printers (POS-58/80) paired in Windows would not connect in the web application.
+- Diagnosed root cause: Web Bluetooth (`navigator.bluetooth`) strictly supports BLE (GATT), whereas Windows Bluetooth thermal printers communicate via Classic Bluetooth SPP (Serial Port Profile).
+- Integrated Web Serial API (`navigator.serial`) connection channel allowing direct communication with Windows Bluetooth virtual COM ports (`COMx`) and USB COM ports.
+- Added explicit Disconnect controls (`Unplug` button) and clear user guidance when attempting BLE on Classic Bluetooth hardware.
+
+#### Components Implemented & Modified
+1. **Interactive Print Component (`src/components/PrintReceiptButton.tsx`)**:
+   - Re-architected connection buttons to prioritize **Connect Bluetooth (COM) / USB**.
+   - Added `handleDisconnect` to cleanly release Web Serial / GATT port locks.
+   - Enhanced BLE error handling to provide direct instructions for Windows SPP virtual COM ports.
+   - Preserved instant silent print fallback to browser 58mm layout.
+
+---
 
 ### Milestone: Product CGST & SGST Tax Module & POS Integration (2026-10-12)
 
