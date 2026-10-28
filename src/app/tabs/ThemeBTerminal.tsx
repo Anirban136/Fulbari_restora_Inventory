@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma"
 import { ThemeBTerminalClient } from "./ThemeBTerminalClient"
+import { parseOutletScreens } from "@/lib/pos-screens"
 
 export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: any, activeTabs: any[], isCafe: boolean }) {
+  const screens = parseOutletScreens(outlet.posScreens)
   // Fetch available menu for Theme B
   const availableMenu = await prisma.menuItem.findMany({
     where: { outletId: outlet.id, isAvailable: true },
@@ -40,6 +42,7 @@ export async function ThemeBTerminal({ outlet, activeTabs, isCafe }: { outlet: a
       activeTabs={activeTabs} 
       categorizedMenu={categorizedMenu}
       isCafe={isCafe}
+      screens={screens}
     />
   )
 }

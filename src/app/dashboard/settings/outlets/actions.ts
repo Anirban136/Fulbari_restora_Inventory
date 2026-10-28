@@ -21,3 +21,20 @@ export async function updateOutletTheme(outletId: string, theme: string) {
   
   return { success: true }
 }
+
+export async function updateOutletScreens(outletId: string, screens: any[]) {
+  const session = await getServerSession(authOptions)
+  if (!session || session.user.role !== "OWNER") {
+    throw new Error("Unauthorized")
+  }
+
+  await (prisma.outlet as any).update({
+    where: { id: outletId },
+    data: { posScreens: screens }
+  })
+
+  revalidatePath("/dashboard/settings/outlets")
+  revalidatePath("/tabs")
+  
+  return { success: true }
+}

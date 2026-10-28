@@ -42,7 +42,7 @@ export async function createTab(data: FormData) {
   redirect(`/tabs/${tab.id}`)
 }
 
-export async function createTabWithoutRedirect(outletId: string, tableName: string) {
+export async function createTabWithoutRedirect(outletId: string, tableName: string, customerName?: string) {
   const session = await getServerSession(authOptions)
   if (!session || !["CAFE_STAFF", "CHAI_STAFF", "OWNER"].includes(session.user.role)) {
     throw new Error("Unauthorized")
@@ -52,7 +52,7 @@ export async function createTabWithoutRedirect(outletId: string, tableName: stri
     data: {
       outletId,
       userId: session.user.id,
-      customerName: "Walk-in",
+      customerName: customerName?.trim() || "Walk-in",
       tableName: tableName || null,
       status: "OPEN",
     }

@@ -27,6 +27,7 @@ model Outlet {
   name      String
   type      String
   posTheme  String            @default("THEME_A")
+  posScreens Json?
   createdAt DateTime          @default(now())
   Ledger         InventoryLedger[]
   Menus          MenuItem[]

@@ -8,6 +8,7 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 | Feature Module | Status | Deployment Target | Last Updated |
 |---|---|---|---|
+| **Theme B 10 Screens & Staff Customer Name Editing** | ✅ Completed | Production (`main`) | 2026-10-28 |
 | **Bluetooth Thermal Printer (Web Serial / COM)** | ✅ Completed | Production (`main`) | 2026-10-14 |
 | **Product CGST & SGST Tax Module (POS)** | ✅ Completed | Production (`main`) | 2026-10-12 |
 | **USB Thermal Receipt Printing (POS-58)** | ✅ Completed | Production (`main`) | 2026-09-17 |
@@ -21,6 +22,30 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 ---
 
 ## Detailed Milestone Log
+
+### Milestone: Theme B 10 Screens Expansion & Dynamic Customer Name Editing (2026-10-28)
+
+#### Objectives Achieved
+- Expanded quick-serve POS Theme B from 4 hardcoded screens (`T1`, `W1`, `W2`, `W3`) to **10 dedicated screens** (`T1`, `W1` through `W9`).
+- Created an interactive **Outlet Screen Configuration Modal** (`OutletScreensConfigModal.tsx`) in Outlet Settings (`/dashboard/settings/outlets`), allowing owners to customize both **Short Code** (e.g. `T1`, `W1`, `C1`, `TK1`) and **Screen Name** (e.g. `Table 1`, `Window 1`, `Takeaway`, `Counter 1`) for each of the 10 screens per outlet.
+- Added a live POS bar preview inside the outlet settings dialog displaying the visual button pills in real-time.
+- Implemented **dynamic customer name editing in running POS** (`ThemeBTerminalClient.tsx`): cashiers/staff can tap and type customer names on the fly for any of the 10 screens, persisting independently across screens until checkout.
+- Added live emerald cart item counter badges on each of the 10 top screen buttons so cashiers instantly see which screens have unbilled items in progress.
+- Updated `createTabWithoutRedirect` to record both the descriptive screen table identifier (`${code} - ${name}`) and custom customer name into PostgreSQL on Supabase, flowing automatically into receipts, thermal prints, and transaction feeds.
+
+#### Components Implemented & Modified
+1. **Schema & Database (`prisma/schema.prisma`)**:
+   - Added `posScreens Json?` field to `Outlet` model and executed database schema migration.
+2. **Settings Modal (`src/app/dashboard/settings/outlets/OutletScreensConfigModal.tsx`)**:
+   - 10-screen editor with code & name inputs, live POS bar preview, reset to defaults, and save action.
+3. **Outlet Settings (`src/app/dashboard/settings/outlets/OutletThemeForm.tsx` & `actions.ts`)**:
+   - Integrated screen settings trigger and `updateOutletScreens` server action.
+4. **Theme B Terminal (`src/app/tabs/ThemeBTerminalClient.tsx` & `ThemeBTerminal.tsx`)**:
+   - Full 10-screen top selector with active cart badges, staff customer name input, and checkout integration.
+5. **Shared Helper (`src/lib/pos-screens.ts`)**:
+   - Defaults, types (`PosScreenConfig`), and fallback parsers.
+
+---
 
 ### Milestone: Windows USB & Bluetooth Direct Silent Printing (2026-10-14)
 

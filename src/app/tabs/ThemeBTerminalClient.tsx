@@ -4,7 +4,8 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { createTabWithoutRedirect } from "./actions"
 import { addTabItem, closeTab } from "./[tabId]/actions"
-import { Loader2, Plus, Minus, Check, Banknote, CreditCard } from "lucide-react"
+import { PosScreenConfig, DEFAULT_THEME_B_SCREENS } from "@/lib/pos-screens"
+import { Loader2, Plus, Minus, Check, Banknote, CreditCard, User, X } from "lucide-react"
 
 const getCategoryColor = (catName: string, categories: string[]) => {
   const catColors = [
@@ -22,29 +23,49 @@ const getCategoryColor = (catName: string, categories: string[]) => {
   return catColors[idx % catColors.length];
 }
 
-export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCafe }: { outlet: any, activeTabs: any[], categorizedMenu: any, isCafe: boolean }) {
+export function ThemeBTerminalClient({
+  outlet,
+  activeTabs,
+  categorizedMenu,
+  isCafe,
+  screens = DEFAULT_THEME_B_SCREENS
+}: {
+  outlet: any
+  activeTabs: any[]
+  categorizedMenu: any
+  isCafe: boolean
+  screens?: PosScreenConfig[]
+}) {
+  const activeScreens = screens && screens.length > 0 ? screens : DEFAULT_THEME_B_SCREENS
   const categories = Object.keys(categorizedMenu)
-  const [selectedTable, setSelectedTable] = useState<string | null>("T1")
+
+  // Selected screen defaults to first screen
+  const [selectedScreenId, setSelectedScreenId] = useState<string>(activeScreens[0]?.id || "s1")
+  const currentScreen = activeScreens.find(s => s.id === selectedScreenId) || activeScreens[0]
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>(categories.length > 0 ? categories[0] : null)
   
-  // Local carts state mapping tableId -> items
+  // Local carts state mapping screenId -> items
   const [carts, setCarts] = useState<Record<string, any[]>>({})
-  const cart = selectedTable && carts[selectedTable] ? carts[selectedTable] : []
+  const cart = selectedScreenId && carts[selectedScreenId] ? carts[selectedScreenId] : []
+
+  // Customer names state mapping screenId -> staff edited customer name
+  const [customerNames, setCustomerNames] = useState<Record<string, string>>({})
+  const currentCustomerName = selectedScreenId ? (customerNames[selectedScreenId] ?? "") : ""
+
   const [isProcessing, setIsProcessing] = useState(false)
 
-  const quickTables = ["T1", "W1", "W2", "W3"]
-
-  const handleTableSelect = (table: string) => {
-    setSelectedTable(table)
+  const handleScreenSelect = (screenId: string) => {
+    setSelectedScreenId(screenId)
     if (categories.length > 0 && !selectedCategory) {
       setSelectedCategory(categories[0])
     }
   }
 
   const handleAddToCart = (menuItem: any) => {
-    if (!selectedTable) return
+    if (!selectedScreenId) return
     setCarts(prev => {
-      const tableCart = prev[selectedTable] || []
+      const tableCart = prev[selectedScreenId] || []
       const existing = tableCart.find(item => item.menuItemId === menuItem.id)
       let newTableCart
       if (existing) {
@@ -52,14 +73,14 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
       } else {
         newTableCart = [...tableCart, { menuItemId: menuItem.id, menuItem, quantity: 1, price: menuItem.price }]
       }
-      return { ...prev, [selectedTable]: newTableCart }
+      return { ...prev, [selectedScreenId]: newTableCart }
     })
   }
 
   const handleRemoveFromCart = (menuItemId: string) => {
-    if (!selectedTable) return
+    if (!selectedScreenId) return
     setCarts(prev => {
-      const tableCart = prev[selectedTable] || []
+      const tableCart = prev[selectedScreenId] || []
       const existing = tableCart.find(item => item.menuItemId === menuItemId)
       let newTableCart
       if (existing && existing.quantity > 1) {
@@ -67,18 +88,21 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
       } else {
         newTableCart = tableCart.filter(item => item.menuItemId !== menuItemId)
       }
-      return { ...prev, [selectedTable]: newTableCart }
+      return { ...prev, [selectedScreenId]: newTableCart }
     })
   }
 
   const handleCheckout = async (paymentMode: "CASH" | "ONLINE") => {
-    if (!selectedTable || cart.length === 0) return
+    if (!selectedScreenId || cart.length === 0) return
     
     try {
       setIsProcessing(true)
       
-      // 1. Create a new tab for this table
-      const tabId = await createTabWithoutRedirect(outlet.id, selectedTable)
+      const screenLabel = `${currentScreen.code} - ${currentScreen.name}`
+      const custName = currentCustomerName.trim() || `Walk-in (${currentScreen.name})`
+
+      // 1. Create a new tab for this screen with customer name
+      const tabId = await createTabWithoutRedirect(outlet.id, screenLabel, custName)
 
       if (!tabId) throw new Error("Failed to create tab")
 
@@ -93,11 +117,16 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
       formData.append("paymentMode", paymentMode)
       await closeTab(formData)
 
-      // 4. Reset UI
+      // 4. Reset UI for this screen
       setCarts(prev => {
         const newCarts = { ...prev }
-        if (selectedTable) delete newCarts[selectedTable]
+        delete newCarts[selectedScreenId]
         return newCarts
+      })
+      setCustomerNames(prev => {
+        const newNames = { ...prev }
+        delete newNames[selectedScreenId]
+        return newNames
       })
       
     } catch (error) {
@@ -124,32 +153,52 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
   return (
     <div className="fixed top-20 lg:top-0 left-0 lg:left-[280px] right-0 bottom-0 z-[100] bg-background flex flex-col overflow-hidden">
       
-      {/* 1. Quick Table Selection (Top Fixed) */}
-      <div className="flex gap-2 p-2 border-b border-border bg-foreground/5 overflow-x-auto shrink-0 items-center">
-        <a href="/dashboard" className="shrink-0 w-10 h-10 flex items-center justify-center bg-foreground/10 rounded-xl mr-2">
+      {/* 1. Quick Screen Selection Bar (Top Fixed - All 10 Screens) */}
+      <div className="flex gap-2 p-2 border-b border-border bg-foreground/5 overflow-x-auto shrink-0 items-center custom-scrollbar-premium">
+        <a
+          href="/dashboard"
+          className="shrink-0 w-11 h-12 flex items-center justify-center bg-foreground/10 hover:bg-foreground/15 rounded-xl mr-1 transition-colors"
+          title="Back to Dashboard"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
         </a>
-        {quickTables.map(table => {
-          const isSelected = selectedTable === table
+
+        {activeScreens.map(screen => {
+          const isSelected = selectedScreenId === screen.id
+          const screenCart = carts[screen.id] || []
+          const itemCount = screenCart.reduce((sum, item) => sum + item.quantity, 0)
+
           return (
             <button
-              key={table}
-              onClick={() => handleTableSelect(table)}
-              className={`flex-1 min-w-[70px] h-12 rounded-xl flex flex-col items-center justify-center transition-all ${isSelected ? (isCafe ? "bg-orange-500 text-white shadow-lg" : "bg-sky-500 text-white shadow-lg") : "bg-background border border-border text-foreground"}`}
+              key={screen.id}
+              onClick={() => handleScreenSelect(screen.id)}
+              className={`relative shrink-0 min-w-[82px] sm:min-w-[94px] h-13 px-2 py-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer select-none ${
+                isSelected
+                  ? (isCafe ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25 ring-2 ring-orange-400" : "bg-sky-500 text-white shadow-lg shadow-sky-500/25 ring-2 ring-sky-400")
+                  : "bg-background border border-border text-foreground hover:bg-foreground/5 hover:border-foreground/20"
+              }`}
             >
-              <span className="text-lg font-black">{table}</span>
+              {/* Active Cart Counter Badge */}
+              {itemCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-emerald-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md ring-2 ring-background animate-pulse">
+                  {itemCount}
+                </span>
+              )}
+
+              <span className="text-sm font-black leading-tight tracking-tight">{screen.code}</span>
+              <span className={`text-[10px] font-bold truncate max-w-[80px] leading-tight mt-0.5 ${isSelected ? "text-white/90" : "text-muted-foreground"}`}>
+                {screen.name}
+              </span>
             </button>
           )
         })}
       </div>
 
-
-
       <div className="flex flex-1 overflow-hidden">
         {/* 2. Categories Sidebar (Vertical Left) */}
-        {selectedTable && (
+        {selectedScreenId && (
           <div className="w-[115px] shrink-0 overflow-y-auto border-r border-border bg-foreground/5 flex flex-col p-2 space-y-2 custom-scrollbar-premium">
-            {categories.map((cat, index) => {
+            {categories.map((cat) => {
               const colorInfo = getCategoryColor(cat, categories)
               const isSelected = selectedCategory === cat
               const colorClass = isSelected ? colorInfo.catActive : colorInfo.catInactive
@@ -169,7 +218,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         )}
 
         {/* 3. Products Grid (Scrollable Middle) */}
-        {selectedTable ? (
+        {selectedScreenId ? (
           selectedCategory ? (
             <div className="flex-1 overflow-y-auto p-2 grid grid-cols-2 gap-2 content-start pb-4">
               {categorizedMenu[selectedCategory]?.map((item: any) => {
@@ -203,7 +252,7 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
                       </div>
                     )}
                     <div className="pointer-events-none relative z-0 pr-12">
-                      <h3 className={`font-black text-foreground text-xl leading-tight line-clamp-2 drop-shadow-md`}>{item.name}</h3>
+                      <h3 className="font-black text-foreground text-xl leading-tight line-clamp-2 drop-shadow-md">{item.name}</h3>
                       <p className="text-foreground/70 font-bold text-xs mt-1">₹{item.price}</p>
                     </div>
 
@@ -239,15 +288,43 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50">
             <Check className="w-16 h-16 mb-4 opacity-50" />
-            <h2 className="text-xl font-black uppercase tracking-widest text-center">Select table<br/>to begin</h2>
+            <h2 className="text-xl font-black uppercase tracking-widest text-center">Select screen<br/>to begin</h2>
           </div>
         )}
       </div>
 
       {/* 4. Instant Checkout Bottom Panel */}
-      {selectedTable && (
+      {selectedScreenId && (
         <div className="shrink-0 border-t border-border bg-background flex flex-col p-3 pb-6 shadow-[0_-10px_30px_rgba(0,0,0,0.1)]">
           
+          {/* Editable Customer Name for Staff in Running POS */}
+          <div className="flex items-center gap-2 mb-2 p-1.5 px-3 bg-foreground/5 rounded-xl border border-border/80">
+            <div className="flex items-center gap-1.5 shrink-0 text-muted-foreground">
+              <User className="w-3.5 h-3.5" />
+              <span className="text-[10px] font-black uppercase tracking-wider">Customer:</span>
+            </div>
+            <input 
+              type="text"
+              value={currentCustomerName}
+              onChange={(e) => {
+                const val = e.target.value
+                setCustomerNames(prev => ({ ...prev, [selectedScreenId]: val }))
+              }}
+              placeholder={`Walk-in (${currentScreen.name})`}
+              className="flex-1 bg-transparent text-xs sm:text-sm font-bold text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+            />
+            {currentCustomerName && (
+              <button 
+                type="button" 
+                onClick={() => setCustomerNames(prev => ({ ...prev, [selectedScreenId]: "" }))}
+                className="text-muted-foreground hover:text-foreground text-xs px-1.5 py-0.5 rounded-md hover:bg-foreground/10 transition-colors"
+                title="Clear Name"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
           {cart.length > 0 && (
             <div className="max-h-56 overflow-y-auto mb-3 space-y-1 pr-1 custom-scrollbar-premium">
               {cart.map(item => (
@@ -290,8 +367,15 @@ export function ThemeBTerminalClient({ outlet, activeTabs, categorizedMenu, isCa
             )}
             <div className="flex justify-between items-end pt-1">
               <div>
-                <span className="font-black text-lg">{selectedTable}</span>
-                <span className="text-muted-foreground text-xs ml-2 font-medium">{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-black text-lg">{currentScreen.code}</span>
+                  <span className="text-xs font-bold text-muted-foreground bg-foreground/10 px-2 py-0.5 rounded-md">{currentScreen.name}</span>
+                </div>
+                <div className="text-muted-foreground text-xs mt-0.5 font-medium flex items-center gap-2">
+                  <span>{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
+                  <span>•</span>
+                  <span className="truncate max-w-[150px]">{currentCustomerName.trim() || "Walk-in"}</span>
+                </div>
               </div>
               <span className="text-2xl font-black">₹{totalAmount.toFixed(2)}</span>
             </div>
