@@ -6,15 +6,15 @@ export interface PosScreenConfig {
 
 export const DEFAULT_THEME_B_SCREENS: PosScreenConfig[] = [
   { id: "s1", code: "T1", name: "Table 1" },
-  { id: "s2", code: "W1", name: "Window 1" },
-  { id: "s3", code: "W2", name: "Window 2" },
-  { id: "s4", code: "W3", name: "Window 3" },
-  { id: "s5", code: "W4", name: "Window 4" },
-  { id: "s6", code: "W5", name: "Window 5" },
-  { id: "s7", code: "W6", name: "Window 6" },
-  { id: "s8", code: "W7", name: "Window 7" },
-  { id: "s9", code: "W8", name: "Window 8" },
-  { id: "s10", code: "W9", name: "Window 9" },
+  { id: "s2", code: "W1", name: "Waiting 1" },
+  { id: "s3", code: "W2", name: "Waiting 2" },
+  { id: "s4", code: "W3", name: "Waiting 3" },
+  { id: "s5", code: "W4", name: "Waiting 4" },
+  { id: "s6", code: "W5", name: "Waiting 5" },
+  { id: "s7", code: "W6", name: "Waiting 6" },
+  { id: "s8", code: "W7", name: "Waiting 7" },
+  { id: "s9", code: "W8", name: "Waiting 8" },
+  { id: "s10", code: "W9", name: "Waiting 9" },
 ]
 
 export function parseOutletScreens(rawScreens: any): PosScreenConfig[] {

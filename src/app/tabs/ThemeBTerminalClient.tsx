@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { createTabWithoutRedirect } from "./actions"
 import { addTabItem, closeTab } from "./[tabId]/actions"
@@ -55,6 +55,64 @@ export function ThemeBTerminalClient({
 
   const [isProcessing, setIsProcessing] = useState(false)
 
+  // 1. Load persisted carts & customer names from localStorage on initial render
+  useEffect(() => {
+    try {
+      const savedCarts = localStorage.getItem(`fulbari_theme_b_carts_${outlet.id}`)
+      if (savedCarts) {
+        setCarts(JSON.parse(savedCarts))
+      }
+      const savedNames = localStorage.getItem(`fulbari_theme_b_names_${outlet.id}`)
+      if (savedNames) {
+        setCustomerNames(JSON.parse(savedNames))
+      }
+    } catch (e) {
+      console.error("Failed to load saved Theme B POS state from localStorage", e)
+    }
+  }, [outlet.id])
+
+  // Helper to persist carts
+  const updateCarts = (updater: (prev: Record<string, any[]>) => Record<string, any[]>) => {
+    setCarts(prev => {
+      const next = updater(prev)
+      try {
+        localStorage.setItem(`fulbari_theme_b_carts_${outlet.id}`, JSON.stringify(next))
+      } catch (e) {}
+      return next
+    })
+  }
+
+  // Helper to persist customer names
+  const updateCustomerNames = (updater: (prev: Record<string, string>) => Record<string, string>) => {
+    setCustomerNames(prev => {
+      const next = updater(prev)
+      try {
+        localStorage.setItem(`fulbari_theme_b_names_${outlet.id}`, JSON.stringify(next))
+      } catch (e) {}
+      return next
+    })
+  }
+
+  // Detect running customer name for each waiting table / screen
+  const getRunningCustomerForScreen = (screen: PosScreenConfig): string | null => {
+    // 1. Check local running customer name entered by staff
+    const localName = customerNames[screen.id]?.trim()
+    if (localName) return localName
+
+    // 2. Check active tabs in database for this outlet & table
+    const matchingTab = activeTabs?.find(t => 
+      t.tableName === screen.code ||
+      t.tableName === `${screen.code} - ${screen.name}` ||
+      t.tableName?.startsWith(screen.code + " ") ||
+      t.tableName?.startsWith(screen.code + "-")
+    )
+    if (matchingTab?.customerName && matchingTab.customerName !== "Walk-in") {
+      return matchingTab.customerName
+    }
+
+    return null
+  }
+
   const handleScreenSelect = (screenId: string) => {
     setSelectedScreenId(screenId)
     if (categories.length > 0 && !selectedCategory) {
@@ -64,7 +122,7 @@ export function ThemeBTerminalClient({
 
   const handleAddToCart = (menuItem: any) => {
     if (!selectedScreenId) return
-    setCarts(prev => {
+    updateCarts(prev => {
       const tableCart = prev[selectedScreenId] || []
       const existing = tableCart.find(item => item.menuItemId === menuItem.id)
       let newTableCart
@@ -79,7 +137,7 @@ export function ThemeBTerminalClient({
 
   const handleRemoveFromCart = (menuItemId: string) => {
     if (!selectedScreenId) return
-    setCarts(prev => {
+    updateCarts(prev => {
       const tableCart = prev[selectedScreenId] || []
       const existing = tableCart.find(item => item.menuItemId === menuItemId)
       let newTableCart
@@ -98,8 +156,9 @@ export function ThemeBTerminalClient({
     try {
       setIsProcessing(true)
       
+      const runningCustomer = getRunningCustomerForScreen(currentScreen)
       const screenLabel = `${currentScreen.code} - ${currentScreen.name}`
-      const custName = currentCustomerName.trim() || `Walk-in (${currentScreen.name})`
+      const custName = currentCustomerName.trim() || runningCustomer || `Walk-in (${currentScreen.name})`
 
       // 1. Create a new tab for this screen with customer name
       const tabId = await createTabWithoutRedirect(outlet.id, screenLabel, custName)
@@ -117,13 +176,13 @@ export function ThemeBTerminalClient({
       formData.append("paymentMode", paymentMode)
       await closeTab(formData)
 
-      // 4. Reset UI for this screen
-      setCarts(prev => {
+      // 4. Reset UI & localStorage for this screen
+      updateCarts(prev => {
         const newCarts = { ...prev }
         delete newCarts[selectedScreenId]
         return newCarts
       })
-      setCustomerNames(prev => {
+      updateCustomerNames(prev => {
         const newNames = { ...prev }
         delete newNames[selectedScreenId]
         return newNames
@@ -153,11 +212,11 @@ export function ThemeBTerminalClient({
   return (
     <div className="fixed top-20 lg:top-0 left-0 lg:left-[280px] right-0 bottom-0 z-[100] bg-background flex flex-col overflow-hidden">
       
-      {/* 1. Quick Screen Selection Bar (Top Fixed - All 10 Screens) */}
+      {/* 1. Quick Waiting Table Selection Bar (Top Fixed - Shows Running Customer Name on Each Tile) */}
       <div className="flex gap-2 p-2 border-b border-border bg-foreground/5 overflow-x-auto shrink-0 items-center custom-scrollbar-premium">
         <a
           href="/dashboard"
-          className="shrink-0 w-11 h-12 flex items-center justify-center bg-foreground/10 hover:bg-foreground/15 rounded-xl mr-1 transition-colors"
+          className="shrink-0 w-11 h-14 flex items-center justify-center bg-foreground/10 hover:bg-foreground/15 rounded-xl mr-1 transition-colors"
           title="Back to Dashboard"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
@@ -167,15 +226,22 @@ export function ThemeBTerminalClient({
           const isSelected = selectedScreenId === screen.id
           const screenCart = carts[screen.id] || []
           const itemCount = screenCart.reduce((sum, item) => sum + item.quantity, 0)
+          
+          // Running customer name for this waiting table
+          const runningCustomer = getRunningCustomerForScreen(screen)
+          const hasCustomer = Boolean(runningCustomer)
+          const displaySubText = runningCustomer || screen.name
 
           return (
             <button
               key={screen.id}
               onClick={() => handleScreenSelect(screen.id)}
-              className={`relative shrink-0 min-w-[82px] sm:min-w-[94px] h-13 px-2 py-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer select-none ${
+              className={`relative shrink-0 min-w-[86px] sm:min-w-[100px] h-14 px-2 py-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer select-none ${
                 isSelected
                   ? (isCafe ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25 ring-2 ring-orange-400" : "bg-sky-500 text-white shadow-lg shadow-sky-500/25 ring-2 ring-sky-400")
-                  : "bg-background border border-border text-foreground hover:bg-foreground/5 hover:border-foreground/20"
+                  : hasCustomer
+                    ? "bg-foreground/10 border-2 border-emerald-500/60 text-foreground hover:bg-foreground/15 shadow-sm"
+                    : "bg-background border border-border text-foreground hover:bg-foreground/5 hover:border-foreground/20"
               }`}
             >
               {/* Active Cart Counter Badge */}
@@ -185,9 +251,21 @@ export function ThemeBTerminalClient({
                 </span>
               )}
 
+              {/* Waiting Table Short Code (e.g. W8, W9, T1) */}
               <span className="text-sm font-black leading-tight tracking-tight">{screen.code}</span>
-              <span className={`text-[10px] font-bold truncate max-w-[80px] leading-tight mt-0.5 ${isSelected ? "text-white/90" : "text-muted-foreground"}`}>
-                {screen.name}
+              
+              {/* Running Customer Name (or Waiting Table Name if none) */}
+              <span 
+                className={`text-[10px] truncate max-w-[85px] leading-tight mt-0.5 ${
+                  isSelected 
+                    ? "text-white/95 font-bold" 
+                    : hasCustomer
+                      ? "text-emerald-400 font-black tracking-wide"
+                      : "text-muted-foreground font-semibold"
+                }`}
+                title={hasCustomer ? `Customer: ${displaySubText}` : displaySubText}
+              >
+                {displaySubText}
               </span>
             </button>
           )
@@ -288,7 +366,7 @@ export function ThemeBTerminalClient({
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/50">
             <Check className="w-16 h-16 mb-4 opacity-50" />
-            <h2 className="text-xl font-black uppercase tracking-widest text-center">Select screen<br/>to begin</h2>
+            <h2 className="text-xl font-black uppercase tracking-widest text-center">Select table<br/>to begin</h2>
           </div>
         )}
       </div>
@@ -297,28 +375,28 @@ export function ThemeBTerminalClient({
       {selectedScreenId && (
         <div className="shrink-0 border-t border-border bg-background flex flex-col p-3 pb-6 shadow-[0_-10px_30px_rgba(0,0,0,0.1)]">
           
-          {/* Editable Customer Name for Staff in Running POS */}
+          {/* Editable Running Customer Name for Staff - Updates the Top Tile in Real Time */}
           <div className="flex items-center gap-2 mb-2 p-1.5 px-3 bg-foreground/5 rounded-xl border border-border/80">
             <div className="flex items-center gap-1.5 shrink-0 text-muted-foreground">
               <User className="w-3.5 h-3.5" />
-              <span className="text-[10px] font-black uppercase tracking-wider">Customer:</span>
+              <span className="text-[10px] font-black uppercase tracking-wider">{currentScreen.code} Customer:</span>
             </div>
             <input 
               type="text"
               value={currentCustomerName}
               onChange={(e) => {
                 const val = e.target.value
-                setCustomerNames(prev => ({ ...prev, [selectedScreenId]: val }))
+                updateCustomerNames(prev => ({ ...prev, [selectedScreenId]: val }))
               }}
-              placeholder={`Walk-in (${currentScreen.name})`}
+              placeholder={`Enter customer name (shows on ${currentScreen.code} tile)...`}
               className="flex-1 bg-transparent text-xs sm:text-sm font-bold text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
             />
             {currentCustomerName && (
               <button 
                 type="button" 
-                onClick={() => setCustomerNames(prev => ({ ...prev, [selectedScreenId]: "" }))}
+                onClick={() => updateCustomerNames(prev => ({ ...prev, [selectedScreenId]: "" }))}
                 className="text-muted-foreground hover:text-foreground text-xs px-1.5 py-0.5 rounded-md hover:bg-foreground/10 transition-colors"
-                title="Clear Name"
+                title="Clear Customer Name"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -374,7 +452,9 @@ export function ThemeBTerminalClient({
                 <div className="text-muted-foreground text-xs mt-0.5 font-medium flex items-center gap-2">
                   <span>{cart.reduce((sum, i) => sum + i.quantity, 0)} items</span>
                   <span>•</span>
-                  <span className="truncate max-w-[150px]">{currentCustomerName.trim() || "Walk-in"}</span>
+                  <span className="truncate max-w-[150px] font-bold text-foreground">
+                    {currentCustomerName.trim() || getRunningCustomerForScreen(currentScreen) || "Walk-in"}
+                  </span>
                 </div>
               </div>
               <span className="text-2xl font-black">₹{totalAmount.toFixed(2)}</span>
