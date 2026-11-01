@@ -8,6 +8,7 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 
 | Feature Module | Status | Deployment Target | Last Updated |
 |---|---|---|---|
+| **Bottle & Tin Units in Inventory & Stock Tables** | ✅ Completed | Production (main) | 2026-11-01 |
 | **Theme B 10 Screens & Staff Customer Name Editing** | ✅ Completed | Production (`main`) | 2026-10-28 |
 | **Bluetooth Thermal Printer (Web Serial / COM)** | ✅ Completed | Production (`main`) | 2026-10-14 |
 | **Product CGST & SGST Tax Module (POS)** | ✅ Completed | Production (`main`) | 2026-10-12 |
@@ -22,6 +23,16 @@ Comprehensive progress log tracking implemented features, system upgrades, and d
 ---
 
 ## Detailed Milestone Log
+
+### Milestone: Bottle & Tin Units Addition (2026-11-01)
+
+#### Objectives Achieved
+- Added **Bottle** (Bottles / Btl) and **Tin** (Tins / Tin) standalone units across inventory.
+- Integrated with Manual Bulk Stock Intake and Manual Bulk Dispatch tables (desktop & mobile responsive views).
+- Integrated with Single and Bulk Item Creation & Editing dialogs (Base Unit and Recipe Unit).
+- Extended API validation for manual bulk stock intake and Excel/CSV bulk imports (alidUnits).
+
+---
 
 ### Milestone: Theme B 10 Screens Expansion & Dynamic Customer Name Editing (2026-10-28)
 

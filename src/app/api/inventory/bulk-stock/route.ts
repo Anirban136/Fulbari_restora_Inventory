@@ -52,7 +52,7 @@ export async function GET() {
         "Product Detail": "Example: Sugar",
         "Category": "Example: RAW_MATERIAL",
         "Inventory Status": "Visible here",
-        "Base Unit": "pieces", // pieces, box, packet, plate
+        "Base Unit": "pieces", // pieces, box, packet, plate, bottle, tin
         "Multiplier (PCS/Box)": 1,
         "Buy Rate": 45.50,
         "Sell Rate": 60.00,
@@ -121,7 +121,7 @@ export async function GET() {
       { "Step": "1", "Description": "To ADD stock: Enter the amount in the 'Add Stock' column" },
       { "Step": "2", "Description": "To UPDATE total stock: Change the number in the 'New Total Stock' column" },
       { "Step": "3", "Description": "Use Item ID for existing items or fill Product Detail for new items" },
-      { "Step": "4", "Description": "Base Unit options: pieces, box, packet, plate, kg, liter" },
+      { "Step": "4", "Description": "Base Unit options: pieces, box, packet, plate, bottle, tin, kg, liter" },
       { "Step": "5", "Description": "Vendor Name or Vendor ID - fill either one" },
       { "Step": "6", "Description": "Save the Excel file and upload it back" },
     ]
@@ -251,7 +251,7 @@ export async function POST(req: NextRequest) {
           continue
         }
 
-        const validUnits = ["pieces", "pcs", "box", "packet", "plate", "kg", "liter", "l", "g", "ml", "gm"]
+        const validUnits = ["pieces", "pcs", "box", "packet", "plate", "bottle", "tin", "kg", "liter", "l", "g", "ml", "gm"]
         if (!validUnits.includes(unitType)) {
           errors.push(`Row ${rowNum}: Invalid unit type. Must be one of: ${validUnits.join(", ")}`)
           continue

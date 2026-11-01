@@ -114,6 +114,8 @@ export function EditItemDialog({
                   <option value="packet" className="bg-background text-foreground">Packet</option>
                   <option value="box" className="bg-background text-foreground">Box</option>
                   <option value="plate" className="bg-background text-foreground">Plate</option>
+                  <option value="bottle" className="bg-background text-foreground">Bottle (btl)</option>
+                  <option value="tin" className="bg-background text-foreground">Tin (tin)</option>
                   <option value="pcs" className="bg-background text-foreground">Pieces (pcs)</option>
                 </select>
               </div>
@@ -136,6 +138,8 @@ export function EditItemDialog({
                   <option value="packet" className="bg-background text-foreground">Packet</option>
                   <option value="box" className="bg-background text-foreground">Box</option>
                   <option value="plate" className="bg-background text-foreground">Plate</option>
+                  <option value="bottle" className="bg-background text-foreground">Bottle (btl)</option>
+                  <option value="tin" className="bg-background text-foreground">Tin (tin)</option>
                   <option value="pcs" className="bg-background text-foreground">Pieces (pcs)</option>
                 </select>
               </div>

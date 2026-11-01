@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
         const billNo = row.billNo?.trim() || null
         const notes = row.notes?.trim() || ""
 
-        const validUnits = ["pieces", "pcs", "box", "packet", "plate", "kg", "liter", "l", "g", "ml", "gm"]
+        const validUnits = ["pieces", "pcs", "box", "packet", "plate", "bottle", "tin", "kg", "liter", "l", "g", "ml", "gm"]
         if (!validUnits.includes(unitType)) {
           errors.push(`Row ${rowNum}: Invalid unit type. Must be one of: ${validUnits.join(", ")}`)
           continue

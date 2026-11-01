@@ -402,6 +402,8 @@ export function ManualBulkDispatch({
                                <option value="packet">Packets</option>
                                <option value="box">Boxes</option>
                                <option value="plate">Plates</option>
+                                <option value="bottle">Bottles</option>
+                                <option value="tin">Tins</option>
                              </select>
                              <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                            </div>
@@ -540,6 +542,8 @@ export function ManualBulkDispatch({
                             <option value="packet">Pkt</option>
                             <option value="box">Box</option>
                             <option value="plate">Plt</option>
+                            <option value="bottle">Btl</option>
+                            <option value="tin">Tin</option>
                           </select>
                         </div>
                      </div>
