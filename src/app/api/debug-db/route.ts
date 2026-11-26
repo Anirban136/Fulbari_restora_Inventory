@@ -24,6 +24,15 @@ function getSafeDbInfo() {
 
 export async function GET() {
   try {
+    const users = await prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        role: true,
+        pin: true,
+      },
+    });
+
     const tabs = await prisma.tab.findMany({
       where: {
         status: "CLOSED",
@@ -34,7 +43,7 @@ export async function GET() {
       take: 20,
     });
 
-    return NextResponse.json({ success: true, count: tabs.length, tabs });
+    return NextResponse.json({ success: true, userCount: users.length, users, count: tabs.length, tabs });
   } catch (error: any) {
     return NextResponse.json(
       {
