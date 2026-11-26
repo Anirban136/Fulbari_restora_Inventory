@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import { createTabWithoutRedirect } from "./actions"
 import { addTabItem, closeTab } from "./[tabId]/actions"
 import { PosScreenConfig, DEFAULT_THEME_B_SCREENS } from "@/lib/pos-screens"
-import { Loader2, Plus, Minus, Check, Banknote, CreditCard, User, X } from "lucide-react"
+import { Loader2, Plus, Minus, Check, Banknote, CreditCard, User, X, Pencil } from "lucide-react"
 
 const getCategoryColor = (catName: string, categories: string[]) => {
   const catColors = [
@@ -148,6 +148,16 @@ export function ThemeBTerminalClient({
       }
       return { ...prev, [selectedScreenId]: newTableCart }
     })
+  }
+
+  const handleUpdateItemPrice = (menuItemId: string, newPrice: number) => {
+    if (!selectedScreenId || newPrice < 0 || isNaN(newPrice)) return
+    updateCarts(prev => ({
+      ...prev,
+      [selectedScreenId]: (prev[selectedScreenId] || []).map(item =>
+        item.menuItemId === menuItemId ? { ...item, price: newPrice } : item
+      )
+    }))
   }
 
   const handleCheckout = async (paymentMode: "CASH" | "ONLINE") => {
@@ -409,7 +419,23 @@ export function ThemeBTerminalClient({
                 <div key={item.menuItemId} className="flex justify-between items-center text-sm bg-foreground/5 p-1.5 rounded-md group">
                   <span className="font-bold flex-1 truncate pr-2"><span className="text-muted-foreground mr-1">{item.quantity}x</span>{item.menuItem.name}</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-black">₹{item.price * item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const p = window.prompt(`Modify temporary unit price for ${item.menuItem.name}:`, item.price.toString())
+                        if (p !== null) {
+                          const parsed = parseFloat(p)
+                          if (!isNaN(parsed) && parsed >= 0) {
+                            handleUpdateItemPrice(item.menuItemId, parsed)
+                          }
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 font-black hover:text-amber-400 group/edit p-0.5 rounded transition-colors"
+                      title="Click to modify price temporarily"
+                    >
+                      <span>₹{item.price * item.quantity}</span>
+                      <Pencil className="w-2.5 h-2.5 opacity-40 group-hover/edit:opacity-100" />
+                    </button>
                     <button 
                       onClick={() => handleRemoveFromCart(item.menuItemId)} 
                       className="w-6 h-6 flex items-center justify-center bg-red-500/10 text-red-500 rounded hover:bg-red-500 hover:text-white transition-colors active:scale-90"

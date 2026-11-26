@@ -16,9 +16,9 @@ export async function addTabItem(tabId: string, menuItemId: string, price: numbe
   const itemTaxMultiplier = hasGst ? (1 + (cgstRate + sgstRate) / 100) : 1
   const lineItemTotal = price * itemTaxMultiplier * forcedQuantity
 
-  // Check if it already exists to increment quantity instead
+  // Check if it already exists with identical price to increment quantity instead
   const existingItem = await prisma.tabItem.findFirst({
-    where: { tabId, menuItemId, isBox }
+    where: { tabId, menuItemId, isBox, priceAtTime: price }
   })
 
   let savedItem
@@ -113,6 +113,28 @@ export async function updateTabItemQuantity(tabItemId: string, tabId: string, ne
       data: { totalAmount: { increment: pricePerUnit * taxMultiplier * delta } }
     })
   }
+
+  return true
+}
+
+export async function updateTabItemPrice(tabItemId: string, tabId: string, newPrice: number) {
+  const item = await prisma.tabItem.findUnique({ where: { id: tabItemId } })
+  if (!item || newPrice < 0) return false
+
+  const taxMultiplier = item.hasGst ? (1 + ((item.cgstRate ?? 2.5) + (item.sgstRate ?? 2.5)) / 100) : 1
+  const oldLineTotal = item.priceAtTime * taxMultiplier * item.quantity
+  const newLineTotal = newPrice * taxMultiplier * item.quantity
+  const diff = newLineTotal - oldLineTotal
+
+  await prisma.tabItem.update({
+    where: { id: tabItemId },
+    data: { priceAtTime: newPrice }
+  })
+
+  await prisma.tab.update({
+    where: { id: tabId },
+    data: { totalAmount: { increment: diff } }
+  })
 
   return true
 }

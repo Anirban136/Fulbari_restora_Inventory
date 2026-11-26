@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, useTransition, useCallback } from "react"
-import { addTabItem, removeTabItem, updateTabItemQuantity } from "./actions"
+import { addTabItem, removeTabItem, updateTabItemQuantity, updateTabItemPrice } from "./actions"
 
 type CartItem = any // Using any to match existing schema type for now
 
@@ -11,6 +11,7 @@ interface PosContextType {
   addItem: (menuItem: any, price: number, forcedQuantity?: number, isBox?: boolean) => void
   removeItem: (tabItemId: string, priceDesc: number) => void
   updateQuantity: (tabItemId: string, newQuantity: number, pricePerUnit: number) => void
+  updatePrice: (tabItemId: string, newPrice: number) => void
   subtotal: number
   cgstAmount: number
   sgstAmount: number
@@ -59,7 +60,7 @@ export function PosProvider({ children, initialItems, tabId }: { children: React
 
     // Optimistically update UI
     setCartItems(prev => {
-      const existing = prev.find(i => i.menuItemId === menuItem.id && i.isBox === isBox)
+      const existing = prev.find(i => i.menuItemId === menuItem.id && i.isBox === isBox && i.priceAtTime === price)
       if (existing) {
         return prev.map(i => i.id === existing.id ? { ...i, quantity: i.quantity + forcedQuantity } : i)
       } else {
@@ -111,8 +112,17 @@ export function PosProvider({ children, initialItems, tabId }: { children: React
     })
   }, [tabId])
 
+  const updatePrice = useCallback((tabItemId: string, newPrice: number) => {
+    setCartItems(prev => prev.map(i => i.id === tabItemId ? { ...i, priceAtTime: newPrice } : i))
+    startTransition(async () => {
+      if (!tabItemId.startsWith("temp-")) {
+        await updateTabItemPrice(tabItemId, tabId, newPrice)
+      }
+    })
+  }, [tabId])
+
   return (
-    <PosContext.Provider value={{ cartItems, setCartItems, addItem, removeItem, updateQuantity, subtotal, cgstAmount, sgstAmount, effCgstPct, effSgstPct, totalAmount, isPending }}>
+    <PosContext.Provider value={{ cartItems, setCartItems, addItem, removeItem, updateQuantity, updatePrice, subtotal, cgstAmount, sgstAmount, effCgstPct, effSgstPct, totalAmount, isPending }}>
       {children}
     </PosContext.Provider>
   )
