@@ -3,6 +3,25 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
+function getSafeDbInfo() {
+  const raw = process.env.DATABASE_URL;
+  if (!raw) return { configured: false };
+  try {
+    const u = new URL(raw);
+    return {
+      configured: true,
+      host: u.hostname,
+      port: u.port,
+      username: u.username,
+      database: u.pathname.replace("/", ""),
+      hasPassword: Boolean(u.password),
+      params: u.search,
+    };
+  } catch {
+    return { configured: true, parseError: true };
+  }
+}
+
 export async function GET() {
   try {
     const tabs = await prisma.tab.findMany({
@@ -10,13 +29,20 @@ export async function GET() {
         status: "CLOSED",
       },
       orderBy: {
-        closedAt: "desc"
+        closedAt: "desc",
       },
-      take: 20
+      take: 20,
     });
-    
+
     return NextResponse.json({ success: true, count: tabs.length, tabs });
   } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        db: getSafeDbInfo(),
+        error: error.message,
+      },
+      { status: 500 }
+    );
   }
 }
