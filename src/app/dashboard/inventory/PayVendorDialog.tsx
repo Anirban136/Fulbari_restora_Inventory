@@ -60,7 +60,7 @@ export function PayVendorDialog({ vendor, balanceDue, wasteDeductions = 0 }: Pay
     <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setCustomAmount(""); setUseFullAmount(false); } }}>
       <DialogTrigger render={
         <button
-          className="px-3 py-1.5 rounded-xl text-emerald-400/80 hover:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/15 border border-emerald-500/10 hover:border-emerald-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
+          className="px-3 py-1.5 rounded-xl text-emerald-600 dark:text-emerald-400/80 hover:text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/15 border border-emerald-500/10 hover:border-emerald-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"
           title={`Pay ${vendor.name}`}
           disabled={balanceDue <= 0}
         >
@@ -68,16 +68,16 @@ export function PayVendorDialog({ vendor, balanceDue, wasteDeductions = 0 }: Pay
           Pay
         </button>
       } />
-      <DialogContent className="sm:max-w-[450px] bg-background/95 backdrop-blur-2xl border-border rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-[450px] bg-background/95 border-border rounded-3xl shadow-2xl">
         <DialogHeader className="mb-2">
           <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-4 border border-emerald-500/20">
-            <IndianRupee className="w-6 h-6 text-emerald-400" />
+            <IndianRupee className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
           </div>
           <DialogTitle className="text-xl font-black text-foreground">
             Pay {vendor.name}
           </DialogTitle>
           <DialogDescription className="text-muted-foreground leading-relaxed">
-            Outstanding balance: <span className="text-emerald-400 font-bold">₹{balanceDue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+            Outstanding balance: <span className="text-emerald-600 dark:text-emerald-400 font-bold">₹{balanceDue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
           </DialogDescription>
         </DialogHeader>
 
@@ -85,8 +85,8 @@ export function PayVendorDialog({ vendor, balanceDue, wasteDeductions = 0 }: Pay
           <div className="mx-6 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3">
             <span className="text-xl">⚠️</span>
             <div>
-              <p className="text-sm font-bold text-red-400">₹{wasteDeductions.toLocaleString('en-IN', { minimumFractionDigits: 2 })} deducted</p>
-              <p className="text-xs text-red-400/80 mt-0.5">due to bad, spoiled, or damaged products.</p>
+              <p className="text-sm font-bold text-red-600 dark:text-red-400">₹{wasteDeductions.toLocaleString('en-IN', { minimumFractionDigits: 2 })} deducted</p>
+              <p className="text-xs text-red-600 dark:text-red-400/80 mt-0.5">due to bad, spoiled, or damaged products.</p>
             </div>
           </div>
         )}

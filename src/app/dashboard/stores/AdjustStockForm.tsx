@@ -139,8 +139,8 @@ export function AdjustStockForm({ outlets, onSuccess }: { outlets: any[], onSucc
           <div className={cn(
             "p-3 rounded-2xl border shadow-lg transition-all duration-500",
             mode === 'ADD' 
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" 
-              : "bg-purple-500/10 border-purple-500/20 text-purple-400"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400" 
+              : "bg-purple-500/10 border-purple-500/20 text-purple-600 dark:text-purple-400"
           )}>
             {mode === 'ADD' ? <Plus className="w-6 h-6" /> : <Minus className="w-6 h-6" />}
           </div>
@@ -255,7 +255,7 @@ export function AdjustStockForm({ outlets, onSuccess }: { outlets: any[], onSucc
 
         {/* Quantity Selection */}
         <div className={cn(
-          "p-6 rounded-[2rem] border transition-all duration-500",
+          "p-6 rounded-xl border transition-all duration-500",
           !selectedItemId ? "opacity-30 pointer-events-none" : (mode === 'ADD' ? "bg-emerald-500/5 border-emerald-500/20" : "bg-purple-500/5 border-purple-500/20")
         )}>
           <div className="flex justify-between items-end mb-4">
@@ -263,7 +263,7 @@ export function AdjustStockForm({ outlets, onSuccess }: { outlets: any[], onSucc
             {selectedStock && (
               <div className="text-right">
                 <span className="text-[9px] font-black text-muted-foreground uppercase block opacity-40">Current</span>
-                <span className={cn("text-lg font-black", mode === 'ADD' ? "text-emerald-400" : "text-purple-400")}>
+                <span className={cn("text-lg font-black", mode === 'ADD' ? "text-emerald-600 dark:text-emerald-400" : "text-purple-600 dark:text-purple-400")}>
                   {selectedStock.quantity} <span className="text-[10px] uppercase">{selectedStock.Item.unit}</span>
                 </span>
               </div>
@@ -291,7 +291,7 @@ export function AdjustStockForm({ outlets, onSuccess }: { outlets: any[], onSucc
           type="submit"
           disabled={isSubmitting || !selectedItemId || !quantity || parseFloat(quantity) <= 0}
           className={cn(
-            "w-full h-16 text-foreground font-black uppercase tracking-[0.2em] rounded-2xl shadow-2xl active:scale-[0.98] transition-all",
+            "w-full h-16 text-foreground font-black uppercase tracking-wider rounded-2xl shadow-2xl active:scale-[0.98] transition-all",
             mode === 'ADD' ? "bg-emerald-600 hover:bg-emerald-500" : "bg-purple-600 hover:bg-purple-500"
           )}
         >

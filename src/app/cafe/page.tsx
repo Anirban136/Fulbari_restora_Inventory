@@ -115,68 +115,59 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
 
   return (
     <AppLayout user={session?.user}>
-      <div className="w-full max-w-6xl px-6 py-10 relative z-10 flex flex-col min-h-full">
-        
-        <HeroHeader 
-          title="Cafe"
-          highlightedWord="Hub"
-          subtitle="Manager & Point-of-Sale Operations"
-          badgeText="Outlet Operations"
-          icon={<Coffee className="w-6 h-6 text-foreground" />}
-          colorGradient="from-amber-500/50 to-orange-500"
-          className="mb-8"
+      <div className="space-y-6">
+        <HeroHeader
+          title="Cafe Hub"
+          subtitle="POS registers, daily revenue, and outlet inventory"
+          sideComponent={
+            <Link href="/tabs?target=CAFE">
+              <Button size="sm" className="h-9">
+                <LayoutGrid className="w-4 h-4 mr-1.5" /> Open POS Register
+              </Button>
+            </Link>
+          }
         />
 
-        <div className="space-y-12">
+        <div className="space-y-6">
           {/* 1. TOP PRIORITY: TODAY'S REPORT */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <section className="animate-in fade-in slide-in-from-top-4 duration-700">
-               <div className="glass-panel p-8 rounded-[2.5rem] group transition-all border border-amber-500/10 hover:border-amber-500/20 bg-foreground/5 dark:bg-foreground/[0.01]">
-                  <h2 className="text-xl font-black text-foreground uppercase tracking-widest mb-8 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Receipt className="w-6 h-6 text-amber-500" />
-                      <span>Today's Report</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <section>
+               <div className="bg-card border border-border rounded-xl p-6 shadow-2xs">
+                  <h2 className="text-base font-semibold text-foreground mb-5 flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                      <Receipt className="w-5 h-5 text-primary" />
+                      <span>Today&apos;s Report</span>
                     </div>
                     {isOwner && (
                       <a href="/api/export/transactions?outlet=CAFE" download>
-                        <Button variant="ghost" size="sm" className="h-9 px-3 text-[10px] font-black text-amber-400 hover:bg-amber-500/10 border border-amber-500/20 rounded-xl">
+                        <Button variant="outline" size="sm" className="h-8 text-xs">
                           Download CSV
                         </Button>
                       </a>
                     )}
                   </h2>
                  
-                 <div className="space-y-4">
-                   <div className="flex justify-between items-center bg-foreground/5 p-5 rounded-2xl border border-border">
-                     <div className="flex items-center gap-3">
-                        <span className="text-xl">💵</span>
-                        <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Cash Revenue</span>
-                     </div>
-                     <span className="text-xl font-black text-foreground">₹{dailyReport.CASH.toFixed(2)}</span>
+                 <div className="space-y-3">
+                   <div className="flex justify-between items-center bg-muted/30 p-4 rounded-xl border border-border">
+                     <span className="text-xs font-medium text-muted-foreground">Cash Revenue</span>
+                     <span className="text-lg font-bold text-foreground">₹{dailyReport.CASH.toFixed(2)}</span>
                    </div>
                    
-                   <div className="flex justify-between items-center bg-foreground/5 p-5 rounded-2xl border border-border">
-                     <div className="flex items-center gap-3">
-                        <span className="text-xl">💳</span>
-                        <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Online Revenue</span>
-                     </div>
-                     <span className="text-xl font-black text-foreground">₹{dailyReport.ONLINE.toFixed(2)}</span>
+                   <div className="flex justify-between items-center bg-muted/30 p-4 rounded-xl border border-border">
+                     <span className="text-xs font-medium text-muted-foreground">Online / UPI Revenue</span>
+                     <span className="text-lg font-bold text-foreground">₹{dailyReport.ONLINE.toFixed(2)}</span>
                    </div>
-  
 
                    {dailyReport.COMPLEMENTARY > 0 && (
-                     <div className="flex justify-between items-center bg-foreground/5 p-5 rounded-2xl border border-border">
-                       <div className="flex items-center gap-3">
-                          <span className="text-xl">🎁</span>
-                          <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">Complementary Giveaway</span>
-                       </div>
-                       <span className="text-xl font-black text-foreground">₹{dailyReport.COMPLEMENTARY.toFixed(2)}</span>
+                     <div className="flex justify-between items-center bg-muted/30 p-4 rounded-xl border border-border">
+                       <span className="text-xs font-medium text-muted-foreground">Complementary</span>
+                       <span className="text-lg font-bold text-foreground">₹{dailyReport.COMPLEMENTARY.toFixed(2)}</span>
                      </div>
                    )}
   
-                   <div className="flex justify-between items-center bg-amber-500/[0.08] p-6 rounded-[2rem] border border-amber-500/20 mt-6 shadow-[0_10px_30px_-10px_rgba(245,158,11,0.2)]">
-                     <span className="text-sm font-black text-amber-500 uppercase tracking-[0.2em]">Total Gross</span>
-                     <span className="text-3xl font-black text-amber-600 dark:text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.4)] text-glow">
+                   <div className="flex justify-between items-center bg-violet-50 dark:bg-violet-500/15 p-5 rounded-xl border border-violet-200 dark:border-violet-500/25 mt-2">
+                     <span className="text-sm font-semibold text-primary">Total Gross</span>
+                     <span className="text-2xl font-bold text-primary">
                        ₹{dailyReport.TOTAL.toFixed(2)}
                      </span>
                    </div>
@@ -185,33 +176,33 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
             </section>
   
             {/* MONTHLY ITEM SALES SECTION */}
-            <section className="animate-in fade-in slide-in-from-top-4 duration-700 delay-100">
-               <div className="glass-panel p-8 rounded-[2.5rem] border border-border bg-foreground/5 h-full flex flex-col">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <section>
+               <div className="bg-card border border-border rounded-xl p-6 shadow-2xs flex flex-col">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
-                      <h2 className="text-xl font-black text-foreground uppercase tracking-widest flex items-center gap-3">
-                        <PackageOpen className="w-6 h-6 text-amber-500" />
+                      <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                        <PackageOpen className="w-5 h-5 text-primary" />
                         <span>Monthly Performance</span>
                       </h2>
-                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Item-wise incentive count</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Item-wise count</p>
                     </div>
-                    <div className="px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-black text-amber-600 dark:text-amber-400 tracking-widest uppercase">
+                    <div className="px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-500/15 text-xs font-medium text-primary">
                       {formatDateIST(reportStart)} - {formatDateIST(reportEnd)}
                     </div>
                   </div>
   
-                  <div className="mb-8">
+                  <div className="mb-5">
                     <DateRangePicker initialStart={start} initialEnd={end} />
                   </div>
   
-                  <div className="flex-1 overflow-auto max-h-[300px] pr-2 custom-scrollbar-premium">
+                  <div>
                     {sortedItemStats.length === 0 ? (
-                      <div className="h-full flex flex-col items-center justify-center py-10 opacity-20">
-                        <Search className="w-10 h-10 mb-4" />
-                        <p className="text-[10px] font-black uppercase tracking-widest">No sales this month</p>
+                      <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
+                        <Search className="w-8 h-8 mb-2 opacity-40" />
+                        <p className="text-sm">No sales in this date range</p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {sortedItemStats.map(([name, qty]) => (
                           <div key={name} className="flex items-center justify-between p-4 rounded-2xl bg-foreground/5 border border-border group hover:border-amber-500/20 transition-all">
                             <span className="text-sm font-bold text-foreground group-hover:text-amber-500 transition-colors uppercase tracking-tight truncate mr-4">
@@ -234,7 +225,7 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* A. POS Register (Priority 1) */}
             <div className="lg:col-span-4 order-1">
-               <div className="glass-panel p-8 rounded-[2.5rem] group hover:border-amber-500/30 transition-all border border-border bg-foreground/5 relative overflow-hidden shadow-2xl">
+               <div className="glass-panel p-8 rounded-xl group hover:border-amber-500/30 transition-all border border-border bg-foreground/5 relative overflow-hidden shadow-2xl">
                   <div className="absolute -right-4 -top-4 w-32 h-32 bg-amber-500/5 rounded-full blur-[40px] group-hover:bg-amber-500/10 transition-all pointer-events-none"></div>
                   <div className="w-14 h-14 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                     <LayoutGrid className="w-7 h-7 text-amber-600 dark:text-amber-500 drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]" />
@@ -242,7 +233,7 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
                   <h2 className="text-3xl font-black text-foreground mb-2 leading-none uppercase tracking-tighter italic">POS Register</h2>
                   <p className="text-muted-foreground font-medium text-xs mb-8 uppercase tracking-widest opacity-80">Take new orders & manage inventory</p>
                   <Link href="/tabs?target=CAFE" className="w-full flex">
-                    <Button className="flex-1 w-full h-16 text-sm font-black tracking-[0.2em] uppercase bg-orange-500 text-white hover:bg-orange-600 transition-all rounded-2xl active:scale-95 shadow-[0_10px_30px_-10px_rgba(249,115,22,0.4)]">
+                    <Button className="flex-1 w-full h-16 text-sm font-black tracking-wider uppercase bg-orange-500 text-white hover:bg-orange-600 transition-all rounded-2xl active:scale-95 shadow-[0_10px_30px_-10px_rgba(249,115,22,0.4)]">
                       Open Registers
                     </Button>
                   </Link>
@@ -278,108 +269,112 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
                  </div>
                )}
 
-               <div className="glass-panel rounded-[2.5rem] overflow-hidden border-border bg-foreground/5 shadow-xl">
-                 <div className="flex-1 overflow-auto max-h-[700px] p-6 lg:p-8 space-y-4 custom-scrollbar-premium">
-                    {recentTabs.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center text-muted-foreground py-32 opacity-20">
-                        <Receipt className="w-16 h-16 mb-4" />
-                        <p className="font-black tracking-[0.4em] uppercase text-xs">No transactions recorded</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 gap-4">
-                        {recentTabs.map(tab => (
-                          <div key={tab.id} className="glass-card p-6 rounded-[2.5rem] border-border flex flex-col justify-between hover:border-amber-500/20 transition-all group relative overflow-hidden">
-                             <div className="absolute top-0 right-0 w-32 h-32 bg-amber-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-amber-500/10 transition-colors"></div>
-                             
-                             <div className="flex justify-between items-start mb-6 relative z-10">
-                               <div className="flex flex-col">
-                                 <div className="flex items-center gap-2 mb-1.5">
-                                   <div className={`w-1.5 h-1.5 rounded-full ${tab.paymentMode === 'ONLINE' ? 'bg-blue-500' : 'bg-amber-500'} animate-pulse`}></div>
-                                   <span className="text-[9px] font-black text-amber-500 uppercase tracking-[0.2em]">{tab.paymentMode} Resolution</span>
-                                 </div>
-                                 <h3 className="text-xl font-black text-foreground tracking-tight truncate max-w-[200px] leading-tight">
-                                   {tab.customerName || "Walk-In Capture"}
-                                 </h3>
-                                 <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest mt-1">Staff: {tab.User.name}</span>
-                               </div>
-
-                               <div className="flex flex-col items-end gap-1.5">
-                                 {tab.tokenNumber ? (
-                                   <div className="px-4 py-2 bg-amber-500/10 border border-amber-500/20 rounded-2xl shadow-[0_4px_158px_-3px_rgba(245,158,11,0.2)]">
-                                     <span className="text-sm font-black text-amber-600 dark:text-amber-400 tracking-tight">TOKEN #{tab.tokenNumber}</span>
-                                   </div>
-                                 ) : (
-                                   <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-foreground/5 px-3 py-1.5 rounded-xl border border-border">N/A</span>
-                                 )}
-                                 <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.1em] opacity-40">
-                                   {formatTimeIST(tab.closedAt || tab.openedAt)}
+               <div className="bg-card border border-border rounded-xl overflow-hidden shadow-2xs">
+                 {recentTabs.length === 0 ? (
+                   <div className="flex flex-col items-center justify-center text-muted-foreground py-16">
+                     <Receipt className="w-10 h-10 mb-2 opacity-40" />
+                     <p className="text-sm font-medium">No transactions recorded today</p>
+                   </div>
+                 ) : (
+                   <div className="overflow-x-auto">
+                     <table className="w-full text-left border-collapse text-sm tabular-nums">
+                       <thead>
+                         <tr className="bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
+                           <th className="px-4 py-3">Time</th>
+                           <th className="px-4 py-3">Token</th>
+                           <th className="px-4 py-3">Customer / Staff</th>
+                           <th className="px-4 py-3">Payment</th>
+                           <th className="px-4 py-3 text-right">Amount</th>
+                           <th className="px-4 py-3 text-right">Actions</th>
+                         </tr>
+                       </thead>
+                       <tbody className="divide-y divide-border/70">
+                         {recentTabs.map((tab) => (
+                           <tr key={tab.id} className="hover:bg-muted/30 transition-colors">
+                             <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
+                               {formatTimeIST(tab.closedAt || tab.openedAt)}
+                             </td>
+                             <td className="px-4 py-3">
+                               {tab.tokenNumber ? (
+                                 <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300 text-xs font-semibold">
+                                   #{tab.tokenNumber}
                                  </span>
-                               </div>
-                             </div>
-
-                             <div className="flex flex-col sm:flex-row justify-between items-end sm:items-center pt-5 border-t border-border relative z-10 group/bottom">
-                                <div className="flex flex-col mb-4 sm:mb-0">
-                                   <p className={cn(
-                                     "text-3xl font-black tracking-tighter transition-colors leading-none",
-                                     tab.status === "CANCELLED" ? "text-muted-foreground/30 line-through" : "text-foreground group-hover:text-amber-500"
-                                   )}>
-                                     ₹{tab.totalAmount.toFixed(0)}
-                                   </p>
-                                   {tab.status === "CANCELLED" && <span className="text-[8px] font-black text-red-500 uppercase tracking-widest mt-1">Order Revoked</span>}
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                   <TabReceiptModal
-                                     tabId={tab.id}
+                               ) : (
+                                 <span className="text-muted-foreground">—</span>
+                               )}
+                             </td>
+                             <td className="px-4 py-3">
+                               <p className="font-medium text-foreground">
+                                 {tab.customerName || "Walk-in"}
+                               </p>
+                               <p className="text-xs text-muted-foreground">
+                                 Staff: {tab.User.name}
+                               </p>
+                             </td>
+                             <td className="px-4 py-3">
+                               <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 text-xs font-medium">
+                                 {tab.paymentMode}
+                               </span>
+                             </td>
+                             <td className="px-4 py-3 text-right font-semibold text-foreground">
+                               <span className={tab.status === "CANCELLED" ? "line-through text-muted-foreground" : ""}>
+                                 ₹{tab.totalAmount.toFixed(0)}
+                               </span>
+                             </td>
+                             <td className="px-4 py-3 text-right">
+                               <div className="flex items-center justify-end gap-1.5">
+                                 <TabReceiptModal
+                                   tabId={tab.id}
+                                   customerName={tab.customerName}
+                                   totalAmount={tab.totalAmount}
+                                   paymentMode={tab.paymentMode}
+                                   closedAt={tab.closedAt}
+                                   items={tab.Items}
+                                   accentColor="amber"
+                                 />
+                                 {tab.status === "CLOSED" && (
+                                   <PrintReceiptButton
+                                     outletName={cafe.name}
+                                     tokenNumber={tab.tokenNumber}
+                                     tableName={tab.tableName}
                                      customerName={tab.customerName}
+                                     tabId={tab.id}
+                                     items={tab.Items}
                                      totalAmount={tab.totalAmount}
                                      paymentMode={tab.paymentMode}
                                      closedAt={tab.closedAt}
-                                     items={tab.Items}
                                      accentColor="amber"
                                    />
-                                   {tab.status === "CLOSED" && (
-                                     <PrintReceiptButton
-                                       outletName={cafe.name}
-                                       tokenNumber={tab.tokenNumber}
-                                       tableName={tab.tableName}
-                                       customerName={tab.customerName}
-                                       tabId={tab.id}
-                                       items={tab.Items}
-                                       totalAmount={tab.totalAmount}
-                                       paymentMode={tab.paymentMode}
-                                       closedAt={tab.closedAt}
-                                       accentColor="amber"
-                                     />
-                                   )}
-                                   {(tab.status === "CLOSED" || tab.status === "CANCELLED") && (
-                                    <form action={reopenTab.bind(null, tab.id)}>
-                                      <Button type="submit" variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:text-amber-400 hover:bg-amber-500/10 border border-foreground/5 hover:border-amber-500/20 transition-all">
-                                        <Edit className="w-4 h-4" />
-                                      </Button>
-                                    </form>
-                                  )}
-                                </div>
-                             </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                 </div>
+                                 )}
+                                 {(tab.status === "CLOSED" || tab.status === "CANCELLED") && (
+                                   <form action={reopenTab.bind(null, tab.id)}>
+                                     <Button type="submit" variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
+                                       <Edit className="w-4 h-4" />
+                                     </Button>
+                                   </form>
+                                 )}
+                               </div>
+                             </td>
+                           </tr>
+                         ))}
+                       </tbody>
+                     </table>
+                   </div>
+                 )}
                </div>
             </div>
 
             {/* C. Live Pantry (Priority 3) */}
             <div className="lg:col-span-4 order-3">
-               <div className="glass-panel p-8 rounded-[2.5rem] border border-border bg-foreground/5 flex flex-col h-full shadow-xl">
+               <div className="glass-panel p-8 rounded-xl border border-border bg-foreground/5 flex flex-col h-full shadow-xl">
                   <div className="flex items-center justify-between mb-8 px-1">
-                    <h2 className="text-sm font-black text-foreground uppercase tracking-[0.3em] flex items-center gap-3">
+                    <h2 className="text-sm font-black text-foreground uppercase tracking-wider flex items-center gap-3">
                       <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div> Live Stock
                     </h2>
                     <span className="text-[10px] font-black text-muted-foreground uppercase tracking-tighter italic opacity-50">Real-time update</span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3 overflow-auto custom-scrollbar-premium max-h-[600px] pr-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                      {localStock.length === 0 ? (
                        <div className="flex flex-col items-center justify-center py-10 opacity-30 gap-4">
                           <PackageOpen className="w-10 h-10" />
@@ -426,16 +421,16 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
           </div>
 
           {/* Incoming Dispatches */}
-          <section className="glass-panel rounded-[2.5rem] overflow-hidden border border-foreground/5 bg-foreground/[0.01]">
+          <section className="glass-panel rounded-xl overflow-hidden border border-foreground/5 bg-foreground/[0.01]">
              <div className="p-8 border-b border-border bg-foreground/5 flex items-center gap-4">
                <PackageOpen className="w-6 h-6 text-muted-foreground" />
                <h2 className="text-xl font-black text-foreground uppercase tracking-tighter">Deliveries from Warehouse</h2>
              </div>
              
-             <div className="p-8 overflow-auto max-h-[400px] custom-scrollbar-premium">
+             <div className="p-6">
                 {incomingDispatches.length === 0 ? (
                   <div className="text-center py-20 opacity-20">
-                    <p className="font-black tracking-[0.4em] uppercase text-[10px]">No recent dispatches</p>
+                    <p className="font-black tracking-wider uppercase text-[10px]">No recent dispatches</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -446,7 +441,7 @@ export default async function CafeDashboard({ searchParams }: { searchParams: Pr
                           <span className="font-black text-foreground text-sm uppercase">{log.Item.name}</span>
                         </div>
                         <div className="text-right">
-                          <span className="font-black text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg text-sm">
+                          <span className="font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-lg text-sm">
                             +{log.quantity}
                           </span>
                         </div>

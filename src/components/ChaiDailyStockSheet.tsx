@@ -152,9 +152,9 @@ export function ChaiDailyStockSheet({
   const SortIcon = ({ col }: { col: string }) => {
     if (sortConfig?.key !== col) return <ChevronDown className="w-3 h-3 opacity-20" />
     return sortConfig.dir === "asc" ? (
-      <ChevronUp className="w-3 h-3 text-blue-400" />
+      <ChevronUp className="w-3 h-3 text-blue-600 dark:text-blue-400" />
     ) : (
-      <ChevronDown className="w-3 h-3 text-blue-400" />
+      <ChevronDown className="w-3 h-3 text-blue-600 dark:text-blue-400" />
     )
   }
 
@@ -401,7 +401,7 @@ export function ChaiDailyStockSheet({
       )}
 
       {/* ── SPREADSHEET TABLE ── */}
-      <div className="glass-panel rounded-[2rem] border border-border bg-foreground/5 overflow-hidden shadow-xl">
+      <div className="glass-panel rounded-xl border border-border bg-foreground/5 overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px]">
             <thead>
@@ -417,7 +417,7 @@ export function ChaiDailyStockSheet({
                   Starting Stock
                 </th>
                 <th className="text-center px-4 py-4 text-[9px] font-black text-blue-500 uppercase tracking-widest">
-                  Ending Stock <span className="text-blue-400/50">(Enter)</span>
+                  Ending Stock <span className="text-blue-600 dark:text-blue-400/50">(Enter)</span>
                 </th>
                 <th
                   className="text-right px-4 py-4 text-[9px] font-black text-muted-foreground uppercase tracking-widest cursor-pointer hover:text-foreground transition-colors select-none"
@@ -599,7 +599,7 @@ export function ChaiDailyStockSheet({
             onClick={handleDownload}
             disabled={isDownloading}
             variant="outline"
-            className="h-16 px-8 rounded-[2rem] border-2 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 font-black uppercase tracking-widest transition-all active:scale-95"
+            className="h-16 px-8 rounded-xl border-2 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 font-black uppercase tracking-widest transition-all active:scale-95"
           >
             {isDownloading
               ? <><Loader2 className="w-5 h-5 mr-3 animate-spin" />Generating...</>
@@ -611,7 +611,7 @@ export function ChaiDailyStockSheet({
           onClick={handleSubmit}
           disabled={isSubmitting || totals.filled === 0}
           className={cn(
-            "flex-1 h-16 rounded-[2rem] font-black uppercase tracking-widest text-foreground transition-all active:scale-95 shadow-xl",
+            "flex-1 h-16 rounded-xl font-black uppercase tracking-widest text-foreground transition-all active:scale-95 shadow-xl",
             submitted
               ? "bg-blue-600 hover:bg-blue-700 shadow-blue-500/20"
               : "bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 shadow-blue-500/30"

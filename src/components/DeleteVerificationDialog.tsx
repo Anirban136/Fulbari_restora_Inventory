@@ -90,7 +90,7 @@ export function DeleteVerificationDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-md bg-background/95 backdrop-blur-3xl border-border rounded-[2.5rem] shadow-2xl p-8 overflow-hidden">
+      <DialogContent className="max-w-md bg-background/95 border-border rounded-xl shadow-2xl p-8 overflow-hidden">
         {/* Progress Bar */}
         <div className="absolute top-0 left-0 w-full h-1 bg-muted">
           <div 
@@ -128,14 +128,14 @@ export function DeleteVerificationDialog({
         {step === 2 && (
           <div className="py-6 space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-300">
             <div className="space-y-2">
-              <Label htmlFor="delete-pin" className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground ml-1">Admin Security PIN</Label>
+              <Label htmlFor="delete-pin" className="text-[10px] font-black uppercase tracking-wider text-muted-foreground ml-1">Admin Security PIN</Label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40" />
                 <Input
                   id="delete-pin"
                   type="password"
                   placeholder="••••"
-                  className="h-14 pl-12 bg-background border-border rounded-2xl text-xl font-black tracking-[0.5em] focus-visible:ring-red-500/30 transition-all shadow-inner"
+                  className="h-14 pl-12 bg-background border-border rounded-2xl text-xl font-black tracking-wider focus-visible:ring-red-500/30 transition-all shadow-inner"
                   value={pin}
                   onChange={(e) => {
                     setPin(e.target.value)

@@ -275,7 +275,7 @@ export function AddMenuItemForm({
       {/* RECIPE BUILDER (REPLACED AUTO-DEDUCT) */}
       <div className="space-y-4 pt-4 border-t border-border">
         <div className="flex items-center justify-between">
-          <Label className="text-xs font-bold text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+          <Label className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-2">
             <UtensilsCrossed className="w-4 h-4" /> Recipe / Auto-Deduction
           </Label>
           <Button 

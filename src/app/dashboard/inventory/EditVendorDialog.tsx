@@ -49,15 +49,15 @@ export function EditVendorDialog({ vendor }: { vendor: Vendor }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
-        <button className="p-2 rounded-xl text-blue-400/60 hover:text-blue-400 hover:bg-blue-500/10 border border-transparent hover:border-blue-500/20 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50" title="Edit Vendor">
+        <button className="p-2 rounded-xl text-blue-600 dark:text-blue-400/60 hover:text-blue-600 dark:text-blue-400 hover:bg-blue-500/10 border border-transparent hover:border-blue-500/20 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500/50" title="Edit Vendor">
           <Edit2 className="w-4 h-4" />
         </button>
       } />
       
-      <DialogContent className="sm:max-w-[450px] bg-background/95 backdrop-blur-2xl border-border rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-[450px] bg-background/95 border-border rounded-3xl shadow-2xl">
         <DialogHeader className="mb-4">
            <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center mb-4 border border-blue-500/30 shadow-[0_0_15px_-3px_rgba(59,130,246,0.3)]">
-             <Edit2 className="w-6 h-6 text-blue-400" />
+             <Edit2 className="w-6 h-6 text-blue-600 dark:text-blue-400" />
            </div>
           <DialogTitle className="text-2xl font-black text-foreground">Edit Vendor</DialogTitle>
           <DialogDescription className="text-muted-foreground">

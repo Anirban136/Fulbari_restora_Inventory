@@ -22,7 +22,7 @@ import { VendorLedgerView } from "./VendorLedgerView"
 export default async function VendorDetailPage({ params }: { params: Promise<{ vendorId: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== "OWNER") {
-    return <div className="p-8 text-center text-red-400">Unauthorized</div>
+    return <div className="p-8 text-center text-red-600 dark:text-red-400">Unauthorized</div>
   }
 
   const { vendorId } = await params
@@ -173,133 +173,144 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
   }
 
   return (
-    <div className="space-y-8 relative">
-      {/* Background */}
-      <div className="absolute top-[-50px] right-[-50px] w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-[-100px] left-[-50px] w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-
+    <div className="space-y-6">
       {/* Back Button + Header */}
-      <div className="relative z-10">
+      <div>
         <Link
           href="/dashboard/vendors"
-          className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4 group"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors mb-3 group"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          Back to Vendor Management
+          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+          Back to Vendors
         </Link>
 
-        <div className="glass-panel p-6 rounded-3xl">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+        <div className="aurora-hero bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             {/* Vendor Info */}
-            <div className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                  <Package className="w-6 h-6 text-emerald-400" />
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3.5">
+                <div className="w-12 h-12 rounded-xl bg-[#6D28D9] dark:bg-[#7C3AED] text-white flex items-center justify-center font-bold text-lg shrink-0">
+                  {vendor.name?.[0]?.toUpperCase() || "V"}
                 </div>
                 <div>
-                  <h1 className="text-2xl font-black text-foreground tracking-tight">{vendor.name}</h1>
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Vendor Audit History</p>
+                  <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+                    {vendor.name}
+                  </h1>
+                  <p className="text-xs text-muted-foreground">
+                    Vendor Ledger &amp; Bill History
+                  </p>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+              <div className="flex flex-wrap gap-4 text-xs text-muted-foreground pt-1">
                 {vendor.contact && (
                   <span className="flex items-center gap-1.5">
-                    <Phone className="w-3.5 h-3.5 text-emerald-500/70" /> {vendor.contact}
+                    <Phone className="w-3.5 h-3.5 text-emerald-600" /> {vendor.contact}
                   </span>
                 )}
                 {vendor.email && (
                   <span className="flex items-center gap-1.5">
-                    <Mail className="w-3.5 h-3.5 text-blue-500/70" /> {vendor.email}
+                    <Mail className="w-3.5 h-3.5 text-blue-600" /> {vendor.email}
                   </span>
                 )}
                 {vendor.address && (
                   <span className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-purple-500/70" /> {vendor.address}
+                    <MapPin className="w-3.5 h-3.5 text-violet-600" /> {vendor.address}
                   </span>
                 )}
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <AddManualBillDialog vendor={vendor} />
-              <PayVendorDialog vendor={vendor} balanceDue={Math.max(0, balanceDue)} wasteDeductions={totalWaste} />
+              <PayVendorDialog
+                vendor={vendor}
+                balanceDue={Math.max(0, balanceDue)}
+                wasteDeductions={totalWaste}
+              />
             </div>
           </div>
         </div>
       </div>
 
       {/* Summary Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 relative z-10">
-        <div className="glass-panel p-5 rounded-2xl border-amber-500/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center">
-              <ShoppingCart className="w-5 h-5 text-amber-400" />
-            </div>
-            <span className="text-[10px] font-black text-amber-400 uppercase tracking-widest">Total Bought</span>
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="aurora-kpi-indigo border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-indigo-200/60 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+            <ShoppingCart className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-black text-foreground flex items-center gap-0.5">
-            <IndianRupee className="w-5 h-5 text-amber-400" />
-            {totalPurchased.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-          </span>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase">All-time purchases</p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Total Bought</p>
+            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+              ₹{totalPurchased.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+          </div>
         </div>
 
-        <div className="glass-panel p-5 rounded-2xl border-emerald-500/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-              <Wallet className="w-5 h-5 text-emerald-400" />
-            </div>
-            <span className="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Total Paid</span>
+        <div className="aurora-kpi-emerald border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+            <Wallet className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-black text-foreground flex items-center gap-0.5">
-            <IndianRupee className="w-5 h-5 text-emerald-400" />
-            {totalPaid.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-          </span>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase">All-time payments</p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Total Paid</p>
+            <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+              ₹{totalPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+          </div>
         </div>
 
-        <div className={`glass-panel p-5 rounded-2xl ${balanceDue > 0 ? 'border-red-500/10' : 'border-emerald-500/10'}`}>
-          <div className="flex items-center gap-3 mb-3">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${balanceDue > 0 ? 'bg-red-500/10 border border-red-500/20' : 'bg-emerald-500/10 border border-emerald-500/20'}`}>
-              <Scale className={`w-5 h-5 ${balanceDue > 0 ? 'text-red-400' : 'text-emerald-400'}`} />
-            </div>
-            <span className={`text-[10px] font-black uppercase tracking-widest ${balanceDue > 0 ? 'text-red-400' : 'text-emerald-400'}`}>Balance Due</span>
+        <div className={`${balanceDue > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald"} border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5`}>
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+              balanceDue > 0
+                ? "bg-rose-200/60 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300"
+                : "bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            }`}
+          >
+            <Scale className="w-5 h-5" />
           </div>
-          <span className={`text-2xl font-black flex items-center gap-0.5 ${balanceDue > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-            <IndianRupee className="w-5 h-5" />
-            {Math.abs(balanceDue).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-          </span>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase">{balanceDue > 0 ? 'Outstanding' : 'Settled ✓'}</p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">
+              {balanceDue > 0 ? "Balance Due" : "Settled"}
+            </p>
+            <p
+              className={`text-xl font-bold tabular-nums mt-0.5 ${
+                balanceDue > 0
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-emerald-600 dark:text-emerald-400"
+              }`}
+            >
+              ₹{Math.abs(balanceDue).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+          </div>
         </div>
 
-        <div className="glass-panel p-5 rounded-2xl border-purple-500/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
-              <Hash className="w-5 h-5 text-purple-400" />
-            </div>
-            <span className="text-[10px] font-black text-purple-400 uppercase tracking-widest">Transactions</span>
+        <div className="aurora-kpi-violet border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-violet-200/60 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+            <Hash className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-black text-foreground">{totalTransactions}</span>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase">Total entries</p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Entries</p>
+            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+              {totalTransactions}
+            </p>
+          </div>
         </div>
 
-        <div className="glass-panel p-5 rounded-2xl border-red-500/10">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-              <Trash2 className="w-5 h-5 text-red-500" />
-            </div>
-            <span className="text-[10px] font-black text-red-400 uppercase tracking-widest">Penalized</span>
+        <div className="aurora-kpi-fuchsia border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5 col-span-2 lg:col-span-1">
+          <div className="w-10 h-10 rounded-xl bg-fuchsia-200/60 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 flex items-center justify-center shrink-0">
+            <Trash2 className="w-5 h-5" />
           </div>
-          <span className="text-2xl font-black text-foreground flex items-center gap-0.5">
-            <IndianRupee className="w-5 h-5 text-red-400" />
-            {totalWaste.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-          </span>
-          <p className="text-[10px] text-muted-foreground mt-1 uppercase">Waste Return</p>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">Waste Return</p>
+            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+              ₹{totalWaste.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Transaction Ledger View with Bill Filter */}
+      {/* Date-Wise Transaction Ledger */}
       <VendorLedgerView
         initialLedger={ledger}
         availableBillNos={availableBillNos}

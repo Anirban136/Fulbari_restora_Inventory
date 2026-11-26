@@ -31,7 +31,7 @@ export function PosCartList({ isCafe }: { isCafe: boolean }) {
           )}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-                <div className="flex items-center bg-foreground/5 dark:bg-black/40 rounded-xl overflow-hidden border border-border shadow-inner px-1 shrink-0">
+                <div className="flex items-center bg-foreground/5 dark:bg-muted/50 rounded-xl overflow-hidden border border-border shadow-inner px-1 shrink-0">
                   <QuantityInput item={item} tabId={item.tabId} isCafe={isCafe} />
                   <span className={cn(
                     "text-[10px] font-black opacity-40 pr-1",
@@ -58,7 +58,7 @@ export function PosCartList({ isCafe }: { isCafe: boolean }) {
                 const taxMultiplier = hasGst ? (1 + ((item.cgstRate ?? item.MenuItem?.cgstRate ?? 2.5) + (item.sgstRate ?? item.MenuItem?.sgstRate ?? 2.5)) / 100) : 1
                 removeItem(item.id, item.quantity * item.priceAtTime * taxMultiplier)
               }} 
-              className="text-[10px] sm:text-xs text-red-400/70 hover:text-red-400 mt-1 sm:mt-2 font-bold tracking-widest uppercase hover:underline transition-all cursor-pointer"
+              className="text-[10px] sm:text-xs text-red-600 dark:text-red-400/70 hover:text-red-600 dark:text-red-400 mt-1 sm:mt-2 font-bold tracking-widest uppercase hover:underline transition-all cursor-pointer"
             >
               Remove
             </button>

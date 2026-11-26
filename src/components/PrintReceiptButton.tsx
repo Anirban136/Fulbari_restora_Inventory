@@ -617,7 +617,7 @@ export function PrintReceiptButton({
               <button
                 onClick={handleDisconnect}
                 title="Disconnect Printer"
-                className="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs font-bold transition-all active:scale-95 flex-shrink-0"
+                className="p-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 text-xs font-bold transition-all active:scale-95 flex-shrink-0"
               >
                 <Unplug className="w-4 h-4" />
               </button>
@@ -630,7 +630,7 @@ export function PrintReceiptButton({
                 className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all active:scale-[0.98] ${
                   btStatus === "connecting"
                     ? "bg-amber-500/10 border-amber-500/20 text-amber-500 cursor-wait opacity-70"
-                    : "bg-emerald-500/15 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/25 shadow-sm"
+                    : "bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 shadow-sm"
                 }`}
               >
                 {btStatus === "connecting" ? (
@@ -661,7 +661,7 @@ export function PrintReceiptButton({
 
       {/* Error message */}
       {btStatus === "error" && errorMsg && (
-        <p className="text-[11px] text-red-400/80 text-center leading-tight px-2">{errorMsg}</p>
+        <p className="text-[11px] text-red-600 dark:text-red-400/80 text-center leading-tight px-2">{errorMsg}</p>
       )}
 
       {/* Print Customer Copy */}

@@ -112,7 +112,7 @@ export default async function ActiveTabsPage({ searchParams }: { searchParams: P
                   <TableGrid activeTabs={activeTabs} outletId={outlet.id} isCafe={isCafe} />
                 )
             ) : (
-                <div className="flex flex-col items-center justify-center py-20 bg-black/20 rounded-[3rem] border-2 border-dashed border-foreground/5">
+                <div className="flex flex-col items-center justify-center py-20 bg-black/20 rounded-xl border-2 border-dashed border-foreground/5">
                     <LayoutGrid className="w-16 h-16 text-foreground mb-4" />
                     <p className="text-muted-foreground font-bold uppercase tracking-widest">No Outlet Assigned</p>
                 </div>

@@ -141,13 +141,13 @@ export function ExportStockInButton() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
-        <Button className="h-12 px-6 rounded-2xl md:rounded-[2rem] bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full shrink-0">
+        <Button className="h-12 px-6 rounded-2xl md:rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full shrink-0">
           <FileText className="w-5 h-5" />
           Export PDF Report
         </Button>
       } />
 
-      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 backdrop-blur-3xl border-border rounded-[2.5rem] sm:rounded-[3rem] shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl sm:rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
         {/* Explicit Close Button */}
         <DialogClose render={
           <button className="absolute top-8 right-8 p-3 rounded-2xl bg-foreground/5 border border-border text-foreground/40 hover:text-foreground transition-all active:scale-90 z-50">

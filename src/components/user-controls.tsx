@@ -2,26 +2,26 @@
 
 import { Button } from "@/components/ui/button"
 import { signOut } from "next-auth/react"
-import { LogOut, KeyRound, CheckCircle2, Sun, Moon } from "lucide-react"
-import { useState, useEffect } from "react"
-import { useTheme } from "next-themes"
+import { LogOut, KeyRound, CheckCircle2 } from "lucide-react"
+import { useState } from "react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { changeUserPin } from "@/app/actions/user"
+import { cn } from "@/lib/utils"
 
-export function UserControls({ role }: { role?: string }) {
+export function UserControls({
+  role,
+  darkSurface = false,
+}: {
+  role?: string
+  darkSurface?: boolean
+}) {
   const [isOpen, setIsOpen] = useState(false)
   const [currentPin, setCurrentPin] = useState("")
   const [newPin, setNewPin] = useState("")
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const isOwner = role === "OWNER" || role === "ADMIN"
 
@@ -45,52 +45,77 @@ export function UserControls({ role }: { role?: string }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 sm:gap-3 justify-end">
+    <div className="flex items-center gap-2 w-full">
       {isOwner && (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger className="inline-flex items-center justify-center rounded-md text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 disabled:pointer-events-none ring-offset-background border border-input hover:bg-muted h-9 px-4 py-2 border-border text-foreground/70 hover:text-foreground backdrop-blur-md shadow-sm">
-            <KeyRound className="w-4 h-4 mr-2" /> Change PIN
+          <DialogTrigger
+            className={cn(
+              "flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-medium h-9 px-2.5 transition-colors border",
+              darkSurface
+                ? "border-[#2E285A] bg-white/5 text-slate-200 hover:bg-white/10"
+                : "border-border bg-card text-foreground hover:bg-muted"
+            )}
+          >
+            <KeyRound className="w-3.5 h-3.5" /> PIN
           </DialogTrigger>
-          <DialogContent className="border-border bg-background backdrop-blur-2xl text-foreground shadow-2xl">
+          <DialogContent className="border-border bg-card text-foreground shadow-xl">
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black tracking-tight flex items-center gap-3">
-                <KeyRound className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+              <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                <KeyRound className="w-5 h-5 text-primary" />
                 Reset Passcode
               </DialogTitle>
             </DialogHeader>
 
             {success ? (
-              <div className="py-10 flex flex-col items-center justify-center text-center animate-in zoom-in-95">
-                <CheckCircle2 className="w-16 h-16 text-emerald-500 mb-4 drop-shadow-[0_0_15px_rgba(16,185,129,0.3)]" />
-                <h3 className="text-xl font-bold text-foreground mb-2">Success!</h3>
-                <p className="text-muted-foreground font-medium">Your PIN has been updated.<br/>Please use it for future logins.</p>
+              <div className="py-8 flex flex-col items-center justify-center text-center">
+                <CheckCircle2 className="w-12 h-12 text-emerald-500 mb-3" />
+                <h3 className="text-base font-bold text-foreground mb-1">Success!</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your PIN has been updated.
+                </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6 py-4">
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-foreground/60 uppercase tracking-widest">Current PIN</label>
-                  <Input 
-                    type="password" pattern="[0-9]*" inputMode="numeric" maxLength={4}
-                    value={currentPin} onChange={e => setCurrentPin(e.target.value)}
-                    className="w-full text-center text-3xl tracking-[0.5em] h-14 bg-muted/20 border-border text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:ring-emerald-500/50 shadow-inner font-black"
+              <form onSubmit={handleSubmit} className="space-y-4 py-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Current PIN
+                  </label>
+                  <Input
+                    type="password"
+                    pattern="[0-9]*"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={currentPin}
+                    onChange={(e) => setCurrentPin(e.target.value)}
+                    className="w-full text-center text-2xl tracking-wider h-12 bg-muted/40 border-border rounded-lg font-mono"
                     required
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-black text-foreground/60 uppercase tracking-widest">New PIN</label>
-                  <Input 
-                    type="password" pattern="[0-9]*" inputMode="numeric" maxLength={4}
-                    value={newPin} onChange={e => setNewPin(e.target.value)}
-                    className="w-full text-center text-3xl tracking-[0.5em] h-14 bg-muted/20 border-border text-foreground placeholder:text-muted-foreground rounded-xl focus-visible:ring-emerald-500/50 shadow-inner font-black"
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    New PIN
+                  </label>
+                  <Input
+                    type="password"
+                    pattern="[0-9]*"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={newPin}
+                    onChange={(e) => setNewPin(e.target.value)}
+                    className="w-full text-center text-2xl tracking-wider h-12 bg-muted/40 border-border rounded-lg font-mono"
                     required
                   />
                 </div>
                 {error && (
-                  <div className="text-red-600 dark:text-red-400 text-sm font-bold text-center bg-red-500/10 border border-red-500/20 py-3 rounded-lg animate-in slide-in-from-top-2">
+                  <div className="text-rose-600 text-xs font-medium text-center bg-rose-50 border border-rose-200 py-2 rounded-lg">
                     {error}
                   </div>
                 )}
-                <Button type="submit" disabled={loading || currentPin.length !== 4 || newPin.length !== 4} className="w-full h-12 text-lg font-black tracking-widest uppercase bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all shadow-lg active:scale-95 disabled:opacity-50">
+                <Button
+                  type="submit"
+                  disabled={loading || currentPin.length !== 4 || newPin.length !== 4}
+                  className="w-full h-10 font-semibold"
+                >
                   {loading ? "Updating..." : "Save New PIN"}
                 </Button>
               </form>
@@ -99,8 +124,18 @@ export function UserControls({ role }: { role?: string }) {
         </Dialog>
       )}
 
-      <Button onClick={() => signOut({ callbackUrl: "/login" })} variant="outline" className="border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-500 hover:text-white backdrop-blur-md shadow-inner transition-colors">
-        <LogOut className="w-4 h-4 mr-2" /> Logout
+      <Button
+        onClick={() => signOut({ callbackUrl: "/login" })}
+        variant="outline"
+        size="sm"
+        className={cn(
+          "flex-1 h-9 text-xs font-semibold",
+          darkSurface
+            ? "border-transparent bg-rose-600 text-white hover:bg-rose-700"
+            : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-transparent dark:bg-rose-600 dark:text-white dark:hover:bg-rose-700"
+        )}
+      >
+        <LogOut className="w-3.5 h-3.5 mr-1.5" /> Logout
       </Button>
     </div>
   )

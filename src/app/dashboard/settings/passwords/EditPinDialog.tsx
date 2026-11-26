@@ -40,13 +40,13 @@ export function EditPinDialog({ userId, userName, currentPin }: { userId: string
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger className="h-8 w-8 p-0 text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 flex items-center justify-center rounded-md transition-all active:scale-95 border border-foreground/5">
+      <DialogTrigger className="h-8 w-8 p-0 text-emerald-600 dark:text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 flex items-center justify-center rounded-md transition-all active:scale-95 border border-foreground/5">
         <Edit2 className="w-4 h-4" />
       </DialogTrigger>
-      <DialogContent className="border-border bg-background/95 backdrop-blur-2xl text-foreground shadow-[0_0_100px_-20px_oklch(0.55_0.16_150)]">
+      <DialogContent className="border-border bg-background/95 text-foreground shadow-[0_0_100px_-20px_oklch(0.55_0.16_150)]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-black tracking-tight flex items-center gap-3">
-            <KeyRound className="w-6 h-6 text-emerald-400" />
+            <KeyRound className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
             Update {userName}'s PIN
           </DialogTitle>
         </DialogHeader>
@@ -64,13 +64,13 @@ export function EditPinDialog({ userId, userName, currentPin }: { userId: string
               <Input 
                 type="password" pattern="[0-9]*" inputMode="numeric" maxLength={4}
                 value={newPin} onChange={e => setNewPin(e.target.value)}
-                className="w-full text-center text-3xl tracking-[0.5em] h-14 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-emerald-500/50 shadow-inner"
+                className="w-full text-center text-3xl tracking-wider h-14 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-emerald-500/50 shadow-inner"
                 placeholder="****"
                 required
               />
             </div>
             {error && (
-              <div className="text-red-400 text-sm font-bold text-center bg-red-950/40 border border-red-500/20 py-3 rounded-lg animate-in slide-in-from-top-2">
+              <div className="text-red-600 dark:text-red-400 text-sm font-bold text-center bg-red-950/40 border border-red-500/20 py-3 rounded-lg animate-in slide-in-from-top-2">
                 {error}
               </div>
             )}

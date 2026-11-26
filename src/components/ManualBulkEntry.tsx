@@ -319,7 +319,7 @@ export function ManualBulkEntry({
     <div className="space-y-8 animate-in fade-in duration-700 w-full mx-auto pb-32">
       
       {/* --- SPREADSHEET OVERVIEW HEADER --- */}
-      <div className="glass-panel p-8 rounded-[2.5rem] border-2 border-primary/20 bg-primary/[0.03] shadow-xl relative overflow-hidden group">
+      <div className="glass-panel p-8 rounded-xl border-2 border-primary/20 bg-primary/[0.03] shadow-xl relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform pointer-events-none">
            <LayoutGrid className="w-32 h-32 text-primary" />
         </div>
@@ -332,7 +332,7 @@ export function ManualBulkEntry({
                  </div>
                  <div>
                     <h3 className="text-3xl font-black text-foreground tracking-tighter uppercase">Intake <span className="text-primary italic">Spreadsheet</span></h3>
-                    <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] opacity-60">Bulk entry grid control</p>
+                    <p className="text-muted-foreground text-[10px] font-black uppercase tracking-wider opacity-60">Bulk entry grid control</p>
                  </div>
               </div>
            </div>
@@ -356,7 +356,7 @@ export function ManualBulkEntry({
       </div>
 
       {/* --- SPREADSHEET TABLE (DESKTOP) --- */}
-      <div className="hidden md:block rounded-[2rem] border-2 border-border/50 bg-background/40 glass-panel shadow-sm">
+      <div className="hidden md:block rounded-xl border-2 border-border/50 bg-background/40 glass-panel shadow-sm">
          <div className="overflow-x-auto overflow-y-visible min-h-[500px]">
          <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-muted/30 border-b border-border/50 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
@@ -478,7 +478,7 @@ export function ManualBulkEntry({
                           placeholder="Bill No. / Invoice #"
                           value={row.billNo}
                           onChange={(e) => updateRow(row.id, "billNo", e.target.value)}
-                          className="h-8 text-xs bg-purple-500/5 border-purple-500/20 text-purple-600 dark:text-purple-400 font-bold placeholder:text-purple-400/40 shadow-none"
+                          className="h-8 text-xs bg-purple-500/5 border-purple-500/20 text-purple-600 dark:text-purple-400 font-bold placeholder:text-purple-600 dark:text-purple-400/40 shadow-none"
                         />
                         <div className="relative group/select w-full">
                           <select
@@ -528,7 +528,7 @@ export function ManualBulkEntry({
       {/* --- MOBILE CARD VIEW --- */}
       <div className="md:hidden space-y-6">
          {rows.map((row, idx) => (
-            <div key={row.id} className="glass-panel p-5 rounded-[2rem] border-2 border-border/50 bg-background/40 relative group shadow-sm flex flex-col gap-5">
+            <div key={row.id} className="glass-panel p-5 rounded-xl border-2 border-border/50 bg-background/40 relative group shadow-sm flex flex-col gap-5">
                <div className="absolute -top-3 -left-3 h-8 w-8 bg-muted/80 rounded-xl flex items-center justify-center font-black text-xs text-muted-foreground shadow-sm border border-border/50 backdrop-blur-md">
                   {idx + 1}
                </div>
@@ -700,14 +700,14 @@ export function ManualBulkEntry({
             </div>
          ))}
          
-         <Button onClick={() => addEmptyRow()} variant="outline" className="w-full border-2 border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-[2rem] font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
+         <Button onClick={() => addEmptyRow()} variant="outline" className="w-full border-2 border-dashed border-primary/30 text-primary hover:bg-primary/5 rounded-xl font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
             <Plus className="w-5 h-5 mr-3" /> Insert New Row
          </Button>
       </div>
 
       {/* --- RESULTS REPORT --- */}
       {importResult && (
-        <div className="glass-panel p-8 rounded-[3rem] border-2 border-emerald-500/20 bg-emerald-500/[0.02] backdrop-blur-2xl animate-in zoom-in-95 duration-500 shadow-2xl mt-8">
+        <div className="glass-panel p-8 rounded-xl border-2 border-emerald-500/20 bg-emerald-500/[0.02] animate-in zoom-in-95 duration-500 shadow-2xl mt-8">
            <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
                  <div className="h-12 w-12 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
@@ -742,7 +742,7 @@ export function ManualBulkEntry({
         <Button 
           onClick={handleSubmitBatch} 
           disabled={isSubmitting || validItemCount === 0}
-          className="w-full h-16 rounded-[2rem] bg-primary hover:bg-emerald-500 text-white font-black uppercase tracking-widest text-sm shadow-[0_20px_50px_rgba(16,185,129,0.5)] transition-all active:scale-95 disabled:opacity-50 disabled:shadow-none"
+          className="w-full h-16 rounded-xl bg-primary hover:bg-emerald-500 text-white font-black uppercase tracking-widest text-sm shadow-[0_20px_50px_rgba(16,185,129,0.5)] transition-all active:scale-95 disabled:opacity-50 disabled:shadow-none"
         >
           {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin mr-3" /> : <Save className="w-6 h-6 mr-3" />} 
           Sync {validItemCount} Rows

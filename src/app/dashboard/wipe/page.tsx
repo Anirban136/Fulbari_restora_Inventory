@@ -53,7 +53,7 @@ export default function WipePage() {
       <div>
         <h1 className="text-3xl font-black text-foreground mb-2">Reset Test Data</h1>
         <p className="text-muted-foreground max-w-md mx-auto">
-          This will securely wipe all your test orders, inventory items, vendors, and menus so you can start fresh. <br/> <strong className="text-emerald-400">Your accounts, passwords, and outlets will be kept safe.</strong>
+          This will securely wipe all your test orders, inventory items, vendors, and menus so you can start fresh. <br/> <strong className="text-emerald-600 dark:text-emerald-400">Your accounts, passwords, and outlets will be kept safe.</strong>
         </p>
       </div>
 
@@ -99,7 +99,7 @@ export default function WipePage() {
                   }}
                 />
               </div>
-              {error && <p className="text-red-400 text-sm font-medium ml-1">{error}</p>}
+              {error && <p className="text-red-600 dark:text-red-400 text-sm font-medium ml-1">{error}</p>}
             </div>
           </div>
           

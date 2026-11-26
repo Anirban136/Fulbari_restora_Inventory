@@ -1,19 +1,25 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Search, Package, Trash2, AlertTriangle, Layers, Edit2, CheckCircle2, IndianRupee, BarChart2, ShieldAlert, LayoutGrid, Trash } from "lucide-react"
-import { DeleteVerificationDialog } from "@/components/DeleteVerificationDialog"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
+  Search,
+  Package,
+  Trash2,
+  AlertTriangle,
+  CheckCircle2,
+  LayoutGrid,
+  List,
+  ArrowUpDown,
+  History,
+  User,
+  Clock,
+  ArrowDownToLine,
+  ArrowLeftRight,
+  SlidersHorizontal,
+} from "lucide-react"
+import { DeleteVerificationDialog } from "@/components/DeleteVerificationDialog"
 import { EditItemDialog } from "./EditItemDialog"
 import { removeItem } from "./actions"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -23,339 +29,815 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { cn, formatDateIST, formatTimeIST } from "@/lib/utils"
+import { TablePagination } from "@/components/ui/table-pagination"
 import { toast } from "sonner"
 
-export function GlobalCatalogFeed({ 
-  items, 
-  categories, 
-  isOwner, 
-  isManager 
-}: { 
+type AuditLog = {
+  id: string
+  type: string
+  itemId: string
+  quantity: number
+  notes: string | null
+  billNo: string | null
+  createdAt: Date | string
+  Item: { id: string; name: string; unit: string; piecesPerBox: number | null; category: string }
+  User: { id: string; name: string; role: string }
+  Outlet: { id: string; name: string } | null
+  Vendor: { id: string; name: string } | null
+}
+
+function getActionBadge(type: string) {
+  switch (type) {
+    case "STOCK_IN":
+      return {
+        label: "Stock In",
+        cls: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+        sign: "+",
+      }
+    case "DISPATCH":
+      return {
+        label: "Dispatch",
+        cls: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+        sign: "-",
+      }
+    case "WASTE":
+      return {
+        label: "Waste",
+        cls: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+        sign: "-",
+      }
+    case "CONSUMPTION":
+      return {
+        label: "Used",
+        cls: "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
+        sign: "-",
+      }
+    default:
+      return {
+        label: type.replace("_", " "),
+        cls: "bg-muted text-foreground",
+        sign: "",
+      }
+  }
+}
+
+export function GlobalCatalogFeed({
+  items,
+  categories,
+  recentLogs = [],
+  latestChangeByItem = {},
+  isOwner,
+  isManager,
+}: {
   items: any[]
   categories: string[]
+  recentLogs?: AuditLog[]
+  latestChangeByItem?: Record<string, AuditLog>
   isOwner: boolean
   isManager: boolean
 }) {
+  const [workspaceTab, setWorkspaceTab] = useState<"CATALOG" | "AUDIT">("CATALOG")
   const [searchTerm, setSearchTerm] = useState("")
   const [activeCategory, setActiveCategory] = useState("ALL")
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "HEALTHY" | "LOW" | "OUT">(
+    "ALL"
+  )
+  const [sortBy, setSortBy] = useState<"NAME" | "STOCK_ASC" | "STOCK_DESC" | "PRICE_DESC">(
+    "NAME"
+  )
+  const [viewMode, setViewMode] = useState<"TABLE" | "GRID">("TABLE")
   const [itemToDelete, setItemToDelete] = useState<any>(null)
+  const [historyItem, setHistoryItem] = useState<any>(null)
+
+  // Audit log filters
+  const [auditSearch, setAuditSearch] = useState("")
+  const [auditType, setAuditType] = useState<string>("ALL")
+  const [auditUser, setAuditUser] = useState<string>("ALL")
+
+  // Pagination state (10 records per page)
+  const [catalogPage, setCatalogPage] = useState(1)
+  const [catalogPageSize, setCatalogPageSize] = useState(10)
+  const [auditPage, setAuditPage] = useState(1)
+  const [auditPageSize, setAuditPageSize] = useState(10)
+
+  const auditUsers = useMemo(() => {
+    return Array.from(new Set(recentLogs.map((l) => l.User?.name).filter(Boolean)))
+  }, [recentLogs])
+
+  const filteredLogs = useMemo(() => {
+    return recentLogs.filter((log) => {
+      if (auditType !== "ALL" && log.type !== auditType) return false
+      if (auditUser !== "ALL" && log.User?.name !== auditUser) return false
+      if (auditSearch.trim()) {
+        const q = auditSearch.toLowerCase()
+        return (
+          log.Item?.name.toLowerCase().includes(q) ||
+          log.User?.name.toLowerCase().includes(q) ||
+          (log.notes || "").toLowerCase().includes(q) ||
+          (log.billNo || "").toLowerCase().includes(q) ||
+          (log.Outlet?.name || "").toLowerCase().includes(q) ||
+          (log.Vendor?.name || "").toLowerCase().includes(q)
+        )
+      }
+      return true
+    })
+  }, [recentLogs, auditType, auditUser, auditSearch])
+
+  const itemHistoryLogs = useMemo(() => {
+    if (!historyItem) return []
+    return recentLogs.filter((l) => l.itemId === historyItem.id)
+  }, [recentLogs, historyItem])
 
   const filteredItems = useMemo(() => {
-    return items.filter(item => {
-      const matchesSearch = 
+    const filtered = items.filter((item) => {
+      const matchesSearch =
         item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (item.category || "").toLowerCase().includes(searchTerm.toLowerCase())
-      const matchesCategory = activeCategory === "ALL" || item.category === activeCategory
-      return matchesSearch && matchesCategory
+      const matchesCategory =
+        activeCategory === "ALL" || item.category === activeCategory
+      if (!matchesSearch || !matchesCategory) return false
+
+      const isOut = item.currentStock <= 0
+      const isLow =
+        item.minStock > 0 && item.currentStock > 0 && item.currentStock <= item.minStock
+      if (statusFilter === "OUT") return isOut
+      if (statusFilter === "LOW") return isLow
+      if (statusFilter === "HEALTHY") return !isOut && !isLow
+      return true
     })
-  }, [items, searchTerm, activeCategory])
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === "STOCK_ASC") return a.currentStock - b.currentStock
+      if (sortBy === "STOCK_DESC") return b.currentStock - a.currentStock
+      if (sortBy === "PRICE_DESC") return (b.sellPrice || 0) - (a.sellPrice || 0)
+      return a.name.localeCompare(b.name)
+    })
+  }, [items, searchTerm, activeCategory, statusFilter, sortBy])
+
+  const safeCatalogPage = Math.min(
+    catalogPage,
+    Math.max(1, Math.ceil(filteredItems.length / catalogPageSize))
+  )
+  const paginatedItems = useMemo(() => {
+    const start = (safeCatalogPage - 1) * catalogPageSize
+    return filteredItems.slice(start, start + catalogPageSize)
+  }, [filteredItems, safeCatalogPage, catalogPageSize])
+
+  const safeAuditPage = Math.min(
+    auditPage,
+    Math.max(1, Math.ceil(filteredLogs.length / auditPageSize))
+  )
+  const paginatedLogs = useMemo(() => {
+    const start = (safeAuditPage - 1) * auditPageSize
+    return filteredLogs.slice(start, start + auditPageSize)
+  }, [filteredLogs, safeAuditPage, auditPageSize])
 
   return (
-    <div className="flex flex-col h-full glass-panel rounded-[3rem] border border-foreground/10 bg-foreground/[0.03] shadow-3xl overflow-hidden backdrop-blur-3xl">
-      {/* 1. STICKY FILTER BAR (Shared Design Pattern) */}
-      <div className="p-4 lg:p-6 bg-foreground/5 border-b border-foreground/5 flex flex-col lg:flex-row gap-6 lg:items-center justify-between sticky top-0 z-30 backdrop-blur-3xl">
-        <div className="flex items-center gap-1 p-1 bg-foreground/5 rounded-2xl border border-border overflow-x-auto no-scrollbar scroll-smooth w-full lg:w-fit group/filters">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setActiveCategory("ALL")}
+    <div className="space-y-4">
+      {/* Segmented Pill Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => setWorkspaceTab("CATALOG")}
             className={cn(
-              "rounded-xl h-9 px-4 text-[9px] font-black uppercase tracking-widest transition-all gap-2 flex-shrink-0",
-              activeCategory === 'ALL' ? "bg-primary text-primary-foreground hover:bg-primary shadow-lg" : "text-muted-foreground hover:text-foreground"
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 border",
+              workspaceTab === "CATALOG"
+                ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white border-transparent shadow-xs"
+                : "bg-card text-foreground border-border hover:bg-violet-50 dark:hover:bg-violet-500/10"
             )}
           >
-            <LayoutGrid className="w-3.5 h-3.5" /> All Products
-          </Button>
-          <div className="w-[1px] h-4 bg-border mx-1 hidden sm:block" />
-          {categories.map(cat => (
-            <Button
-              key={cat}
-              variant="ghost"
-              size="sm"
-              onClick={() => setActiveCategory(cat)}
+            <Package className="w-4 h-4" />
+            <span>Catalog &amp; Stock</span>
+            <span
               className={cn(
-                "rounded-xl h-9 px-4 text-[9px] font-black uppercase tracking-widest transition-all gap-2 flex-shrink-0",
-                activeCategory === cat ? "bg-primary text-primary-foreground hover:bg-primary shadow-lg" : "text-muted-foreground hover:text-foreground"
+                "px-2 py-0.5 rounded-full text-[11px] font-bold",
+                workspaceTab === "CATALOG"
+                  ? "bg-white/20 text-white"
+                  : "bg-muted text-muted-foreground"
               )}
             >
-              {cat}
-            </Button>
-          ))}
+              {filteredItems.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setWorkspaceTab("AUDIT")}
+            className={cn(
+              "px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors flex items-center gap-2 border",
+              workspaceTab === "AUDIT"
+                ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white border-transparent shadow-xs"
+                : "bg-card text-foreground border-border hover:bg-violet-50 dark:hover:bg-violet-500/10"
+            )}
+          >
+            <History className="w-4 h-4" />
+            <span>Change &amp; Audit Log</span>
+            <span
+              className={cn(
+                "px-2 py-0.5 rounded-full text-[11px] font-bold",
+                workspaceTab === "AUDIT"
+                  ? "bg-white/20 text-white"
+                  : "bg-muted text-muted-foreground"
+              )}
+            >
+              {recentLogs.length}
+            </span>
+          </button>
         </div>
 
-        <div className="flex items-center gap-4 w-full lg:w-auto">
-          <div className="relative group w-full lg:max-w-[320px]">
-            <Search className={cn("absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors", searchTerm ? "text-primary" : "text-muted-foreground/30")} />
-            <Input 
-              placeholder="Search products or categories..." 
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-12 pl-12 bg-background border-border rounded-2xl focus-visible:ring-primary/50 text-[10px] font-black uppercase tracking-[0.2em] placeholder:tracking-normal placeholder:font-medium shadow-inner transition-all"
-            />
-          </div>
-          <div className="hidden lg:flex items-center gap-3 px-5 py-2.5 bg-primary/10 border border-primary/20 rounded-2xl">
-             <Layers className="w-4 h-4 text-primary" />
-             <span className="text-[10px] font-black text-primary uppercase tracking-widest">{filteredItems.length} Products</span>
-          </div>
-        </div>
+        <span className="text-xs text-muted-foreground hidden sm:inline">
+          Click any product&apos;s <History className="w-3.5 h-3.5 inline mx-0.5 text-primary" /> icon to see who changed it
+        </span>
       </div>
 
-      {/* 2. MAIN DATA CONTAINER (Responsive Views) */}
-      <div className="flex-1 overflow-auto custom-scrollbar-premium p-0 max-h-[800px]">
-        
-        {/* MOBILE CARD VIEW: Visible only on small/medium screens */}
-        <div className="lg:hidden p-4 space-y-4">
-          {filteredItems.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 opacity-20">
-              <Package className="w-16 h-16" />
-              <p className="font-black uppercase tracking-[0.5em] text-xs">Repository Empty</p>
-            </div>
-          ) : (
-            <>
-              {filteredItems.map(item => {
-              const isCritical = item.minStock > 0 && item.currentStock <= 0
-              const isLow = item.minStock > 0 && item.currentStock <= item.minStock
-              const hasConversion = item.piecesPerBox > 0
-
-              return (
-                <div 
-                  key={item.id}
-                  className={cn(
-                    "relative overflow-hidden group bg-foreground/[0.03] border border-border rounded-3xl p-5 transition-all active:scale-[0.98]",
-                    isCritical ? "border-red-500/20 bg-red-500/[0.02]" : isLow ? "border-amber-500/20 bg-amber-500/[0.02]" : ""
-                  )}
-                >
-                  {/* Item Header */}
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex flex-col gap-1">
-                      <h3 className="text-base font-black text-foreground uppercase tracking-tight group-hover:text-primary transition-colors leading-tight">
-                        {item.name}
-                      </h3>
-                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest bg-foreground/5 px-2 py-0.5 rounded-md self-start border border-border">
-                        {item.category || "GENERAL"}
-                      </span>
-                    </div>
-                    
-                    <div className="flex gap-2">
-                       <EditItemDialog item={item} existingCategories={categories} isOwner={isOwner} isManager={isManager} />
-                       {(isOwner || isManager) && (
-                          <button 
-                            onClick={() => setItemToDelete(item)}
-                            className="p-2.5 rounded-xl bg-red-500/5 text-red-500/40 hover:text-red-500 transition-all border border-transparent hover:border-red-500/20" 
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                       )}
-                    </div>
-                  </div>
-
-                  {/* Stock Grid */}
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-foreground/5 rounded-2xl p-4 border border-border">
-                      <p className="text-[8px] font-black text-muted-foreground uppercase tracking-widest mb-1 opacity-90 dark:opacity-60">Current Stock</p>
-                      <div className="flex items-end gap-2">
-                         <span className={cn(
-                           "text-2xl font-black tracking-tighter leading-none",
-                           isCritical ? "text-red-500" : isLow ? "text-amber-500" : "text-foreground"
-                         )}>
-                           {item.currentStock}
-                         </span>
-                         <span className="text-[9px] font-black text-muted-foreground/50 mb-0.5">{hasConversion ? 'PCS' : item.unit}</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-foreground/5 rounded-2xl p-4 border border-border flex flex-col justify-center">
-                       <p className="text-[8px] font-black text-muted-foreground/60 uppercase tracking-widest mb-1">Price Point</p>
-                       <div className="flex flex-col">
-                          <span className="text-sm font-black text-primary leading-tight">₹{item.sellPrice?.toFixed(0)}</span>
-                          <span className="text-[8px] font-black text-muted-foreground/40 uppercase tracking-widest mt-0.5">EST. SELL</span>
-                       </div>
-                    </div>
-                  </div>
-
-                  {/* Footer Status */}
-                  <div className="flex items-center justify-between pt-2 border-t border-border">
-                     <div className="flex items-center gap-2">
-                        {isLow ? (
-                          <div className={cn(
-                            "flex items-center gap-1.5 px-3 py-1 rounded-full",
-                            isCritical ? "bg-red-500/10 text-red-500" : "bg-amber-500/10 text-amber-500"
-                          )}>
-                             <AlertTriangle className="w-3 h-3" />
-                             <span className="text-[8px] font-black uppercase tracking-widest">
-                               {isCritical ? "Out of Stock" : "Low Inventory"}
-                             </span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500">
-                             <CheckCircle2 className="w-3 h-3" />
-                             <span className="text-[8px] font-black uppercase tracking-widest">Healthy</span>
-                          </div>
-                        )}
-                     </div>
-                     {hasConversion && (
-                       <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-wider italic">
-                         {item.piecesPerBox} PIECES PER {item.unit}
-                       </span>
-                     )}
-                  </div>
+      <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.06)]">
+        {workspaceTab === "CATALOG" ? (
+          <>
+            {/* Clean Platform Filter Toolbar */}
+            <div className="p-4 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-slate-50/70 dark:bg-[#170D30]/40">
+              <div className="flex flex-wrap items-center gap-2.5 flex-1">
+                <div className="relative flex-1 min-w-[210px] max-w-xs">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <Input
+                    placeholder="Search product..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="h-9 pl-9 rounded-xl"
+                  />
                 </div>
-              )
-            })}
-            </>
-          )}
-        </div>
 
-        {/* DESKTOP TABLE VIEW: Visible only on large screens */}
-        <div className="hidden lg:block">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-b border-foreground/5 hover:bg-transparent">
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 border-r border-foreground/5">Product Detail</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 border-r border-foreground/5">Category</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-center border-r border-foreground/5">Inventory Status</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-center border-r border-foreground/5">Base Unit</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-center border-r border-foreground/5">Multiplier (PCS/Box)</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-right border-r border-foreground/5">Buy Rate</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-right border-r border-foreground/5">Sell Rate</TableHead>
-                <TableHead className="px-8 font-black text-muted-foreground/80 dark:text-muted-foreground/40 uppercase tracking-[0.3em] text-[10px] h-14 bg-foreground/5 sticky top-0 z-20 text-center">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredItems.length === 0 ? (
-                <TableRow className="border-b border-foreground/5 hover:bg-transparent">
-                  <TableCell colSpan={8} className="h-64 text-center">
-                    <div className="flex flex-col items-center justify-center space-y-4 opacity-20">
-                      <Package className="w-16 h-16" />
-                      <p className="font-black uppercase tracking-[0.5em] text-xs">Repository Empty</p>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredItems.map(item => {
-                  const isCritical = item.minStock > 0 && item.currentStock <= 0
-                  const isLow = item.minStock > 0 && item.currentStock <= item.minStock
-                  const hasConversion = item.piecesPerBox > 0
+                <select
+                  value={activeCategory}
+                  onChange={(e) => setActiveCategory(e.target.value)}
+                  className="h-9 px-3 rounded-xl bg-card border border-border text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                >
+                  <option value="ALL">All Categories ({items.length})</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat} ({items.filter((i) => i.category === cat).length})
+                    </option>
+                  ))}
+                </select>
 
-                  return (
-                    <TableRow 
-                      key={item.id} 
+                <div className="inline-flex bg-card border border-border p-0.5 rounded-xl">
+                  {[
+                    { id: "ALL", label: "All" },
+                    { id: "HEALTHY", label: "In Stock" },
+                    { id: "LOW", label: "Low" },
+                    { id: "OUT", label: "Out" },
+                  ].map((pill) => (
+                    <button
+                      key={pill.id}
+                      onClick={() => setStatusFilter(pill.id as any)}
                       className={cn(
-                        "border-b border-foreground/5 hover:bg-foreground/[0.03] transition-all group",
-                        isCritical ? "bg-red-500/[0.02]" : isLow ? "bg-amber-500/[0.02]" : ""
+                        "px-3 py-1 rounded-lg text-xs font-semibold transition-colors",
+                        statusFilter === pill.id
+                          ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white"
+                          : "text-muted-foreground hover:text-foreground"
                       )}
                     >
-                      <TableCell className="px-8 py-6 border-r border-foreground/5">
-                        <div className="flex flex-col">
-                          <span className="text-sm font-black text-foreground uppercase tracking-tight group-hover:text-primary transition-colors">
+                      {pill.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between lg:justify-end gap-2">
+                <div className="flex items-center gap-1.5 bg-card border border-border rounded-xl px-2.5 h-9">
+                  <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="bg-transparent text-xs font-medium text-foreground focus:outline-none cursor-pointer"
+                  >
+                    <option value="NAME">Sort: Name (A-Z)</option>
+                    <option value="STOCK_ASC">Stock: Low to High</option>
+                    <option value="STOCK_DESC">Stock: High to Low</option>
+                    <option value="PRICE_DESC">Sell Price: High to Low</option>
+                  </select>
+                </div>
+
+                <div className="hidden lg:inline-flex bg-card border border-border p-0.5 rounded-xl">
+                  <button
+                    onClick={() => setViewMode("TABLE")}
+                    className={cn(
+                      "p-1.5 rounded-lg transition-colors",
+                      viewMode === "TABLE"
+                        ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Table View"
+                  >
+                    <List className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setViewMode("GRID")}
+                    className={cn(
+                      "p-1.5 rounded-lg transition-colors",
+                      viewMode === "GRID"
+                        ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Grid View"
+                  >
+                    <LayoutGrid className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* GRID VIEW (Mobile + Desktop Grid Toggle) */}
+            <div
+              className={cn(
+                "p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3",
+                viewMode === "TABLE" && "lg:hidden"
+              )}
+            >
+              {paginatedItems.length === 0 ? (
+                <div className="col-span-full py-12 text-center text-muted-foreground">
+                  No products match your filter
+                </div>
+              ) : (
+                paginatedItems.map((item) => {
+                  const isCritical = item.currentStock <= 0
+                  const isLow =
+                    item.minStock > 0 &&
+                    item.currentStock > 0 &&
+                    item.currentStock <= item.minStock
+                  const lastLog = latestChangeByItem[item.id]
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="bg-card border border-border rounded-lg p-3.5 space-y-2.5"
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-semibold text-foreground truncate">
                             {item.name}
+                          </h3>
+                          <span className="text-xs text-muted-foreground">
+                            {item.category || "Uncategorized"}
                           </span>
-                          {isLow && (
-                            <div className="flex items-center gap-1.5 mt-1.5">
-                               <AlertTriangle className={cn("w-3 h-3", isCritical ? "text-red-500" : "text-amber-500")} />
-                               <span className={cn("text-[8px] font-black uppercase tracking-widest", isCritical ? "text-red-500" : "text-amber-500")}>
-                                 {isCritical ? "Stock Exhausted" : "Low Stock Alert"}
-                               </span>
-                            </div>
-                          )}
                         </div>
-                      </TableCell>
-                      
-                      <TableCell className="px-8 py-6 border-r border-foreground/5">
-                        <span className={cn(
-                          "text-[10px] font-black px-3 py-1 rounded-lg uppercase tracking-widest",
-                          isCritical ? "bg-red-500/10 text-red-500" : 
-                          isLow ? "bg-amber-500/10 text-amber-500" : 
-                          "bg-primary/10 text-primary"
-                        )}>
-                          {item.category || "GENERAL"}
-                        </span>
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6 text-center border-r border-foreground/5">
-                         <div className="inline-flex flex-col items-center">
-                           <div className="flex items-center gap-3">
-                             <span className={cn(
-                               "text-xl font-black tracking-tighter drop-shadow-sm",
-                               isCritical ? "text-red-500" : isLow ? "text-amber-500" : "text-foreground"
-                             )}>
-                               {item.currentStock}
-                             </span>
-                             <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{hasConversion ? 'PCS' : item.unit}</span>
-                           </div>
-                           {hasConversion && (
-                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-1">
-                               {item.piecesPerBox} PIECES PER {item.unit}
-                             </span>
-                           )}
-                         </div>
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6 text-center border-r border-foreground/5">
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] px-3 py-1 bg-foreground/5 rounded-lg border border-foreground/5">
-                          {hasConversion ? 'PCS' : item.unit}
-                        </span>
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6 text-center border-r border-foreground/5">
-                        {hasConversion ? (
-                          <div className="flex flex-col items-center">
-                             <span className="text-sm font-black text-foreground">{item.piecesPerBox}</span>
-                             <span className="text-[8px] font-black text-muted-foreground uppercase tracking-widest">PCS / {item.unit}</span>
-                          </div>
-                        ) : (
-                          <span className="text-[10px] font-black text-muted-foreground/20 italic tracking-widest">N/A</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6 text-right border-r border-foreground/5">
-                        <div className="flex flex-col items-end">
-                          <span className="text-sm font-black text-muted-foreground">
-                            ₹{item.costPerUnit?.toFixed(2)}
-                          </span>
-                          <span className="text-[8px] font-black text-muted-foreground/20 uppercase tracking-widest">PER {hasConversion ? 'PC' : item.unit}</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6 text-right border-r border-foreground/5">
-                         <div className="flex flex-col items-end">
-                          <span className="text-sm font-black text-primary drop-shadow-[0_0_10px_rgba(16,185,129,0.3)]">
-                            ₹{item.sellPrice?.toFixed(2)}
-                          </span>
-                          <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mt-0.5 opacity-90 dark:opacity-60">EST. VALUE</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="px-8 py-6">
-                        <div className="flex items-center justify-center gap-3">
-                          <EditItemDialog item={item} existingCategories={categories} isOwner={isOwner} isManager={isManager} />
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => setHistoryItem(item)}
+                            className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted"
+                            title="View change history"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                          </button>
+                          <EditItemDialog
+                            item={item}
+                            existingCategories={categories}
+                            isOwner={isOwner}
+                            isManager={isManager}
+                          />
                           {(isOwner || isManager) && (
-                            <button 
+                            <button
                               onClick={() => setItemToDelete(item)}
-                              className="p-2.5 rounded-xl bg-red-500/5 text-red-500/40 hover:text-red-500 hover:bg-red-500/10 transition-all border border-transparent hover:border-red-500/20 active:scale-90" 
-                              title={`Delete ${item.name}`}
+                              className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           )}
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
+                        <span
+                          className={cn(
+                            "font-mono font-bold",
+                            isCritical
+                              ? "text-rose-600"
+                              : isLow
+                                ? "text-amber-600"
+                                : "text-emerald-600"
+                          )}
+                        >
+                          {item.currentStock} {item.piecesPerBox ? "pcs" : item.unit}
+                        </span>
+                        <span className="font-mono font-semibold text-foreground">
+                          ₹{item.sellPrice?.toFixed(2) || "0.00"}
+                        </span>
+                      </div>
+
+                      {lastLog && (
+                        <p className="text-[11px] text-muted-foreground truncate pt-1 border-t border-border/60">
+                          Last: {lastLog.User?.name} ({getActionBadge(lastLog.type).label})
+                        </p>
+                      )}
+                    </div>
                   )
                 })
               )}
-            </TableBody>
-          </Table>
-        </div>
+            </div>
+
+            {/* DESKTOP TABLE VIEW */}
+            {viewMode === "TABLE" && (
+              <Table className="hidden lg:table">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Product</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead className="text-right">Stock</TableHead>
+                    <TableHead className="text-right">Buy / Sell (₹)</TableHead>
+                    <TableHead className="text-right">Value</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Last Changed By</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginatedItems.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={8}
+                        className="h-40 text-center text-muted-foreground"
+                      >
+                        No products match your search
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    paginatedItems.map((item) => {
+                      const isCritical = item.currentStock <= 0
+                      const isLow =
+                        item.minStock > 0 &&
+                        item.currentStock > 0 &&
+                        item.currentStock <= item.minStock
+                      const hasConversion = item.piecesPerBox > 0
+                      const stockValue =
+                        Math.max(0, item.currentStock) * (item.costPerUnit || 0)
+                      const lastLog = latestChangeByItem[item.id]
+                      const badge = lastLog ? getActionBadge(lastLog.type) : null
+
+                      return (
+                        <TableRow key={item.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-lg bg-violet-100/80 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+                                <Package className="w-4 h-4" />
+                              </div>
+                              <div>
+                                <p className="font-semibold text-foreground">{item.name}</p>
+                                {hasConversion && (
+                                  <p className="text-xs text-muted-foreground">
+                                    {item.piecesPerBox} pcs / {item.unit}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell>
+                            <span className="px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 text-xs font-medium">
+                              {item.category || "Uncategorized"}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="text-right font-semibold tabular-nums">
+                            <span
+                              className={cn(
+                                isCritical
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : isLow
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-emerald-600 dark:text-emerald-400"
+                              )}
+                            >
+                              {item.currentStock}
+                            </span>{" "}
+                            <span className="text-xs text-muted-foreground font-normal">
+                              {hasConversion ? "pcs" : item.unit}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="text-right text-xs tabular-nums">
+                            <span className="text-muted-foreground">
+                              ₹{item.costPerUnit?.toFixed(2) || "0.00"}
+                            </span>
+                            <span className="text-muted-foreground mx-1">/</span>
+                            <span className="font-semibold text-foreground">
+                              ₹{item.sellPrice?.toFixed(2) || "0.00"}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="text-right font-semibold text-foreground tabular-nums">
+                            ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                          </TableCell>
+
+                          <TableCell>
+                            {isCritical ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
+                                <AlertTriangle className="w-3 h-3" /> Out of Stock
+                              </span>
+                            ) : isLow ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                                <AlertTriangle className="w-3 h-3" /> Low Stock
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                <CheckCircle2 className="w-3 h-3" /> In Stock
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell>
+                            {lastLog && badge ? (
+                              <button
+                                type="button"
+                                onClick={() => setHistoryItem(item)}
+                                className="text-left group hover:underline"
+                              >
+                                <div className="flex items-center gap-1.5 text-xs">
+                                  <span className="font-medium text-foreground">
+                                    {lastLog.User?.name}
+                                  </span>
+                                  <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-medium", badge.cls)}>
+                                    {badge.label} {badge.sign}{lastLog.quantity}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-muted-foreground">
+                                  {formatDateIST(new Date())} · {formatTimeIST(new Date())}
+                                </p>
+                              </button>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                Updated {formatDateIST(new Date())}
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <button
+                                onClick={() => setHistoryItem(item)}
+                                className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+                                title="View change history"
+                              >
+                                <History className="w-4 h-4" />
+                              </button>
+                              <EditItemDialog
+                                item={item}
+                                existingCategories={categories}
+                                isOwner={isOwner}
+                                isManager={isManager}
+                              />
+                              {(isOwner || isManager) && (
+                                <button
+                                  onClick={() => setItemToDelete(item)}
+                                  className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+                                  title={`Delete ${item.name}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })
+                  )}
+                </TableBody>
+              </Table>
+            )}
+
+            <TablePagination
+              totalItems={filteredItems.length}
+              currentPage={safeCatalogPage}
+              pageSize={catalogPageSize}
+              onPageChange={setCatalogPage}
+              onPageSizeChange={(size) => {
+                setCatalogPageSize(size)
+                setCatalogPage(1)
+              }}
+            />
+          </>
+        ) : (
+          /* CHANGE & AUDIT LOG TAB (Who Changed What) */
+          <div>
+            <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2.5 flex-1">
+                <div className="relative flex-1 min-w-[220px] max-w-sm">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <Input
+                    placeholder="Search item, staff, bill #, outlet..."
+                    value={auditSearch}
+                    onChange={(e) => setAuditSearch(e.target.value)}
+                    className="h-9 pl-9"
+                  />
+                </div>
+
+                <select
+                  value={auditType}
+                  onChange={(e) => setAuditType(e.target.value)}
+                  className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground"
+                >
+                  <option value="ALL">All Actions</option>
+                  <option value="STOCK_IN">Stock In</option>
+                  <option value="DISPATCH">Dispatch</option>
+                  <option value="WASTE">Waste</option>
+                  <option value="CONSUMPTION">Consumption</option>
+                  <option value="ADJUSTMENT">Adjustment</option>
+                </select>
+
+                <select
+                  value={auditUser}
+                  onChange={(e) => setAuditUser(e.target.value)}
+                  className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground"
+                >
+                  <option value="ALL">All Staff ({auditUsers.length})</option>
+                  {auditUsers.map((u) => (
+                    <option key={u} value={u}>
+                      {u}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <span className="text-xs text-muted-foreground">
+                Showing {filteredLogs.length} recent changes
+              </span>
+            </div>
+
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>When</TableHead>
+                  <TableHead>Changed By</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Product</TableHead>
+                  <TableHead className="text-right">Qty Change</TableHead>
+                  <TableHead>Outlet / Vendor / Notes</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {paginatedLogs.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={6} className="h-40 text-center text-muted-foreground">
+                      No activity logs match your filters
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  paginatedLogs.map((log) => {
+                    const badge = getActionBadge(log.type)
+                    const unitLabel = log.Item?.piecesPerBox ? "pcs" : log.Item?.unit
+                    return (
+                      <TableRow key={log.id}>
+                        <TableCell className="text-xs text-muted-foreground">
+                          <div className="font-medium text-foreground">
+                            {formatDateIST(new Date())}
+                          </div>
+                          <div>{formatTimeIST(new Date())}</div>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span className="w-6 h-6 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[11px] font-bold shrink-0">
+                              {log.User?.name?.[0]?.toUpperCase() || "U"}
+                            </span>
+                            <div>
+                              <p className="font-medium text-foreground text-sm">
+                                {log.User?.name}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground capitalize">
+                                {log.User?.role?.toLowerCase().replace("_", " ")}
+                              </p>
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={cn(
+                              "px-2.5 py-0.5 rounded-full text-xs font-medium",
+                              badge.cls
+                            )}
+                          >
+                            {badge.label}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-semibold text-foreground">
+                          {log.Item?.name}
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-semibold">
+                          <span
+                            className={
+                              log.type === "STOCK_IN"
+                                ? "text-emerald-600 dark:text-emerald-400"
+                                : "text-rose-600 dark:text-rose-400"
+                            }
+                          >
+                            {badge.sign}
+                            {log.quantity} {unitLabel}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground whitespace-normal max-w-xs">
+                          {[
+                            log.Outlet?.name ? `Outlet: ${log.Outlet.name}` : null,
+                            log.Vendor?.name ? `Vendor: ${log.Vendor.name}` : null,
+                            log.billNo ? `Bill #${log.billNo}` : null,
+                            log.notes || null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "—"}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
+                )}
+              </TableBody>
+            </Table>
+
+            <TablePagination
+              totalItems={filteredLogs.length}
+              currentPage={safeAuditPage}
+              pageSize={auditPageSize}
+              onPageChange={setAuditPage}
+              onPageSizeChange={(size) => {
+                setAuditPageSize(size)
+                setAuditPage(1)
+              }}
+            />
+          </div>
+        )}
       </div>
+
+      {/* Per-Product Change History Modal */}
+      <Dialog open={!!historyItem} onOpenChange={(o) => !o && setHistoryItem(null)}>
+        <DialogContent className="sm:max-w-2xl bg-card border-border rounded-xl shadow-xl">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold flex items-center gap-2">
+              <History className="w-4 h-4 text-primary" />
+              Change History — {historyItem?.name}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="max-h-[420px] overflow-y-auto border border-border rounded-lg">
+            {itemHistoryLogs.length === 0 ? (
+              <div className="py-12 text-center text-sm text-muted-foreground">
+                No recent ledger changes recorded for this product.
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Date / Time</TableHead>
+                    <TableHead>Who</TableHead>
+                    <TableHead>Action</TableHead>
+                    <TableHead className="text-right">Qty</TableHead>
+                    <TableHead>Details</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {itemHistoryLogs.map((log) => {
+                    const badge = getActionBadge(log.type)
+                    return (
+                      <TableRow key={log.id}>
+                        <TableCell className="text-xs">
+                          <div className="font-medium">{formatDateIST(new Date())}</div>
+                          <div className="text-muted-foreground">
+                            {formatTimeIST(new Date())}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-xs font-medium">
+                          {log.User?.name}
+                        </TableCell>
+                        <TableCell>
+                          <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-medium", badge.cls)}>
+                            {badge.label}
+                          </span>
+                        </TableCell>
+                        <TableCell className="text-right font-mono font-semibold text-xs">
+                          {badge.sign}
+                          {log.quantity}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground whitespace-normal">
+                          {[log.Outlet?.name, log.Vendor?.name, log.billNo ? `#${log.billNo}` : null, log.notes]
+                            .filter(Boolean)
+                            .join(" · ") || "—"}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <DeleteVerificationDialog
         open={!!itemToDelete}
         onOpenChange={(open) => !open && setItemToDelete(null)}
         itemName={itemToDelete?.name || ""}
         title="Delete Catalog Item?"
-        description="Permanently dissolve this product and all associated ledger history. This will impact stock levels across all outlets."
+        description="Permanently remove this product and all associated ledger history."
         requirePin={false}
         onConfirm={async (pin) => {
           await removeItem(itemToDelete.id, pin)

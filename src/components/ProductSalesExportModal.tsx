@@ -59,7 +59,7 @@ export function ProductSalesExportModal() {
         <span>Export Report</span>
       </DialogTrigger>
       
-      <DialogContent showCloseButton={false} className="sm:max-w-md bg-background border-border/40 p-0 overflow-hidden rounded-[2.5rem] shadow-2xl">
+      <DialogContent showCloseButton={false} className="sm:max-w-md bg-background border-border/40 p-0 overflow-hidden rounded-xl shadow-2xl">
         <div className="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-[80px] pointer-events-none"></div>
         
         <DialogHeader className="px-8 pt-8 pb-4 relative z-10">
@@ -72,7 +72,7 @@ export function ProductSalesExportModal() {
                 <DialogTitle className="text-xl font-black text-foreground tracking-tight uppercase leading-none">
                   Product Sales
                 </DialogTitle>
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mt-1 opacity-60">
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mt-1 opacity-60">
                   Item-wise Analytics Export
                 </p>
               </div>
@@ -148,7 +148,7 @@ export function ProductSalesExportModal() {
             onClick={handleExport}
             disabled={loading || !from || !to}
             className={cn(
-               "w-full h-14 rounded-2xl font-black uppercase tracking-[0.2em] text-sm transition-all active:scale-95",
+               "w-full h-14 rounded-2xl font-black uppercase tracking-wider text-sm transition-all active:scale-95",
                loading ? "bg-muted cursor-not-allowed" : "bg-amber-500 text-white hover:bg-amber-600 hover:scale-[1.02] shadow-[0_10px_20px_-10px_rgba(245,158,11,0.5)]"
             )}
           >

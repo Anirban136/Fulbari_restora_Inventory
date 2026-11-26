@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangle, TrendingUp, X } from "lucide-react"
+import { AlertTriangle, ArrowRight, X } from "lucide-react"
+import Link from "next/link"
 
 export function CriticalSupplyAlert({ criticalAlerts }: { criticalAlerts: any[] }) {
   const [isDismissed, setIsDismissed] = useState(false)
@@ -9,55 +10,60 @@ export function CriticalSupplyAlert({ criticalAlerts }: { criticalAlerts: any[] 
   if (isDismissed || criticalAlerts.length === 0) return null
 
   return (
-    <div className="relative z-20 animate-in fade-in slide-in-from-top-4 duration-500">
-      <div className="glass-card border-red-500/30 bg-red-500/10 p-6 lg:p-10 rounded-[3rem] flex flex-col lg:flex-row items-center gap-8 overflow-hidden shadow-[0_30px_60px_-15px_rgba(239,68,68,0.2)] relative">
-        {/* Close Button */}
-        <button 
-          onClick={() => setIsDismissed(true)}
-          className="absolute top-6 right-6 p-3 rounded-2xl bg-foreground/10 border border-foreground/10 text-muted-foreground hover:text-foreground hover:bg-foreground/20 transition-all active:scale-90 z-30"
-          title="Dismiss Alert"
-        >
-          <X className="w-5 h-5" />
-        </button>
+    <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-xl p-4 sm:p-5 relative">
+      <button
+        onClick={() => setIsDismissed(true)}
+        className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-rose-500 hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors"
+        title="Dismiss Alert"
+      >
+        <X className="w-4 h-4" />
+      </button>
 
-        <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/10 blur-[100px] rounded-full -z-10"></div>
-        <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-red-500/5 blur-3xl rounded-full -z-10"></div>
-        
-        <div className="h-24 w-24 lg:h-28 lg:w-28 bg-red-500 text-white rounded-[2.5rem] flex items-center justify-center shrink-0 shadow-[0_25px_50px_-12px_rgba(239,68,68,0.6)] animate-pulse">
-          <AlertTriangle className="w-12 h-12" />
-        </div>
-        
-        <div className="flex-1 text-center lg:text-left">
-          <div className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 mb-4">
-            <h3 className="text-3xl lg:text-4xl font-black text-foreground uppercase tracking-tighter">Critical Supply Alert</h3>
-            <span className="px-4 py-1.5 bg-red-500/20 text-red-700 dark:text-red-400 text-[10px] font-black uppercase tracking-widest rounded-full border border-red-500/40 self-center lg:self-auto shadow-sm">Global Catalog Deficiency</span>
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pr-8">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-rose-100 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-5 h-5" />
           </div>
-          
-          <div className="flex flex-wrap justify-center lg:justify-start gap-3">
-            {criticalAlerts.slice(0, 10).map(item => (
-              <div key={item.id} className="group relative px-5 py-3 bg-background/40 border border-red-500/20 rounded-[1.5rem] flex items-center gap-4 hover:border-red-500/50 transition-all duration-300">
-                <div className={`w-2 h-2 rounded-full ${item.currentStock === 0 ? 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,1)]' : 'bg-orange-500'}`}></div>
-                <div className="flex flex-col">
-                  <span className="text-xs font-black text-foreground uppercase tracking-tight">{item.name}</span>
-                  <span className={`text-[10px] font-bold ${item.currentStock === 0 ? 'text-red-500' : 'text-orange-500'}`}>
-                    {item.currentStock === 0 ? "OUT OF STOCK" : `${item.currentStock} ${item.unit} left`}
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm font-semibold text-rose-900 dark:text-rose-200">
+                Low Stock Alert
+              </h3>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                {criticalAlerts.length} items
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-2.5">
+              {criticalAlerts.slice(0, 8).map((item) => (
+                <span
+                  key={item.id}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-card border border-rose-200/80 dark:border-rose-500/20 text-xs font-medium text-foreground"
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${item.currentStock === 0 ? "bg-rose-500" : "bg-amber-500"
+                      }`}
+                  />
+                  <span>{item.name}</span>
+                  <span className="text-[11px] text-rose-600 dark:text-rose-400">
+                    ({item.currentStock === 0 ? "Out" : `${item.currentStock} ${item.unit}`})
                   </span>
-                </div>
-              </div>
-            ))}
-            {criticalAlerts.length > 10 && (
-              <div className="px-5 py-3 bg-foreground/5 border border-border rounded-[1.5rem] flex items-center justify-center">
-                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">+{criticalAlerts.length - 10} More Items</span>
-              </div>
-            )}
+                </span>
+              ))}
+              {criticalAlerts.length > 8 && (
+                <span className="px-2.5 py-1 rounded-md bg-card border border-border text-xs text-muted-foreground">
+                  +{criticalAlerts.length - 8} more
+                </span>
+              )}
+            </div>
           </div>
         </div>
-        
-        <a href="/dashboard/inventory" className="shrink-0 w-full lg:w-auto">
-          <button className="w-full px-12 py-5 bg-foreground text-background rounded-2xl font-black uppercase text-xs tracking-[0.2em] hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center justify-center gap-3">
-            Update Inventory <TrendingUp className="w-4 h-4" />
-          </button>
-        </a>
+
+        <Link
+          href="/dashboard/inventory"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0 transition-colors"
+        >
+          Restock Now <ArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
     </div>
   )

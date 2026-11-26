@@ -1,136 +1,251 @@
 "use client"
 
-import { useState } from "react"
-import { Package, Coffee, Activity, Search, AlertCircle, CheckCircle2 } from "lucide-react"
+import { useState, useMemo } from "react"
+import {
+  Package,
+  Coffee,
+  Activity,
+  Search,
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+
+const INITIAL_LIMIT = 8
 
 export function OutletStockFeed({ stocks }: { stocks: any[] }) {
   const [activeOutlet, setActiveOutlet] = useState<"CAFE" | "CHAI">("CAFE")
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "HEALTHY" | "LOW" | "OUT">(
+    "ALL"
+  )
   const [searchTerm, setSearchTerm] = useState("")
+  const [showAll, setShowAll] = useState(false)
 
-  const filteredStocks = stocks.filter(s => {
-    const isOutlet = s.Outlet.name.toUpperCase().includes(activeOutlet)
-    const matchesSearch = s.Item.name.toLowerCase().includes(searchTerm.toLowerCase())
-    return isOutlet && matchesSearch
-  })
+  const outletStocks = useMemo(() => {
+    return stocks.filter((s) =>
+      s.Outlet.name.toUpperCase().includes(activeOutlet)
+    )
+  }, [stocks, activeOutlet])
 
-  const outletTheme = activeOutlet === "CAFE" 
-    ? { primary: "amber", color: "text-amber-500", bg: "bg-amber-500", border: "border-amber-500/20", glow: "shadow-[0_0_30px_rgba(245,158,11,0.15)]" }
-    : { primary: "indigo", color: "text-indigo-500", bg: "bg-indigo-500", border: "border-indigo-500/20", glow: "shadow-[0_0_30px_rgba(99,102,241,0.15)]" }
+  const counts = useMemo(() => {
+    let out = 0
+    let low = 0
+    let healthy = 0
+    outletStocks.forEach((s) => {
+      if (s.quantity <= 0) out++
+      else if (s.quantity <= (s.Item.minStock || 5)) low++
+      else healthy++
+    })
+    return { all: outletStocks.length, healthy, low, out }
+  }, [outletStocks])
+
+  const filteredStocks = useMemo(() => {
+    return outletStocks.filter((s) => {
+      const matchesSearch = s.Item.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase())
+      if (!matchesSearch) return false
+      if (statusFilter === "OUT") return s.quantity <= 0
+      if (statusFilter === "LOW")
+        return s.quantity > 0 && s.quantity <= (s.Item.minStock || 5)
+      if (statusFilter === "HEALTHY")
+        return s.quantity > (s.Item.minStock || 5)
+      return true
+    })
+  }, [outletStocks, searchTerm, statusFilter])
+
+  const displayedStocks =
+    showAll || searchTerm.trim() ? filteredStocks : filteredStocks.slice(0, INITIAL_LIMIT)
 
   return (
-    <div className={`glass-panel p-8 rounded-[3rem] relative overflow-hidden group border border-border h-full transition-all duration-700 ${outletTheme.glow}`}>
-      <div className={`absolute -top-20 -right-20 w-80 h-80 ${activeOutlet === 'CAFE' ? 'bg-amber-500/10' : 'bg-indigo-500/10'} rounded-full blur-[100px] pointer-events-none transition-all duration-700`}></div>
-      <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none"></div>
-      
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8 mb-10 relative z-10">
-        <div className="flex items-center gap-5">
-           <div className={`p-4 rounded-[1.8rem] border ${outletTheme.border} ${activeOutlet === 'CAFE' ? 'bg-amber-500/10' : 'bg-indigo-500/10'} shadow-inner`}>
-             {activeOutlet === 'CAFE' ? <Coffee className="w-7 h-7 text-amber-500" /> : <Activity className="w-7 h-7 text-indigo-500" />}
-           </div>
-           <div>
-             <h3 className="text-3xl font-black text-foreground tracking-tighter uppercase leading-none">{activeOutlet} STOCK</h3>
-             <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mt-2 opacity-100">Real-time Deployment Capture</p>
-           </div>
+    <div className="bg-card border border-border rounded-xl shadow-2xs overflow-hidden">
+      {/* Header */}
+      <div className="p-5 sm:p-6 border-b border-border flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center shrink-0">
+            {activeOutlet === "CAFE" ? (
+              <Coffee className="w-5 h-5" />
+            ) : (
+              <Activity className="w-5 h-5" />
+            )}
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              {activeOutlet === "CAFE" ? "Cafe Branch Stock" : "Chai Joint Stock"}
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              {counts.all} items · {counts.low} low · {counts.out} out of stock
+            </p>
+          </div>
         </div>
-        
-        <div className="flex items-center gap-2 bg-foreground/5 p-1.5 rounded-2xl border border-border backdrop-blur-3xl shadow-2xl">
-          <button 
-            onClick={() => setActiveOutlet("CAFE")}
-            className={`px-8 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all duration-500 flex items-center gap-3 ${activeOutlet === 'CAFE' ? 'bg-amber-500 text-primary-foreground shadow-[0_10px_20px_-5px_rgba(245,158,11,0.4)] scale-105' : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'}`}
-          >
-            <Coffee className={`w-4 h-4 ${activeOutlet === 'CAFE' ? 'animate-bounce' : ''}`} />
-            Cafe
-          </button>
-          <button 
-            onClick={() => setActiveOutlet("CHAI")}
-            className={`px-8 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all duration-500 flex items-center gap-3 ${activeOutlet === 'CHAI' ? 'bg-indigo-500 text-primary-foreground shadow-[0_10px_20px_-5px_rgba(99,102,241,0.4)] scale-105' : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'}`}
-          >
-            <Activity className={`w-4 h-4 ${activeOutlet === 'CHAI' ? 'animate-pulse' : ''}`} />
-            Joint
-          </button>
+
+        <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search outlet stock..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-9 pl-9 pr-3 rounded-lg bg-muted/40 border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
+            />
+          </div>
+
+          <div className="inline-flex bg-muted p-1 rounded-lg shrink-0">
+            <button
+              onClick={() => {
+                setActiveOutlet("CAFE")
+                setShowAll(false)
+              }}
+              className={cn(
+                "px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5",
+                activeOutlet === "CAFE"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Coffee className="w-3.5 h-3.5" /> Cafe
+            </button>
+            <button
+              onClick={() => {
+                setActiveOutlet("CHAI")
+                setShowAll(false)
+              }}
+              className={cn(
+                "px-3 py-1.5 rounded-md text-xs font-medium transition-colors flex items-center gap-1.5",
+                activeOutlet === "CHAI"
+                  ? "bg-card text-foreground shadow-2xs"
+                  : "text-muted-foreground hover:text-foreground"
+              )}
+            >
+              <Activity className="w-3.5 h-3.5" /> Chai Joint
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Search Input */}
-      <div className="relative mb-10 group/search group relative z-10">
-         <Search className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-colors duration-300 ${activeOutlet === 'CAFE' ? 'text-amber-500/40 group-focus-within/search:text-amber-500' : 'text-indigo-500/40 group-focus-within/search:text-indigo-500'}`} />
-         <input 
-          type="text"
-          placeholder="Scan node repository..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className={`w-full h-14 bg-foreground/[0.03] border border-border rounded-2xl pl-14 pr-8 text-sm font-black uppercase tracking-widest focus:outline-none transition-all placeholder:text-muted-foreground text-foreground shadow-inner ${activeOutlet === 'CAFE' ? 'focus:border-amber-500/50 focus:ring-4 focus:ring-amber-500/5' : 'focus:border-indigo-500/50 focus:ring-4 focus:ring-indigo-500/5'}`}
-         />
+      {/* Status Filter Bar */}
+      <div className="px-5 py-3 bg-muted/20 border-b border-border flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          {[
+            { id: "ALL", label: `All (${counts.all})` },
+            { id: "HEALTHY", label: `In Stock (${counts.healthy})` },
+            { id: "LOW", label: `Low Stock (${counts.low})` },
+            { id: "OUT", label: `Out of Stock (${counts.out})` },
+          ].map((pill) => (
+            <button
+              key={pill.id}
+              onClick={() => {
+                setStatusFilter(pill.id as any)
+                setShowAll(false)
+              }}
+              className={cn(
+                "px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap border",
+                statusFilter === pill.id
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "bg-card text-muted-foreground border-border hover:text-foreground"
+              )}
+            >
+              {pill.label}
+            </button>
+          ))}
+        </div>
+
+        {filteredStocks.length > INITIAL_LIMIT && !searchTerm.trim() && (
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+          >
+            {showAll ? (
+              <>
+                Show less <ChevronUp className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                View all {filteredStocks.length} items{" "}
+                <ChevronDown className="w-3.5 h-3.5" />
+              </>
+            )}
+          </button>
+        )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 max-h-[500px] overflow-y-auto pr-3 custom-scrollbar p-1 pb-10 relative z-10">
-        {filteredStocks.length === 0 ? (
-          <div className="col-span-full py-32 text-center space-y-6 opacity-20">
-             <Package className="w-20 h-20 mx-auto animate-pulse text-muted-foreground" />
-             <p className="text-sm font-black uppercase tracking-[0.5em] italic">No Active Signal Match</p>
+      {/* Clean Grid (No nested scroll!) */}
+      <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        {displayedStocks.length === 0 ? (
+          <div className="col-span-full py-12 text-center text-sm text-muted-foreground border border-dashed border-border rounded-lg">
+            <Package className="w-8 h-8 mx-auto mb-2 opacity-40" />
+            No stock items match your filter
           </div>
         ) : (
-          filteredStocks.map(stock => {
-            const isCritical = stock.quantity === 0
-            const isLow = stock.quantity <= (stock.Item.minStock || 5)
-            const hasConversion = stock.Item.piecesPerBox > 0
-            
-            let statusColor = "text-emerald-500"
-            let statusBg = "bg-emerald-500/5"
-            let statusBorder = "border-emerald-500/10"
-            let statusGlow = ""
-            let StatusIcon = CheckCircle2
-
-            if (isCritical) {
-              statusColor = "text-red-500"
-              statusBg = "bg-red-500/10"
-              statusBorder = "border-red-500/30"
-              statusGlow = "shadow-[0_0_20px_rgba(239,68,68,0.2)]"
-              StatusIcon = AlertCircle
-            } else if (isLow) {
-              statusColor = "text-orange-500"
-              statusBg = "bg-orange-500/10"
-              statusBorder = "border-orange-500/30"
-              statusGlow = "shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-              StatusIcon = AlertCircle
-            }
+          displayedStocks.map((stock) => {
+            const isCritical = stock.quantity <= 0
+            const isLow = stock.quantity > 0 && stock.quantity <= (stock.Item.minStock || 5)
 
             return (
-              <div 
-                key={stock.id} 
-                className={`group/item p-6 rounded-[2rem] border transition-all duration-500 flex flex-col justify-between h-40 relative overflow-hidden ${statusBg} ${statusBorder} ${statusGlow} hover:scale-[1.03] hover:shadow-2xl active:scale-95`}
+              <div
+                key={stock.id}
+                className="p-3.5 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-2xs flex items-center justify-between gap-3 transition-all"
               >
-                <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-3xl -z-0 opacity-20 transition-all group-hover/item:opacity-40 ${statusColor.replace('text', 'bg')}`}></div>
-                
-                <div className="relative z-10 flex justify-between items-start">
-                  <div className="min-w-0 pr-4">
-                    <p className={`text-[8px] font-black uppercase tracking-[0.3em] mb-1.5 opacity-100 dark:opacity-40 truncate ${statusColor}`}>{stock.Item.category}</p>
-                    <p className="text-sm font-black text-foreground uppercase truncate tracking-tight group-hover/item:text-foreground transition-colors leading-tight">{stock.Item.name}</p>
-                  </div>
-                  <StatusIcon className={`w-5 h-5 shrink-0 ${statusColor} ${isCritical ? 'animate-bounce' : ''}`} />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground truncate">
+                    {stock.Item.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                    {stock.Item.category || "Uncategorized"}
+                  </p>
                 </div>
-
-                <div className="relative z-10 flex justify-between items-end border-t border-border pt-4 mt-auto">
-                  <div className="flex flex-col">
-                    <p className={`text-3xl font-black tracking-tighter ${statusColor} drop-shadow-2xl leading-none`}>
-                      {stock.quantity}
-                      <span className="text-[10px] text-muted-foreground ml-1.5 font-bold uppercase tracking-widest">{hasConversion ? 'PCS' : stock.Item.unit}</span>
-                    </p>
-                    {hasConversion && (
-                      <p className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest mt-1.5">
-                        ({(stock.quantity / stock.Item.piecesPerBox).toFixed(1)} {stock.Item.unit})
-                      </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={cn(
+                      "px-2.5 py-0.5 rounded-full text-xs font-semibold",
+                      isCritical
+                        ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                        : isLow
+                        ? "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
+                        : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                     )}
-                  </div>
-                  <div className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border ${statusBorder.replace('10', '20')} ${statusColor} bg-foreground/5`}>
-                    {isCritical ? "DEPLETED" : isLow ? "LOW SIGNAL" : "OPTIMAL"}
-                  </div>
+                  >
+                    {stock.quantity} {stock.Item.unit}
+                  </span>
+                  {isCritical || isLow ? (
+                    <AlertCircle
+                      className={cn(
+                        "w-4 h-4",
+                        isCritical ? "text-rose-500" : "text-amber-500"
+                      )}
+                    />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  )}
                 </div>
               </div>
             )
           })
         )}
       </div>
+
+      {filteredStocks.length > INITIAL_LIMIT && !searchTerm.trim() && (
+        <div className="px-5 py-3 border-t border-border bg-muted/15 flex justify-center">
+          <button
+            onClick={() => setShowAll(!showAll)}
+            className="px-4 py-1.5 rounded-lg border border-border bg-card hover:bg-muted text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-colors"
+          >
+            {showAll ? (
+              <>
+                Show fewer items <ChevronUp className="w-3.5 h-3.5" />
+              </>
+            ) : (
+              <>
+                Show all {filteredStocks.length} items{" "}
+                <ChevronDown className="w-3.5 h-3.5" />
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

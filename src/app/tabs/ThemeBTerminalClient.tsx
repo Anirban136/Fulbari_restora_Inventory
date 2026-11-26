@@ -260,7 +260,7 @@ export function ThemeBTerminalClient({
                   isSelected 
                     ? "text-white/95 font-bold" 
                     : hasCustomer
-                      ? "text-emerald-400 font-black tracking-wide"
+                      ? "text-emerald-600 dark:text-emerald-400 font-black tracking-wide"
                       : "text-muted-foreground font-semibold"
                 }`}
                 title={hasCustomer ? `Customer: ${displaySubText}` : displaySubText}

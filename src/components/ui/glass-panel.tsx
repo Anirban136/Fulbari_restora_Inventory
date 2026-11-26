@@ -6,19 +6,19 @@ interface GlassPanelProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "default" | "card" | "subtle"
 }
 
-export function GlassPanel({ 
-  children, 
+export function GlassPanel({
+  children,
   variant = "default",
   className,
   ...props
 }: GlassPanelProps) {
   return (
-    <div 
+    <div
       className={cn(
-        "relative overflow-hidden group",
-        variant === "default" && "glass-panel p-8 lg:p-12 rounded-[3rem] border border-foreground/10 bg-foreground/[0.03] shadow-2xl backdrop-blur-3xl",
-        variant === "card" && "glass-panel p-6 rounded-[2.5rem] border border-foreground/10 bg-foreground/5 hover:bg-foreground/[0.08] transition-all shadow-xl",
-        variant === "subtle" && "glass-panel p-4 rounded-2xl border border-foreground/5 bg-foreground/[0.02] shadow-sm",
+        "relative overflow-hidden bg-card border border-border transition-all duration-200",
+        variant === "default" && "p-5 lg:p-6 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)]",
+        variant === "card" && "p-5 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]",
+        variant === "subtle" && "p-4 rounded-lg bg-muted/40 border-border/80 shadow-none",
         className
       )}
       {...props}

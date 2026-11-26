@@ -98,7 +98,7 @@ export function TableGrid({ activeTabs, outletId, isCafe }: TableGridProps) {
           return (
             <div key={tableNum} className="relative group h-44 animate-in fade-in zoom-in duration-500 z-10 hover:z-50">
                 <Link href={`/tabs/${activeTab.id}`} className="block h-full">
-                    <div className={`relative h-full ${isPaidHold ? "bg-emerald-500/20 border-emerald-500 shadow-[0_0_30px_-10px_rgba(16,185,129,0.4)]" : "bg-red-600/20 border-red-500/40"} border-2 hover:${isPaidHold ? "border-emerald-400" : "border-red-500"} rounded-[2rem] p-5 transition-all duration-500 hover:shadow-[0_20px_50px_-10px_${isPaidHold ? "rgba(16,185,129,0.5)" : "rgba(239,68,68,0.4)"}] hover:-translate-y-2 flex flex-col justify-between overflow-visible backdrop-blur-md bg-background/50`}>
+                    <div className={`relative h-full ${isPaidHold ? "bg-emerald-500/20 border-emerald-500 shadow-[0_0_30px_-10px_rgba(16,185,129,0.4)]" : "bg-red-600/20 border-red-500/40"} border-2 hover:${isPaidHold ? "border-emerald-400" : "border-red-500"} rounded-xl p-5 transition-all duration-500 hover:shadow-[0_20px_50px_-10px_${isPaidHold ? "rgba(16,185,129,0.5)" : "rgba(239,68,68,0.4)"}] hover:-translate-y-2 flex flex-col justify-between overflow-visible backdrop-blur-md bg-background/50`}>
                         
                         {/* Decorator */}
                         <div className={`absolute -right-4 -top-4 w-24 h-24 ${isPaidHold ? "bg-emerald-500/10" : "bg-red-600/10"} rounded-full blur-2xl group-hover:${isPaidHold ? "bg-emerald-500/20" : "bg-red-500/20"} transition-all duration-500`}></div>
@@ -108,7 +108,7 @@ export function TableGrid({ activeTabs, outletId, isCafe }: TableGridProps) {
                                 <span className={`text-3xl font-black text-foreground group-hover:${isPaidHold ? "text-emerald-500" : "text-red-500"} transition-colors`}>T-{tableNum}</span>
                                 <div className="flex items-center gap-1.5 mt-1">
                                     <div className={`w-2 h-2 rounded-full ${isPaidHold ? "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" : "bg-red-500 animate-pulse"}`}></div>
-                                    <span className={`text-[10px] font-black ${isPaidHold ? "text-emerald-500" : "text-red-500"} tracking-[0.2em] uppercase`}>{isPaidHold ? "Paid - Serv" : "Occupied"}</span>
+                                    <span className={`text-[10px] font-black ${isPaidHold ? "text-emerald-500" : "text-red-500"} tracking-wider uppercase`}>{isPaidHold ? "Paid - Serv" : "Occupied"}</span>
                                 </div>
                             </div>
                             <div className={`bg-foreground/10 backdrop-blur-md border border-border p-2 rounded-xl group-hover:${isPaidHold ? "border-emerald-500/50" : "border-red-500/50"} transition-colors`}>
@@ -181,7 +181,7 @@ export function TableGrid({ activeTabs, outletId, isCafe }: TableGridProps) {
             key={tableNum}
             disabled={isPending}
             onClick={() => handleOpenTable(tableNum)}
-            className="relative group bg-foreground/[0.03] border-2 border-dashed border-border hover:border-emerald-500/50 hover:bg-emerald-500/5 rounded-[2rem] p-5 transition-all duration-500 hover:shadow-[0_20px_50px_-10px_rgba(16,185,129,0.25)] hover:-translate-y-2 h-44 flex flex-col justify-between items-center text-center disabled:opacity-50 backdrop-blur-sm overflow-hidden animate-in fade-in zoom-in duration-500"
+            className="relative group bg-foreground/[0.03] border-2 border-dashed border-border hover:border-emerald-500/50 hover:bg-emerald-500/5 rounded-xl p-5 transition-all duration-500 hover:shadow-[0_20px_50px_-10px_rgba(16,185,129,0.25)] hover:-translate-y-2 h-44 flex flex-col justify-between items-center text-center disabled:opacity-50 backdrop-blur-sm overflow-hidden animate-in fade-in zoom-in duration-500"
           >
             <div className="flex justify-between w-full items-start relative z-10">
               <span className="text-3xl font-black text-muted-foreground group-hover:text-emerald-600 transition-colors">T-{tableNum}</span>

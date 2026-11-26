@@ -54,16 +54,16 @@ export function EditStockInPriceDialog({ ledgerId, itemName, quantity, unit, cur
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
         <button
-          className="p-1.5 rounded-lg bg-foreground/5 border border-foreground/5 text-muted-foreground hover:text-amber-400 transition-all hover:bg-amber-500/10 active:scale-90"
+          className="p-1.5 rounded-lg bg-foreground/5 border border-foreground/5 text-muted-foreground hover:text-amber-600 dark:text-amber-400 transition-all hover:bg-amber-500/10 active:scale-90"
           title="Edit Historical Price"
         >
           <Pencil className="w-3 h-3" />
         </button>
       } />
-      <DialogContent className="sm:max-w-[420px] bg-background/95 backdrop-blur-2xl border-border rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-[420px] bg-background/95 border-border rounded-3xl shadow-2xl">
         <DialogHeader className="mb-2">
           <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-4 border border-amber-500/20">
-            <Pencil className="w-6 h-6 text-amber-400" />
+            <Pencil className="w-6 h-6 text-amber-600 dark:text-amber-400" />
           </div>
           <DialogTitle className="text-xl font-black text-foreground">
             Edit Unit Price

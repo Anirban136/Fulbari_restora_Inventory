@@ -1,6 +1,5 @@
-export const dynamic = 'force-dynamic'
+export const dynamic = "force-dynamic"
 
-import { Activity } from "lucide-react"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect } from "next/navigation"
@@ -9,36 +8,42 @@ import { HeroHeader } from "@/components/ui/hero-header"
 import { Suspense } from "react"
 import { DashboardContent } from "./DashboardContent"
 import { DashboardSkeleton } from "./DashboardSkeleton"
+import { Calendar } from "lucide-react"
 
 export default async function DashboardOverview() {
   const session = await getServerSession(authOptions)
-  if (!session) redirect('/login')
-  
-  const role = session.user?.role
-  if (role === "INV_MANAGER") redirect('/dashboard/inventory')
-  if (role !== "OWNER") redirect('/login')
-  
-  return (
-    <div className="space-y-10 relative px-4 pt-6 pb-20 max-w-[1600px] mx-auto">
-      {/* Background Decorators */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+  if (!session) redirect("/login")
 
-      <HeroHeader 
-        title="Command"
-        highlightedWord="Center"
-        subtitle={`Live Flow Analysis • ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}`}
-        badgeText="Overview"
-        statusText="Systems Active"
-        icon={<Activity className="w-6 h-6 text-foreground" />}
-        sideComponent={<FinancialReports />}
-        colorGradient="from-primary/50 to-emerald-500"
-        className="mb-8"
+  const role = session.user?.role
+  if (role === "INV_MANAGER") redirect("/dashboard/inventory")
+  if (role !== "OWNER") redirect("/login")
+
+  const todayLabel = new Date().toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
+
+  return (
+    <div className="space-y-6">
+      <HeroHeader
+        title="Dashboard"
+        subtitle="Your business at a glance"
+        sideComponent={
+          <div className="flex items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-card border border-border text-xs font-medium text-foreground shadow-2xs">
+              <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
+              <span>{todayLabel}</span>
+            </div>
+            <FinancialReports />
+          </div>
+        }
       />
 
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent userRole={role} />
       </Suspense>
-
     </div>
   )
 }

@@ -170,7 +170,7 @@ export default async function TabTerminal({ params }: { params: Promise<{ tabId:
       </div>
 
       {/* Right Pane: CART / BILL */}
-      <div className="w-full lg:w-1/3 lg:min-w-[400px] lg:max-w-[500px] bg-background/80 dark:bg-black/40 backdrop-blur-2xl flex flex-col border-t lg:border-t-0 lg:border-l border-border shadow-[0_-20px_80px_rgba(0,0,0,0.1)] dark:shadow-[0_-20px_80px_rgba(0,0,0,0.8)] lg:shadow-[-20px_0_40px_rgba(0,0,0,0.05)] lg:dark:shadow-[-20px_0_40px_rgba(0,0,0,0.5)] z-20 shrink-0 relative lg:h-full">
+      <div className="w-full lg:w-1/3 lg:min-w-[400px] lg:max-w-[500px] bg-background/80 dark:bg-muted/50 flex flex-col border-t lg:border-t-0 lg:border-l border-border shadow-[0_-20px_80px_rgba(0,0,0,0.1)] dark:shadow-[0_-20px_80px_rgba(0,0,0,0.8)] lg:shadow-[-20px_0_40px_rgba(0,0,0,0.05)] lg:dark:shadow-[-20px_0_40px_rgba(0,0,0,0.5)] z-20 shrink-0 relative lg:h-full">
         <header className="p-3 sm:p-8 border-b border-border bg-foreground/5 relative overflow-hidden shrink-0">
           <div className={`absolute top-0 right-0 w-32 h-32 ${isCafe ? "bg-orange-500/10" : "bg-sky-500/10"} rounded-full blur-[40px] pointer-events-none`}></div>
           <h2 className="text-xl sm:text-3xl font-black text-foreground tracking-tight break-words relative z-10 text-glow">{tab.customerName}</h2>

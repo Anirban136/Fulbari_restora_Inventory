@@ -53,22 +53,22 @@ export function AddManualBillDialog({ vendor }: AddManualBillDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
         <button
-          className="p-3 rounded-2xl bg-foreground/5 border border-foreground/5 text-amber-400/60 hover:text-amber-400 transition-all hover:bg-amber-500/10 active:scale-90"
+          className="p-3 rounded-2xl bg-foreground/5 border border-foreground/5 text-amber-600 dark:text-amber-400/60 hover:text-amber-600 dark:text-amber-400 transition-all hover:bg-amber-500/10 active:scale-90"
           title={`Add Manual Bill for ${vendor.name}`}
         >
           <FilePlus2 className="w-4 h-4" />
         </button>
       } />
-      <DialogContent className="sm:max-w-[450px] bg-background/95 backdrop-blur-2xl border-border rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-[450px] bg-background/95 border-border rounded-3xl shadow-2xl">
         <DialogHeader className="mb-2">
           <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-4 border border-amber-500/20">
-            <FilePlus2 className="w-6 h-6 text-amber-400" />
+            <FilePlus2 className="w-6 h-6 text-amber-600 dark:text-amber-400" />
           </div>
           <DialogTitle className="text-xl font-black text-foreground">
             Add Manual Bill
           </DialogTitle>
           <DialogDescription className="text-muted-foreground leading-relaxed">
-            Record a historical or external purchase for <span className="text-amber-400 font-bold">{vendor.name}</span>. This will increase the balance due.
+            Record a historical or external purchase for <span className="text-amber-600 dark:text-amber-400 font-bold">{vendor.name}</span>. This will increase the balance due.
           </DialogDescription>
         </DialogHeader>
 

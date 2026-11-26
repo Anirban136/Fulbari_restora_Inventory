@@ -51,12 +51,12 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
             <PlusCircle className="w-4 h-4 text-primary" /> New Item
           </Button>
         ) : (
-          <Button className="h-12 px-6 rounded-2xl md:rounded-[2rem] bg-primary hover:bg-emerald-500 text-primary-foreground font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 sm:w-auto w-full uppercase tracking-wider text-[11px]">
+          <Button className="h-12 px-6 rounded-2xl md:rounded-xl bg-primary hover:bg-emerald-500 text-primary-foreground font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 sm:w-auto w-full uppercase tracking-wider text-[11px]">
             <PlusCircle className="w-5 h-5" /> ADD NEW ITEM
           </Button>
         )
       } />
-      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 backdrop-blur-3xl border-border rounded-[2.5rem] sm:rounded-[3rem] shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl sm:rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
         {/* Explicit Close Button - Positioned lower to avoid notches/status bars */}
         <DialogClose render={<button className="absolute top-8 right-8 p-3 rounded-2xl bg-foreground/5 border border-border text-foreground/40 hover:text-foreground transition-all active:scale-90 z-50"><X className="w-5 h-5" /></button>} />
         
@@ -65,7 +65,7 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
         {/* Scrollable container for mobile comfort */}
         <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-6 sm:p-10">
           <DialogHeader className="mb-8">
-             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-center mb-6 border border-primary/20 shadow-inner">
+             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-[1.5rem] sm:rounded-xl flex items-center justify-center mb-6 border border-primary/20 shadow-inner">
                <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
              </div>
             <DialogTitle className="text-3xl sm:text-4xl font-black text-foreground tracking-tighter uppercase leading-none">Global Item Entry</DialogTitle>
@@ -76,13 +76,13 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
 
           <form action={handleSubmit} className="space-y-6 sm:space-y-8">
             <div className="space-y-3">
-              <Label htmlFor="name" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">ITEM NAME</Label>
+              <Label htmlFor="name" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">ITEM NAME</Label>
               <Input id="name" name="name" placeholder="e.g. PREMIUM ESPRESSO BEANS" required className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/30 rounded-2xl pl-5 pr-5 text-sm focus-visible:ring-primary/40 focus:border-primary/50 transition-all font-bold uppercase tracking-widest shadow-inner" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label htmlFor="category" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">CATEGORY</Label>
+                <Label htmlFor="category" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">CATEGORY</Label>
                 <CategoryCombobox 
                   key={open ? 'open' : 'closed'} 
                   name="category" 
@@ -91,7 +91,7 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="unit" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">UNIT</Label>
+                <Label htmlFor="unit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">UNIT</Label>
                 <select 
                   name="unit" 
                   id="unit" 
@@ -117,7 +117,7 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label htmlFor="recipeUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">RECIPE UNIT (Optional)</Label>
+                <Label htmlFor="recipeUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">RECIPE UNIT (Optional)</Label>
                 <select 
                   name="recipeUnit" 
                   id="recipeUnit" 
@@ -138,37 +138,37 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="conversionFactor" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">RECIPES PER BASE UNIT</Label>
+                <Label htmlFor="conversionFactor" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">RECIPES PER BASE UNIT</Label>
                 <Input id="conversionFactor" name="conversionFactor" type="number" step="0.01" placeholder="e.g. 1000 (if 1 Kg = 1000 gm)" defaultValue="1" className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/20 rounded-2xl focus-visible:ring-primary/40 font-black text-xs" />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label htmlFor="costPerUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] ml-1">BUY PRICE (₹)</Label>
+                <Label htmlFor="costPerUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">BUY PRICE (₹)</Label>
                 <Input id="costPerUnit" name="costPerUnit" type="number" step="0.01" placeholder="0.00" className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/20 rounded-2xl focus-visible:ring-primary/40 font-black text-lg" />
               </div>
               <div className="space-y-3">
-                <Label htmlFor="sellPrice" className="text-[10px] font-black text-primary uppercase tracking-[0.3em] ml-1">SELL PRICE (₹)</Label>
+                <Label htmlFor="sellPrice" className="text-[10px] font-black text-primary uppercase tracking-wider ml-1">SELL PRICE (₹)</Label>
                 <Input id="sellPrice" name="sellPrice" type="number" step="0.01" placeholder="0.00" className="h-14 bg-foreground/[0.03] border-primary/20 text-primary placeholder:text-primary/10 rounded-2xl focus-visible:ring-primary/40 font-black text-lg shadow-[0_0_20px_rgba(16,185,129,0.05)]" />
               </div>
             </div>
 
             <div className={`grid gap-6 transition-all duration-500 ${showPiecesPerBox ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
               <div className="space-y-3">
-                <Label htmlFor="minStock" className="text-[10px] font-black text-amber-500 uppercase tracking-[0.3em] ml-1">LOW STOCK ALERT</Label>
+                <Label htmlFor="minStock" className="text-[10px] font-black text-amber-500 uppercase tracking-wider ml-1">LOW STOCK ALERT</Label>
                 <Input id="minStock" name="minStock" type="number" step="0.01" placeholder="5.00" className="h-14 bg-foreground/[0.03] border-amber-500/20 text-amber-500 placeholder:text-amber-500/10 rounded-2xl focus-visible:ring-amber-500/40 font-black text-lg" />
               </div>
               {showPiecesPerBox && (
                 <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300">
-                  <Label htmlFor="piecesPerBox" className="text-[10px] font-black text-blue-400 uppercase tracking-[0.3em] ml-1">Pieces / {unit}</Label>
-                  <Input id="piecesPerBox" name="piecesPerBox" type="number" placeholder="20" required className="h-14 bg-foreground/[0.03] border-blue-500/20 text-blue-400 placeholder:text-blue-400/10 rounded-2xl focus-visible:ring-blue-500/40 font-black text-lg shadow-inner" />
+                  <Label htmlFor="piecesPerBox" className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-wider ml-1">Pieces / {unit}</Label>
+                  <Input id="piecesPerBox" name="piecesPerBox" type="number" placeholder="20" required className="h-14 bg-foreground/[0.03] border-blue-500/20 text-blue-600 dark:text-blue-400 placeholder:text-blue-600 dark:text-blue-400/10 rounded-2xl focus-visible:ring-blue-500/40 font-black text-lg shadow-inner" />
                 </div>
               )}
             </div>
 
             <div className="pt-6 pb-4">
-              <Button type="submit" disabled={loading} className="w-full h-16 text-sm font-black uppercase tracking-[0.4em] bg-foreground text-background hover:opacity-90 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3">
+              <Button type="submit" disabled={loading} className="w-full h-16 text-sm font-black uppercase tracking-wider bg-foreground text-background hover:opacity-90 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3">
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "SUBMIT"} <ArrowRight className="w-4 h-4" />
               </Button>
             </div>

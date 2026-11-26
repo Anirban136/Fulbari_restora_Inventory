@@ -48,7 +48,7 @@ export function EditTransactionModal({ tabId, currentAmount, currentMode }: { ta
           <Pencil className="h-4 w-4" />
         </Button>
       } />
-      <DialogContent className="sm:max-w-[425px] bg-background border-border text-foreground rounded-[2rem] overflow-hidden">
+      <DialogContent className="sm:max-w-[425px] bg-background border-border text-foreground rounded-xl overflow-hidden">
         <DialogHeader className="pt-6 px-6">
           <DialogTitle className="text-2xl font-black uppercase tracking-tighter">Modify Bill</DialogTitle>
         </DialogHeader>
@@ -56,7 +56,7 @@ export function EditTransactionModal({ tabId, currentAmount, currentMode }: { ta
         <div className="p-6 space-y-8">
           {/* Action 1: Full Edit (Preferred) */}
           <div className="space-y-4">
-            <h3 className="text-[10px] font-black uppercase text-primary tracking-[0.2em] px-1 italic">Option A: Detailed Correction</h3>
+            <h3 className="text-[10px] font-black uppercase text-primary tracking-wider px-1 italic">Option A: Detailed Correction</h3>
             <Button 
                onClick={handleReopen} 
                disabled={reopenLoading}
@@ -77,12 +77,12 @@ export function EditTransactionModal({ tabId, currentAmount, currentMode }: { ta
 
           <div className="relative">
              <div className="absolute inset-x-0 top-1/2 h-px bg-border"></div>
-             <span className="relative bg-background px-4 text-[8px] font-black uppercase tracking-[0.3em] text-muted-foreground/30 left-1/2 -translate-x-1/2 italic">OR</span>
+             <span className="relative bg-background px-4 text-[8px] font-black uppercase tracking-wider text-muted-foreground/30 left-1/2 -translate-x-1/2 italic">OR</span>
           </div>
 
           {/* Action 2: Quick Adjustment */}
           <div className="space-y-6">
-            <h3 className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em] px-1 italic">Option B: Quick Fix</h3>
+            <h3 className="text-[10px] font-black uppercase text-muted-foreground tracking-wider px-1 italic">Option B: Quick Fix</h3>
             <div className="space-y-4 bg-foreground/5 p-5 rounded-2xl border border-border">
               <div className="grid gap-2">
                 <Label htmlFor="amount" className="text-[9px] font-black uppercase text-muted-foreground tracking-widest opacity-40">Adjust Amount (₹)</Label>

@@ -266,7 +266,7 @@ export function ManualBulkDispatch({
     <div className="space-y-8 animate-in fade-in duration-700 w-full mx-auto pb-32">
       
       {/* --- DISPATCH OVERVIEW HEADER --- */}
-      <div className="glass-panel p-8 rounded-[2.5rem] border-2 border-blue-500/20 bg-blue-500/[0.03] shadow-xl relative overflow-hidden group">
+      <div className="glass-panel p-8 rounded-xl border-2 border-blue-500/20 bg-blue-500/[0.03] shadow-xl relative overflow-hidden group">
         <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform pointer-events-none">
            <ArrowRightLeft className="w-32 h-32 text-blue-500" />
         </div>
@@ -279,7 +279,7 @@ export function ManualBulkDispatch({
                  </div>
                  <div>
                     <h3 className="text-3xl font-black text-foreground tracking-tighter uppercase">Bulk <span className="text-blue-500 italic">Dispatch</span></h3>
-                    <p className="text-muted-foreground text-[10px] font-black uppercase tracking-[0.3em] opacity-60">Shipment grid control</p>
+                    <p className="text-muted-foreground text-[10px] font-black uppercase tracking-wider opacity-60">Shipment grid control</p>
                  </div>
               </div>
            </div>
@@ -299,7 +299,7 @@ export function ManualBulkDispatch({
       </div>
 
       {/* --- SPREADSHEET TABLE (DESKTOP) --- */}
-      <div className="hidden md:block rounded-[2rem] border-2 border-border/50 bg-background/40 glass-panel shadow-sm">
+      <div className="hidden md:block rounded-xl border-2 border-border/50 bg-background/40 glass-panel shadow-sm">
          <div className="overflow-x-auto overflow-y-visible min-h-[500px]">
          <table className="w-full text-left text-sm whitespace-nowrap">
             <thead className="bg-muted/30 border-b border-border/50 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
@@ -464,7 +464,7 @@ export function ManualBulkDispatch({
          {rows.map((row, idx) => {
             const isOverstock = Number(row.quantity) > row.currentStock && row.selectedItemId;
             return (
-            <div key={row.id} className="glass-panel p-5 rounded-[2rem] border-2 border-border/50 bg-background/40 relative group shadow-sm flex flex-col gap-5">
+            <div key={row.id} className="glass-panel p-5 rounded-xl border-2 border-border/50 bg-background/40 relative group shadow-sm flex flex-col gap-5">
                <div className="absolute -top-3 -left-3 h-8 w-8 bg-muted/80 rounded-xl flex items-center justify-center font-black text-xs text-muted-foreground shadow-sm border border-border/50 backdrop-blur-md">
                   {idx + 1}
                </div>
@@ -583,14 +583,14 @@ export function ManualBulkDispatch({
             )
          })}
          
-         <Button onClick={addEmptyRow} variant="outline" className="w-full border-2 border-dashed border-blue-500/30 text-blue-500 hover:bg-blue-500/5 rounded-[2rem] font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
+         <Button onClick={addEmptyRow} variant="outline" className="w-full border-2 border-dashed border-blue-500/30 text-blue-500 hover:bg-blue-500/5 rounded-xl font-black uppercase tracking-widest text-sm h-16 transition-all shadow-sm">
             <Plus className="w-5 h-5 mr-3" /> Insert New Dispatch Row
          </Button>
       </div>
 
       {/* --- RESULTS REPORT --- */}
       {importResult && (
-        <div className="glass-panel p-8 rounded-[3rem] border-2 border-emerald-500/20 bg-emerald-500/[0.02] backdrop-blur-2xl animate-in zoom-in-95 duration-500 shadow-2xl mt-8">
+        <div className="glass-panel p-8 rounded-xl border-2 border-emerald-500/20 bg-emerald-500/[0.02] animate-in zoom-in-95 duration-500 shadow-2xl mt-8">
            <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
                  <div className="h-12 w-12 bg-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30">
@@ -623,7 +623,7 @@ export function ManualBulkDispatch({
                <h5 className="text-[10px] font-black uppercase tracking-widest text-red-500">Error Details</h5>
                <div className="bg-red-500/5 border border-red-500/20 rounded-xl p-4 space-y-2 max-h-40 overflow-y-auto">
                  {importResult.errors.map((err, i) => (
-                   <div key={i} className="text-xs text-red-400 font-bold">{err}</div>
+                   <div key={i} className="text-xs text-red-600 dark:text-red-400 font-bold">{err}</div>
                  ))}
                </div>
              </div>
@@ -636,7 +636,7 @@ export function ManualBulkDispatch({
         <Button 
           onClick={handleSubmitBatch} 
           disabled={isSubmitting || validItemCount === 0}
-          className="w-full h-16 rounded-[2rem] bg-blue-600 hover:bg-blue-500 text-white font-black uppercase tracking-widest text-sm shadow-[0_20px_50px_rgba(59,130,246,0.5)] transition-all active:scale-95 disabled:opacity-50 disabled:shadow-none"
+          className="w-full h-16 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black uppercase tracking-widest text-sm shadow-[0_20px_50px_rgba(59,130,246,0.5)] transition-all active:scale-95 disabled:opacity-50 disabled:shadow-none"
         >
           {isSubmitting ? <Loader2 className="w-6 h-6 animate-spin mr-3" /> : <Save className="w-6 h-6 mr-3" />} 
           Sync {validItemCount} Rows

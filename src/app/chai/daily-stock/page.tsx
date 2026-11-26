@@ -152,7 +152,7 @@ export default async function ChaiDailyStockPage() {
         {items.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-32 text-center opacity-20">
             <ClipboardList className="w-16 h-16 mb-4" />
-            <p className="font-black tracking-[0.4em] uppercase text-xs text-muted-foreground">
+            <p className="font-black tracking-wider uppercase text-xs text-muted-foreground">
               No menu items found for this outlet
             </p>
           </div>

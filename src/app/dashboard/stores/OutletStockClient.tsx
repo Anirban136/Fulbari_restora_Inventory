@@ -1,24 +1,13 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { 
-  StoreIcon, 
-  Search, 
-  History, 
-  LayoutGrid, 
-  PlusCircle,
-  Filter,
-  Package,
-  ChevronRight,
-  TrendingDown,
-  AlertTriangle,
-  Zap,
+import {
+  Search,
+  History,
   Box,
-  ArrowUpRight,
-  Calendar,
   Building2,
-  Trophy,
-  Activity
+  Calendar,
+  Edit2,
 } from "lucide-react"
 import {
   Table,
@@ -29,35 +18,28 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { HeroHeader } from "@/components/ui/hero-header"
-import {
-  Dialog,
-  DialogContent,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { adjustOutletStock } from "../inventory/actions"
 import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
-import { 
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { TablePagination } from "@/components/ui/table-pagination"
 
-export function OutletStockClient({ 
-  outlets, 
-  recentConsumptions 
-}: { 
-  outlets: any[], 
-  recentConsumptions: any[] 
+export function OutletStockClient({
+  outlets,
+  recentConsumptions,
+}: {
+  outlets: any[]
+  recentConsumptions: any[]
 }) {
-  const [selectedType, setSelectedType] = useState<string>(outlets[0]?.type || "ALL")
+  const [selectedType, setSelectedType] = useState<string>(
+    outlets[0]?.type || "ALL"
+  )
   const [selectedOutletId, setSelectedOutletId] = useState(outlets[0]?.id || "")
   const [selectedCategory, setSelectedCategory] = useState("ALL")
   const [searchQuery, setSearchQuery] = useState("")
-  
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+
   const [editingStockId, setEditingStockId] = useState<string | null>(null)
   const [editQuantity, setEditQuantity] = useState<string>("")
   const [isSaving, setIsSaving] = useState(false)
@@ -78,7 +60,7 @@ export function OutletStockClient({
       setEditingStockId(null)
       return
     }
-    
+
     setIsSaving(true)
     try {
       const formData = new FormData()
@@ -87,7 +69,7 @@ export function OutletStockClient({
       formData.append("quantity", Math.abs(diff).toString())
       formData.append("mode", diff > 0 ? "ADD" : "REMOVE")
       await adjustOutletStock(formData)
-      toast.success(`Stock adjusted successfully!`)
+      toast.success("Stock adjusted successfully!")
       setEditingStockId(null)
     } catch (error: any) {
       toast.error(error.message || "Failed to adjust stock")
@@ -96,14 +78,12 @@ export function OutletStockClient({
     }
   }
 
-  // Group outlets by type and deduplicate by name
   const groupedOutlets = useMemo(() => {
     const groups: Record<string, any[]> = {}
-    outlets.forEach(o => {
+    outlets.forEach((o) => {
       const type = o.type?.toUpperCase() || "UNCATEGORIZED"
       if (!groups[type]) groups[type] = []
-      
-      const existing = groups[type].find(prev => prev.name === o.name)
+      const existing = groups[type].find((prev) => prev.name === o.name)
       if (existing) {
         if ((o.Stock?.length || 0) > (existing.Stock?.length || 0)) {
           const index = groups[type].indexOf(existing)
@@ -117,11 +97,13 @@ export function OutletStockClient({
   }, [outlets])
 
   const types = Object.keys(groupedOutlets)
-  const outletsForType = selectedType === "ALL" ? outlets : (groupedOutlets[selectedType] || [])
-  const selectedOutlet = outlets.find(o => o.id === selectedOutletId)
+  const outletsForType =
+    selectedType === "ALL" ? outlets : groupedOutlets[selectedType] || []
+  const selectedOutlet = outlets.find((o) => o.id === selectedOutletId)
 
   const handleTypeChange = (type: string) => {
     setSelectedType(type)
+    setSelectedCategory("ALL")
     const outletsInType = groupedOutlets[type]
     if (outletsInType && outletsInType.length > 0) {
       setSelectedOutletId(outletsInType[0].id)
@@ -130,422 +112,389 @@ export function OutletStockClient({
 
   const categories = useMemo(() => {
     if (!selectedOutlet) return []
-    const cats = new Set<string>(selectedOutlet.Stock.map((s: any) => s.Item.category || "Uncategorized"))
+    const cats = new Set<string>(
+      selectedOutlet.Stock.map((s: any) => s.Item.category || "Uncategorized")
+    )
     return Array.from(cats).sort()
   }, [selectedOutlet])
 
   const filteredStock = useMemo(() => {
     if (!selectedOutlet) return []
     return selectedOutlet.Stock.filter((stock: any) => {
-      const matchesSearch = stock.Item.name.toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesCategory = selectedCategory === "ALL" || (stock.Item.category || "Uncategorized") === selectedCategory
+      const matchesSearch = stock.Item.name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase())
+      const matchesCategory =
+        selectedCategory === "ALL" ||
+        (stock.Item.category || "Uncategorized") === selectedCategory
       return matchesSearch && matchesCategory
     })
   }, [selectedOutlet, searchQuery, selectedCategory])
 
-  // Get color based on outlet type
-  const getTypeColor = (type: string) => {
-    switch (type) {
-      case 'RESTAURANT': return 'from-orange-500 to-rose-600'
-      case 'CAFE': return 'from-amber-400 to-orange-600'
-      case 'CHAI_JOINT': return 'from-sky-400 to-blue-600'
-      default: return 'from-purple-500 to-indigo-600'
-    }
-  }
-
   return (
-    <div className="space-y-10 pb-24 max-w-[1500px] mx-auto animate-in fade-in duration-1000">
-      
-      {/* 1. HERO HEADER SECTION */}
-      <HeroHeader 
-        title="Outlet"
-        highlightedWord="Repository"
-        subtitle="Precision inventory management across the Fulbari Network. Monitor burn rates, adjust stock levels, and visualize product flow in real-time."
-        badgeText="Central Intelligence"
-        statusText="Live Network Active"
-        icon={<StoreIcon className="w-6 h-6 text-foreground" />}
-        colorGradient={getTypeColor(selectedOutlet?.type || "")}
-        sideComponent={
-          <div className="flex items-center gap-3 px-6 py-4 bg-foreground/5 border border-foreground/5 rounded-2xl backdrop-blur-md">
-             <Activity className="w-4 h-4 text-primary animate-pulse" />
-             <span className="text-[10px] font-black text-foreground/40 uppercase tracking-widest">System Health: <span className="text-emerald-500">Optimal</span></span>
-          </div>
-        }
+    <div className="space-y-6">
+      <HeroHeader
+        title="Outlets Stock"
+        subtitle="View and inline-adjust live inventory levels across every outlet"
       />
 
-      {/* 2. NAVIGATION & ANALYTICS BAR */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-        
-        {/* Type Selection (The "Tabs") */}
-        <div className="lg:col-span-8 space-y-6">
-          <div className="flex items-center justify-between px-2">
-            <div className="flex items-center gap-3">
-              <Building2 className="w-4 h-4 text-primary" />
-              <h3 className="text-[11px] font-black text-foreground/50 uppercase tracking-[0.3em]">Network Segments</h3>
-            </div>
-            <div className="h-px flex-1 bg-foreground/5 mx-6"></div>
+      {/* Outlet Type & Location Selector + Search */}
+      <div className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+        <div className="px-5 pt-3 border-b border-border flex items-center gap-6 overflow-x-auto no-scrollbar">
+          {types.map((type) => (
+            <button
+              key={type}
+              onClick={() => handleTypeChange(type)}
+              className={cn(
+                "pb-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap capitalize",
+                selectedType === type
+                  ? "border-primary text-primary font-semibold"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {type.toLowerCase().replace("_", " ")}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-4 sm:p-5 border-b border-border bg-muted/20 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {outletsForType.length > 1 &&
+              outletsForType.map((outlet) => (
+                <button
+                  key={outlet.id}
+                  onClick={() => setSelectedOutletId(outlet.id)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors",
+                    selectedOutletId === outlet.id
+                      ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white border-transparent"
+                      : "bg-card text-muted-foreground border-border hover:text-foreground"
+                  )}
+                >
+                  {outlet.name}
+                </button>
+              ))}
+
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="h-9 px-3 rounded-lg bg-card border border-border text-xs font-medium text-foreground focus:outline-none"
+            >
+              <option value="ALL">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
-          
-          <nav className="flex flex-wrap items-center gap-3">
-            {types.map((type) => (
-              <button
-                key={type}
-                onClick={() => handleTypeChange(type)}
-                className={cn(
-                  "relative px-8 py-4 rounded-2xl text-[11px] font-black uppercase tracking-[0.2em] transition-all overflow-hidden group",
-                  selectedType === type 
-                    ? "text-foreground shadow-2xl" 
-                    : "text-foreground/40 hover:text-foreground bg-foreground/5 border border-foreground/5"
-                )}
-              >
-                {selectedType === type && (
-                  <div className={cn(
-                    "absolute inset-0 bg-gradient-to-br opacity-100 transition-opacity",
-                    getTypeColor(type)
-                  )}></div>
-                )}
-                <span className="relative z-10">{type.replace('_', ' ')}</span>
-                {selectedType === type && (
-                  <div className="absolute top-0 right-0 p-1">
-                    <div className="w-1 h-1 rounded-full bg-white animate-ping"></div>
-                  </div>
-                )}
-              </button>
-            ))}
-          </nav>
 
-          {/* Location Pips */}
-          {outletsForType.length > 1 && (
-            <div className="flex items-center gap-3 px-2 py-1 animate-in slide-in-from-left duration-500">
-               <span className="text-[9px] font-black text-foreground/20 uppercase tracking-widest mr-2">Locations:</span>
-               <div className="flex flex-wrap gap-2">
-                {outletsForType.map((outlet) => (
-                  <button
-                    key={outlet.id}
-                    onClick={() => setSelectedOutletId(outlet.id)}
-                    className={cn(
-                      "px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all",
-                      selectedOutletId === outlet.id
-                        ? "bg-foreground text-background shadow-xl"
-                        : "bg-foreground/5 text-foreground/30 border border-foreground/5 hover:border-foreground/20"
-                    )}
-                  >
-                    {outlet.name}
-                  </button>
-                ))}
-              </div>
+          <div className="relative flex-1 lg:max-w-xs">
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Input
+              placeholder="Search outlet stock..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9 pl-9 bg-card border-border rounded-lg text-sm"
+            />
+          </div>
+        </div>
+
+        {/* Desktop Table */}
+        {selectedOutlet && (
+          <>
+            <div className="hidden lg:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/50 border-b border-border hover:bg-muted/50">
+                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                      Product
+                    </TableHead>
+                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                      Category
+                    </TableHead>
+                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                      Stock Level
+                    </TableHead>
+                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground text-right">
+                      Quantity (Click to Edit)
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredStock.length === 0 ? (
+                    <TableRow>
+                      <TableCell
+                        colSpan={4}
+                        className="h-40 text-center text-muted-foreground"
+                      >
+                        <Box className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                        <p className="text-sm">No stock items found</p>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    filteredStock
+                      .slice(
+                        (Math.min(page, Math.max(1, Math.ceil(filteredStock.length / pageSize))) - 1) *
+                          pageSize,
+                        Math.min(page, Math.max(1, Math.ceil(filteredStock.length / pageSize))) *
+                          pageSize
+                      )
+                      .map((stock: any) => {
+                      const isCritical = stock.quantity <= 0
+                      const isLow =
+                        stock.quantity > 0 &&
+                        stock.quantity <= (stock.Item.minStock || 0)
+                      const progress = Math.min(
+                        Math.max(
+                          (stock.quantity / (stock.Item.minStock * 5 || 100)) * 100,
+                          5
+                        ),
+                        100
+                      )
+
+                      return (
+                        <TableRow
+                          key={stock.id}
+                          className="border-b border-border hover:bg-muted/30 transition-colors"
+                        >
+                          <TableCell className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center shrink-0">
+                                <Box className="w-4 h-4" />
+                              </div>
+                              <span className="font-medium text-foreground">
+                                {stock.Item.name}
+                              </span>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="px-5 py-3.5">
+                            <span className="px-2.5 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-medium">
+                              {stock.Item.category || "Uncategorized"}
+                            </span>
+                          </TableCell>
+
+                          <TableCell className="px-5 py-3.5 w-64">
+                            <div className="space-y-1">
+                              <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                                <div
+                                  className={cn(
+                                    "h-full rounded-full transition-all",
+                                    isCritical
+                                      ? "bg-rose-500"
+                                      : isLow
+                                      ? "bg-amber-500"
+                                      : "bg-emerald-500"
+                                  )}
+                                  style={{ width: `${isCritical ? 0 : progress}%` }}
+                                />
+                              </div>
+                              <p className="text-[11px] text-muted-foreground">
+                                Min: {stock.Item.minStock || 0} {stock.Item.unit}
+                              </p>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="px-5 py-3.5 text-right">
+                            <div
+                              onClick={() => {
+                                if (editingStockId !== stock.id) {
+                                  setEditingStockId(stock.id)
+                                  setEditQuantity(stock.quantity.toString())
+                                }
+                              }}
+                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/30 hover:border-primary/50 cursor-pointer transition-colors"
+                              title="Click to edit stock"
+                            >
+                              {editingStockId === stock.id ? (
+                                <Input
+                                  autoFocus
+                                  type="number"
+                                  step="0.01"
+                                  value={editQuantity}
+                                  onChange={(e) => setEditQuantity(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") e.currentTarget.blur()
+                                    if (e.key === "Escape") setEditingStockId(null)
+                                  }}
+                                  onBlur={() => handleSaveInline(stock)}
+                                  disabled={isSaving}
+                                  className="w-20 h-7 text-sm font-bold text-right"
+                                />
+                              ) : (
+                                <>
+                                  <span
+                                    className={cn(
+                                      "font-bold text-sm",
+                                      isCritical
+                                        ? "text-rose-600"
+                                        : isLow
+                                        ? "text-amber-600"
+                                        : "text-emerald-600"
+                                    )}
+                                  >
+                                    {stock.quantity}{" "}
+                                    {stock.Item.piecesPerBox ? "pcs" : stock.Item.unit}
+                                  </span>
+                                  <Edit2 className="w-3.5 h-3.5 text-muted-foreground" />
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })
+                  )}
+                </TableBody>
+              </Table>
             </div>
-          )}
-        </div>
 
-        {/* Global Search & Category Filter */}
-        <div className="lg:col-span-4 space-y-4">
-           <div className="glass-panel p-6 rounded-[2.5rem] border border-foreground/10 bg-foreground/5 shadow-2xl relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-focus-within:opacity-30 transition-opacity">
-                <Search className="w-12 h-12 text-foreground" />
-              </div>
-              
-              <div className="relative z-10 space-y-4">
-                <div className="relative">
-                  <Input 
-                    placeholder="SCAN OR SEARCH PRODUCT..." 
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-0 bg-transparent border-0 border-b border-foreground/10 rounded-none h-14 text-sm font-black tracking-widest text-foreground placeholder:text-foreground/10 focus-visible:ring-0 focus:border-primary transition-all uppercase"
-                  />
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                    <kbd className="hidden sm:inline-flex px-2 py-1 bg-foreground/5 border border-foreground/10 rounded text-[10px] text-foreground/30 font-black">⌘K</kbd>
-                  </div>
-                </div>
-                
-                <Select value={selectedCategory} onValueChange={(value) => value && setSelectedCategory(value)}>
-                  <SelectTrigger className="h-12 bg-foreground/5 border-foreground/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] text-foreground/60 hover:bg-foreground/10 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <Filter className="w-4 h-4 text-primary" />
-                      <SelectValue placeholder="All Categories" />
+            {/* Mobile Cards */}
+            <div className="lg:hidden divide-y divide-border">
+              {filteredStock
+                .slice(
+                  (Math.min(page, Math.max(1, Math.ceil(filteredStock.length / pageSize))) - 1) *
+                    pageSize,
+                  Math.min(page, Math.max(1, Math.ceil(filteredStock.length / pageSize))) *
+                    pageSize
+                )
+                .map((stock: any) => {
+                const isLow = stock.quantity <= (stock.Item.minStock || 0)
+                return (
+                  <div key={stock.id} className="p-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-sm text-foreground">
+                        {stock.Item.name}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {stock.Item.category || "Uncategorized"}
+                      </p>
                     </div>
-                  </SelectTrigger>
-                  <SelectContent className="bg-background border-foreground/10 rounded-2xl shadow-3xl">
-                    <SelectItem value="ALL" className="text-[10px] font-black uppercase tracking-widest py-3 hover:bg-foreground/5">All Categories</SelectItem>
-                    {categories.map(cat => (
-                      <SelectItem key={cat} value={cat} className="text-[10px] font-black uppercase tracking-widest py-3 hover:bg-foreground/5">{cat}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-           </div>
-        </div>
+                    <div
+                      onClick={() => {
+                        if (editingStockId !== stock.id) {
+                          setEditingStockId(stock.id)
+                          setEditQuantity(stock.quantity.toString())
+                        }
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-lg border text-xs font-bold cursor-pointer",
+                        isLow
+                          ? "bg-rose-50 border-rose-200 text-rose-700"
+                          : "bg-muted/40 border-border text-foreground"
+                      )}
+                    >
+                      {editingStockId === stock.id ? (
+                        <Input
+                          autoFocus
+                          type="number"
+                          step="0.01"
+                          value={editQuantity}
+                          onChange={(e) => setEditQuantity(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") e.currentTarget.blur()
+                            if (e.key === "Escape") setEditingStockId(null)
+                          }}
+                          onBlur={() => handleSaveInline(stock)}
+                          disabled={isSaving}
+                          className="w-20 h-7 text-xs font-bold text-right"
+                        />
+                      ) : (
+                        `${stock.quantity} ${
+                          stock.Item.piecesPerBox ? "pcs" : stock.Item.unit
+                        }`
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            <TablePagination
+              totalItems={filteredStock.length}
+              currentPage={Math.min(page, Math.max(1, Math.ceil(filteredStock.length / pageSize)))}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+            />
+          </>
+        )}
       </div>
 
-      {/* 3. CORE STOCK ENGINE DISPLAY */}
-      <main className="animate-in slide-in-from-bottom-8 duration-1000">
-        {selectedOutlet ? (
-          <section className="relative">
-            {/* Main Data Container */}
-            <div className="glass-panel rounded-[3rem] border border-foreground/10 bg-foreground/[0.03] overflow-hidden shadow-3xl">
-              <div className="hidden lg:block overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-b border-foreground/5 hover:bg-transparent">
-                      <TableHead className="px-10 h-16 text-[10px] font-black uppercase tracking-[0.4em] text-foreground/40">Product Inventory</TableHead>
-                      <TableHead className="px-10 h-16 text-[10px] font-black uppercase tracking-[0.4em] text-foreground/40">Classification</TableHead>
-                      <TableHead className="px-10 h-16 text-[10px] font-black uppercase tracking-[0.4em] text-foreground/40">Usage Bar</TableHead>
-                      <TableHead className="px-10 h-16 text-[10px] font-black uppercase tracking-[0.4em] text-foreground/40 text-right">Available Assets</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredStock.length === 0 ? (
-                      <TableRow className="hover:bg-transparent">
-                        <TableCell colSpan={4} className="h-96 text-center">
-                          <div className="flex flex-col items-center justify-center opacity-10">
-                            <Box className="w-24 h-24 mb-6" />
-                            <p className="text-sm font-black uppercase tracking-[0.5em]">Inventory Stream Empty</p>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredStock.map((stock: any) => {
-                        const isLow = stock.quantity <= (stock.Item.minStock || 0);
-                        const progress = Math.min(Math.max((stock.quantity / (stock.Item.minStock * 5 || 100)) * 100, 10), 100);
-                        
-                        return (
-                          <TableRow key={stock.id} className="group/row border-b border-foreground/5 hover:bg-foreground/[0.02] transition-colors">
-                            <TableCell className="px-10 py-8">
-                              <div className="flex items-center gap-4">
-                                <div className={cn(
-                                  "w-12 h-12 rounded-2xl flex items-center justify-center border border-foreground/10 transition-transform group-hover/row:scale-110",
-                                  isLow ? "bg-red-500/10 text-red-500" : "bg-foreground/5 text-foreground/60"
-                                )}>
-                                  <Box className="w-5 h-5" />
-                                </div>
-                                <div className="flex flex-col">
-                                  <span className="text-base font-black text-foreground group-hover/row:text-primary transition-colors uppercase tracking-tight">
-                                    {stock.Item.name}
-                                  </span>
-                                  <span className="text-[9px] font-black text-foreground/20 uppercase tracking-[0.2em] mt-1">ID: {stock.id.slice(-8)}</span>
-                                </div>
-                              </div>
-                            </TableCell>
-                            
-                            <TableCell className="px-10 py-8">
-                              <div className="flex items-center gap-2">
-                                <div className="w-1.5 h-1.5 rounded-full bg-primary/40"></div>
-                                <span className="text-[10px] font-black text-foreground/50 uppercase tracking-[0.2em]">
-                                  {stock.Item.category || "Uncategorized"}
-                                </span>
-                              </div>
-                            </TableCell>
-
-                            <TableCell className="px-10 py-8 w-[250px]">
-                               <div className="space-y-2">
-                                  <div className="h-1.5 w-full bg-foreground/5 rounded-full overflow-hidden">
-                                     <div 
-                                      className={cn(
-                                        "h-full rounded-full transition-all duration-1000 ease-out",
-                                        isLow ? "bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]" : "bg-gradient-to-r from-emerald-500 to-primary shadow-[0_0_10px_rgba(16,185,129,0.3)]"
-                                      )}
-                                      style={{ width: `${progress}%` }}
-                                     ></div>
-                                  </div>
-                                  <div className="flex justify-between items-center">
-                                    <span className="text-[8px] font-black text-foreground/20 uppercase tracking-widest">Safety Threshold</span>
-                                    <span className="text-[8px] font-black text-foreground/40 uppercase tracking-widest">{stock.Item.minStock || 0} {stock.Item.unit}</span>
-                                  </div>
-                               </div>
-                            </TableCell>
-
-                            <TableCell className="px-10 py-8 text-right">
-                               <div 
-                                 className={cn(
-                                   "inline-flex flex-col items-end px-8 py-4 rounded-3xl border transition-all cursor-pointer",
-                                   isLow 
-                                     ? "bg-red-500/10 border-red-500/30 text-red-500 shadow-[0_0_30px_rgba(239,68,68,0.1)]" 
-                                     : "bg-foreground/5 border-foreground/10 text-foreground group-hover/row:border-primary/40 group-hover/row:bg-foreground/[0.08]"
-                                 )}
-                                 onClick={() => {
-                                   if (editingStockId !== stock.id) {
-                                     setEditingStockId(stock.id)
-                                     setEditQuantity(stock.quantity.toString())
-                                   }
-                                 }}
-                               >
-                                  {editingStockId === stock.id ? (
-                                    <Input 
-                                      autoFocus
-                                      type="number"
-                                      step="0.01"
-                                      value={editQuantity}
-                                      onChange={(e) => setEditQuantity(e.target.value)}
-                                      onKeyDown={(e) => {
-                                        if (e.key === 'Enter') e.currentTarget.blur()
-                                        if (e.key === 'Escape') setEditingStockId(null)
-                                      }}
-                                      onBlur={() => handleSaveInline(stock)}
-                                      disabled={isSaving}
-                                      className="w-24 h-10 text-xl font-black text-right bg-black/50 border-foreground/20 focus-visible:ring-primary/50"
-                                    />
-                                  ) : (
-                                    <div className="flex items-baseline gap-2">
-                                      <span className="text-2xl font-black tracking-tighter">
-                                        {stock.quantity}
-                                      </span>
-                                      <span className="text-[10px] font-black uppercase tracking-widest opacity-40">
-                                        {stock.Item.piecesPerBox ? 'pcs' : stock.Item.unit}
-                                      </span>
-                                    </div>
-                                  )}
-                                  {stock.Item.piecesPerBox && editingStockId !== stock.id && (
-                                    <div className="flex items-center gap-1 mt-1">
-                                      <div className="w-1 h-1 rounded-full bg-foreground/20"></div>
-                                      <span className="text-[9px] font-bold text-foreground/20 uppercase">
-                                        {(stock.quantity / stock.Item.piecesPerBox).toFixed(1)} {stock.Item.unit}
-                                      </span>
-                                    </div>
-                                  )}
-                               </div>
-                            </TableCell>
-                          </TableRow>
-                        )
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-
-              {/* Mobile View (Cards) */}
-              <div className="lg:hidden flex flex-col divide-y divide-foreground/5">
-                 {filteredStock.map((stock: any) => {
-                    const isLow = stock.quantity <= (stock.Item.minStock || 0);
-                    return (
-                      <div key={stock.id} className="p-6 space-y-4 active:bg-foreground/5 transition-colors">
-                        <div className="flex justify-between items-start">
-                           <div className="flex flex-col gap-1">
-                              <h4 className="text-base font-black text-foreground uppercase tracking-tight">{stock.Item.name}</h4>
-                              <span className="text-[9px] font-black text-foreground/30 uppercase tracking-widest">{stock.Item.category}</span>
-                           </div>
-                           <div 
-                             className={cn(
-                               "px-4 py-2 rounded-xl border font-black text-sm tracking-tighter cursor-pointer",
-                               isLow ? "bg-red-500/10 border-red-500/20 text-red-500" : "bg-foreground/5 border-foreground/10 text-foreground"
-                             )}
-                             onClick={() => {
-                               if (editingStockId !== stock.id) {
-                                 setEditingStockId(stock.id)
-                                 setEditQuantity(stock.quantity.toString())
-                               }
-                             }}
-                           >
-                              {editingStockId === stock.id ? (
-                                 <Input 
-                                   autoFocus
-                                   type="number"
-                                   step="0.01"
-                                   value={editQuantity}
-                                   onChange={(e) => setEditQuantity(e.target.value)}
-                                   onKeyDown={(e) => {
-                                     if (e.key === 'Enter') e.currentTarget.blur()
-                                     if (e.key === 'Escape') setEditingStockId(null)
-                                   }}
-                                   onBlur={() => handleSaveInline(stock)}
-                                   disabled={isSaving}
-                                   className="w-20 h-8 text-sm font-black text-right bg-black/50 border-foreground/20 px-2 inline-flex"
-                                 />
-                              ) : (
-                                 <>
-                                   {stock.quantity} <span className="text-[10px] opacity-40">{stock.Item.piecesPerBox ? 'pcs' : stock.Item.unit}</span>
-                                 </>
-                              )}
-                           </div>
-                        </div>
-                        <div className="h-1 w-full bg-foreground/5 rounded-full overflow-hidden">
-                           <div 
-                            className={cn("h-full rounded-full", isLow ? "bg-red-500" : "bg-primary")}
-                            style={{ width: `${Math.min(Math.max((stock.quantity / (stock.Item.minStock * 5 || 100)) * 100, 10), 100)}%` }}
-                           ></div>
-                        </div>
-                      </div>
-                    )
-                 })}
-              </div>
-            </div>
-          </section>
-        ) : (
-          <div className="glass-panel text-center py-40 rounded-[3rem] border border-dashed border-foreground/5 opacity-30 flex flex-col items-center justify-center">
-             <div className="p-8 bg-foreground/5 rounded-full mb-8 animate-pulse">
-                <StoreIcon className="w-16 h-16 text-foreground" />
-             </div>
-             <p className="font-black uppercase tracking-[0.5em] text-lg text-foreground">Initializing Stock Core...</p>
+      {/* Recent Network Movement */}
+      <div className="bg-card border border-border rounded-xl p-5 sm:p-6 shadow-2xs space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center">
+            <History className="w-5 h-5" />
           </div>
-        )}
-      </main>
-
-      {/* 4. RECENT ACTIVITY (TIMELINE) */}
-      <section className="space-y-10">
-        <div className="flex items-center justify-between px-6">
-           <div className="flex items-center gap-4">
-             <div className="p-3 bg-primary/10 rounded-2xl border border-primary/20">
-               <History className="w-6 h-6 text-primary" />
-             </div>
-             <div>
-               <h3 className="text-2xl font-black text-foreground tracking-tight uppercase">Network Movement</h3>
-               <p className="text-[10px] text-foreground/30 font-black uppercase tracking-[0.3em] mt-1">Real-time consumption & audit logs</p>
-             </div>
-           </div>
-           <div className="h-[1px] flex-1 bg-gradient-to-r from-foreground/10 via-foreground/5 to-transparent mx-10 hidden sm:block"></div>
-           <button className="hidden sm:flex items-center gap-2 px-6 py-3 bg-foreground/5 border border-foreground/5 rounded-xl text-[9px] font-black uppercase tracking-widest text-foreground/40 hover:text-foreground transition-all">
-              View All History <ChevronRight className="w-3 h-3" />
-           </button>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              Recent Stock Movement
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Latest consumption &amp; manual adjustments
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {recentConsumptions.length === 0 ? (
-            <div className="col-span-full py-20 text-center glass-panel rounded-[2rem] border border-dashed border-foreground/10 opacity-20 uppercase tracking-[0.6em] text-[10px] font-black text-foreground">
-              No Network Movement Detected
+            <div className="col-span-full py-10 text-center text-sm text-muted-foreground border border-dashed border-border rounded-lg">
+              No recent stock movement recorded
             </div>
           ) : (
-            recentConsumptions.map((entry, idx) => (
-              <div key={entry.id} className="glass-panel p-6 rounded-[2.5rem] border border-foreground/10 bg-foreground/5 hover:bg-foreground/[0.08] transition-all group relative overflow-hidden flex flex-col justify-between h-40 shadow-xl">
-                {/* Visual Index */}
-                <span className="absolute -right-2 -bottom-4 text-7xl font-black text-foreground/[0.02] italic select-none">{idx + 1}</span>
-                
-                <div className="relative z-10 flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black text-foreground group-hover:text-primary transition-colors line-clamp-1 uppercase tracking-tight">{entry.Item.name}</span>
-                    <div className={cn(
-                      "w-2 h-2 rounded-full",
-                      entry.type === 'CONSUMPTION' ? "bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.4)]" : "bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]"
-                    )}></div>
-                  </div>
-                  <div className="flex items-center gap-2 text-foreground/30">
-                    <Calendar className="w-3 h-3" />
-                    <span className="text-[9px] font-bold uppercase tracking-widest">
-                      {new Date(entry.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            recentConsumptions.map((entry) => (
+              <div
+                key={entry.id}
+                className="p-3.5 rounded-xl border border-border bg-muted/20 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground truncate">
+                      {entry.Item.name}
                     </span>
+                    <span
+                      className={cn(
+                        "w-2 h-2 rounded-full shrink-0",
+                        entry.type === "CONSUMPTION" ? "bg-rose-500" : "bg-emerald-500"
+                      )}
+                    />
                   </div>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <Calendar className="w-3 h-3" />
+                    {new Date(entry.createdAt).toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                  </p>
                 </div>
-                
-                <div className="flex items-end justify-between relative z-10 pt-4 mt-auto border-t border-foreground/5">
-                   <div className="flex flex-col">
-                     <span className="text-[9px] font-black text-foreground/40 uppercase tracking-widest flex items-center gap-1.5">
-                       <Building2 className="w-3 h-3" />
-                       {entry.Outlet?.name || "Global Node"}
-                     </span>
-                   </div>
-                   <div className="flex flex-col items-end">
-                      <span className={cn(
-                        "text-2xl font-black tracking-tighter leading-none",
-                        entry.type === 'CONSUMPTION' ? "text-rose-500" : "text-emerald-500"
-                      )}>
-                        {entry.type === 'CONSUMPTION' ? '-' : '+'}{entry.quantity}
-                      </span>
-                      <span className="text-[8px] font-black text-foreground/20 uppercase tracking-[0.2em] mt-1">{entry.type}</span>
-                   </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-border">
+                  <span className="text-xs text-muted-foreground flex items-center gap-1 truncate">
+                    <Building2 className="w-3 h-3 shrink-0" />
+                    {entry.Outlet?.name || "Outlet"}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-sm font-bold",
+                      entry.type === "CONSUMPTION"
+                        ? "text-rose-600"
+                        : "text-emerald-600"
+                    )}
+                  >
+                    {entry.type === "CONSUMPTION" ? "-" : "+"}
+                    {entry.quantity}
+                  </span>
                 </div>
               </div>
             ))
           )}
         </div>
-      </section>
+      </div>
     </div>
   )
 }

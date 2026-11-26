@@ -44,7 +44,7 @@ export function AddVendorDialog() {
       }>
         <PlusCircle className="w-5 h-5" /> Add New Vendor
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[450px] bg-background/95 backdrop-blur-2xl border-border rounded-3xl shadow-2xl">
+      <DialogContent className="sm:max-w-[450px] bg-background/95 border-border rounded-3xl shadow-2xl">
         <DialogHeader className="mb-4">
            <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-4 border border-primary/30 shadow-[0_0_15px_-3px_oklch(0.55_0.16_150_/_0.3)]">
              <Users className="w-6 h-6 text-primary" />

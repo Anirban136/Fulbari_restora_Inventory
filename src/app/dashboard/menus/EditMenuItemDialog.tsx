@@ -102,7 +102,7 @@ export function EditMenuItemDialog({
           <Edit className="w-4 h-4" />
         </button>
       } />
-      <DialogContent className="sm:max-w-[450px] bg-background border-border rounded-[2rem] overflow-hidden">
+      <DialogContent className="sm:max-w-[450px] bg-background border-border rounded-xl overflow-hidden">
         <DialogHeader className="p-6 pb-0">
           <div className="h-12 w-12 bg-primary/20 rounded-2xl flex items-center justify-center border border-primary/30 shadow-[0_0_15px_-3px_rgba(99,102,241,0.3)] mb-4">
             <Edit className="w-6 h-6 text-primary" />
@@ -271,7 +271,7 @@ export function EditMenuItemDialog({
           {/* RECIPE BUILDER */}
           <div className="space-y-4 pt-4 border-t border-border">
             <div className="flex items-center justify-between">
-              <Label className="text-[10px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+              <Label className="text-[10px] font-black text-primary uppercase tracking-wider flex items-center gap-2">
                 <UtensilsCrossed className="w-4 h-4" /> Edit Recipe
               </Label>
               <Button 

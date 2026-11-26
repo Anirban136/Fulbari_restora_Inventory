@@ -120,18 +120,18 @@ export function BulkAddItemDialog({ existingCategories = [] }: { existingCategor
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={
-        <Button className="h-12 px-6 rounded-2xl md:rounded-[2rem] bg-indigo-500 hover:bg-indigo-400 text-white font-black shadow-[0_15px_30px_-10px_rgba(99,102,241,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full">
+        <Button className="h-12 px-6 rounded-2xl md:rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-black shadow-[0_15px_30px_-10px_rgba(99,102,241,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full">
           <PackageOpen className="w-5 h-5" /> BULK ADD ITEMS
         </Button>
       } />
-      <DialogContent className="sm:max-w-[900px] w-[95vw] lg:w-full bg-background/95 backdrop-blur-3xl border-border rounded-[2.5rem] sm:rounded-[3rem] shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
+      <DialogContent className="sm:max-w-[900px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl sm:rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
         <DialogClose render={<button className="absolute top-8 right-8 p-3 rounded-2xl bg-foreground/5 border border-border text-foreground/40 hover:text-foreground transition-all active:scale-90 z-50"><X className="w-5 h-5" /></button>} />
         
         <div className="absolute top-0 left-0 w-40 h-40 bg-indigo-500/10 rounded-full blur-[80px] -z-10"></div>
         
         <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-6 sm:p-10 flex flex-col">
           <DialogHeader className="mb-6">
-             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-indigo-500/10 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-center mb-6 border border-indigo-500/20 shadow-inner">
+             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-indigo-500/10 rounded-[1.5rem] sm:rounded-xl flex items-center justify-center mb-6 border border-indigo-500/20 shadow-inner">
                <PackageOpen className="w-8 h-8 sm:w-10 sm:h-10 text-indigo-500" />
              </div>
             <DialogTitle className="text-3xl sm:text-4xl font-black text-foreground tracking-tighter uppercase leading-none">Bulk Item Entry</DialogTitle>
@@ -239,7 +239,7 @@ export function BulkAddItemDialog({ existingCategories = [] }: { existingCategor
           )}
 
           <div className="pt-8 pb-4 mt-auto">
-            <Button onClick={handleSubmit} disabled={loading || (mode === "grid" && rows.filter(r => r.name.trim() !== "").length === 0)} className="w-full h-16 text-sm font-black uppercase tracking-[0.4em] bg-foreground text-background hover:opacity-90 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50">
+            <Button onClick={handleSubmit} disabled={loading || (mode === "grid" && rows.filter(r => r.name.trim() !== "").length === 0)} className="w-full h-16 text-sm font-black uppercase tracking-wider bg-foreground text-background hover:opacity-90 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50">
               {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "SUBMIT ALL ITEMS"} <ArrowRight className="w-4 h-4" />
             </Button>
           </div>

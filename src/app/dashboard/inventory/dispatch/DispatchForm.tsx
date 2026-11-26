@@ -177,16 +177,16 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
 
         {/* Error Message */}
         {state.error && (
-          <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-400 text-sm font-medium animate-in fade-in slide-in-from-top-2 duration-300">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-red-400" />
+          <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-600 dark:text-red-400 text-sm font-medium animate-in fade-in slide-in-from-top-2 duration-300">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
             <span>{state.error}</span>
           </div>
         )}
 
         {/* Success Message */}
         {isSuccess && (
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 text-sm font-bold animate-in fade-in slide-in-from-top-2 duration-300">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-400" />
+          <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-bold animate-in fade-in slide-in-from-top-2 duration-300">
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             Dispatch approved successfully!
           </div>
         )}
@@ -201,7 +201,7 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
       </form>
 
       {items.length === 0 && (
-        <div className="mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center font-medium animate-pulse">
+        <div className="mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm text-center font-medium animate-pulse">
           Cannot dispatch. Central catalog has zero stock available.
         </div>
       )}

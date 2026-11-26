@@ -40,10 +40,10 @@ export function OutletThemeForm({ outlet }: { outlet: any }) {
           </SelectContent>
         </Select>
         
-        <Button 
-          onClick={handleSave} 
+        <Button
+          onClick={handleSave}
           disabled={isUpdating || theme === outlet.posTheme}
-          className="bg-emerald-500/20 text-emerald-500 hover:bg-emerald-500/30 hover:text-emerald-400 font-bold"
+          className="font-semibold"
         >
           {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save"}
         </Button>

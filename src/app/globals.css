@@ -9,7 +9,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --font-heading: var(--font-heading);
+  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,146 +39,183 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 }
 
 :root {
-  /* Crisp Premium Light Theme - "Soothing Canvas" */
-  --background: oklch(0.99 0.005 220); /* Pure Clean White */
-  --foreground: oklch(0.1 0.02 220); /* Deep Rich Black for maximum visibility */
-  
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.15 0.05 220); /* Slightly darker for readability */
-  
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.15 0.05 220);
-  
-  --primary: oklch(0.55 0.16 150); /* Brand Emerald */
-  --primary-foreground: oklch(1 0 0);
-  
-  --secondary: oklch(0.95 0.01 220); /* Softest Grey */
-  --secondary-foreground: oklch(0.2 0.04 220); /* Darker for accessibility */
-  
-  --muted: oklch(0.92 0.01 220);
-  --muted-foreground: oklch(0.2 0.04 220); /* Deep dark gray for high visibility */
-  
-  --accent: oklch(0.94 0.02 150 / 0.15); /* Slightly darker Emerald Tint */
-  --accent-foreground: oklch(0.4 0.15 150);
-  
-  --destructive: oklch(0.6 0.2 25);
-  --border: oklch(0.92 0.01 220);
-  --input: oklch(0.92 0.01 220);
-  --ring: oklch(0.55 0.16 150);
-  --radius: 1rem;
+  /* Light Mode — Soft Lavender-Alabaster Canvas, Pure White Cards, Deep Royal Violet */
+  --background: #F3F0FA;
+  --foreground: #1E1635;
 
-  /* Sidebar Light Mode */
-  --sidebar: oklch(0.98 0.005 220);
-  --sidebar-foreground: oklch(0.2 0.04 220);
-  --sidebar-primary: oklch(0.55 0.16 150);
-  --sidebar-primary-foreground: oklch(1 1 1);
-  --sidebar-accent: oklch(0.94 0.02 220);
-  --sidebar-accent-foreground: oklch(0.2 0.04 220);
-  --sidebar-border: oklch(0.92 0.01 220);
-  --sidebar-ring: oklch(0.55 0.16 150);
+  --card: #FFFFFF;
+  --card-foreground: #1E1635;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #1E1635;
+
+  --primary: #6D28D9;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #EFE9FE;
+  --secondary-foreground: #4C1D95;
+
+  --muted: #F4F1FA;
+  --muted-foreground: #5E527D;
+
+  --accent: #EFE9FE;
+  --accent-foreground: #5B21B6;
+
+  --destructive: #E11D48;
+  --border: #E6E0F5;
+  --input: #D6CCF0;
+  --ring: #6D28D9;
+  --radius: 0.75rem;
+
+  /* Light Mode Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #4B4068;
+  --sidebar-primary: #6D28D9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F3EEFF;
+  --sidebar-accent-foreground: #4C1D95;
+  --sidebar-border: #EAE4F7;
+  --sidebar-ring: #6D28D9;
+
+  --chart-1: #6D28D9;
+  --chart-2: #059669;
+  --chart-3: #D97706;
+  --chart-4: #E11D48;
+  --chart-5: #7C3AED;
 }
 
 .dark {
-  /* Deep Modern Emerald/Space Theme */
-  --background: oklch(0.12 0.02 220); /* Deep Slate/Midnight */
-  --foreground: oklch(0.98 0.01 180); /* Bright Ice/Silver text */
-  
-  --card: oklch(0.15 0.03 220); /* Slightly lighter panel */
-  --card-foreground: oklch(0.98 0.01 180);
-  
-  --popover: oklch(0.15 0.03 220);
-  --popover-foreground: oklch(0.98 0.01 180);
-  
-  --primary: oklch(0.55 0.16 150); /* Glowing Emerald Green */
-  --primary-foreground: oklch(0.1 0.05 150); /* Dark text on emerald buttons */
-  
-  --secondary: oklch(0.18 0.04 220); /* Elevated Element */
-  --secondary-foreground: oklch(0.98 0.01 180);
-  
-  --muted: oklch(0.17 0.04 220);
-  --muted-foreground: oklch(0.65 0.03 220); /* Cool grey text */
-  
-  --accent: oklch(0.2 0.06 220); /* Hover states */
-  --accent-foreground: oklch(0.98 0.01 180);
-  
-  --destructive: oklch(0.65 0.22 25); /* Vibrant Red */
-  --border: oklch(0.22 0.04 220); /* Subtle boundaries */
-  --input: oklch(0.2 0.04 220);
-  --ring: oklch(0.55 0.16 150); /* Emerald focus rings */
-  
-  /* Sidebar Dark */
-  --sidebar: oklch(0.13 0.03 220);
-  --sidebar-foreground: oklch(0.98 0.01 180);
-  --sidebar-primary: oklch(0.55 0.16 150);
-  --sidebar-primary-foreground: oklch(0.1 0.05 150);
-  --sidebar-accent: oklch(0.18 0.04 220);
-  --sidebar-accent-foreground: oklch(0.98 0.01 180);
-  --sidebar-border: oklch(0.22 0.04 220);
-  --sidebar-ring: oklch(0.55 0.16 150);
+  /* Dark Mode — Deep Cosmic Violet Canvas & Royal Plum Cards */
+  --background: #0E0720;
+  --foreground: #F8F7FF;
+
+  --card: #160D2E;
+  --card-foreground: #F8F7FF;
+
+  --popover: #1A1036;
+  --popover-foreground: #F8F7FF;
+
+  --primary: #7C3AED;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #211442;
+  --secondary-foreground: #F3EEFF;
+
+  --muted: #1F123D;
+  --muted-foreground: #A89BC9;
+
+  --accent: #2B1A52;
+  --accent-foreground: #F8F7FF;
+
+  --destructive: #F43F5E;
+  --border: #2D1B54;
+  --input: #382366;
+  --ring: #8B5CF6;
+
+  --sidebar: #180C33;
+  --sidebar-foreground: #D5C9F2;
+  --sidebar-primary: #7C3AED;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #26144D;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #2E1A59;
+  --sidebar-ring: #8B5CF6;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/40;
   }
   body {
-    @apply bg-background text-foreground antialiased transition-colors duration-500;
+    @apply bg-background text-foreground antialiased;
   }
   html {
     @apply font-sans;
-    font-size: 14px; /* Default */
-    scroll-behavior: auto !important;
+    font-size: 14px;
     -webkit-tap-highlight-color: transparent;
   }
-  @media (max-width: 480px) {
-    html { font-size: 13px; }
-  }
-  @media (max-width: 360px) {
-    html { font-size: 12.5px; }
-  }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading tracking-tight;
+    @apply font-sans tracking-tight;
   }
 }
 
-/* Custom Utilities for Premium Look */
 @layer utilities {
   .glass-panel {
-    @apply backdrop-blur-xl transition-all duration-300;
-    @apply bg-white/70 border border-black/5 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)];
-    @apply dark:bg-black/40 dark:border-white/10 dark:shadow-[0_8px_32px_0_rgba(0,0,0,0.36)];
+    @apply bg-card border border-border rounded-2xl shadow-xs;
   }
 
-  .emerald-glow {
-    @apply shadow-[0_0_30px_-5px_oklch(0.55_0.16_150_/_0.4)];
-  }
-  
-  .dark .text-glow {
-    text-shadow: 0 0 20px oklch(0.55 0.16 150 / 0.5);
+  .glass-card {
+    @apply bg-card border border-border rounded-2xl hover:border-violet-300 dark:hover:border-violet-500/40 transition-colors;
   }
 
-  /* Aggressive Mobile Density */
-  @media (max-width: 768px) {
-    .table-dense td, .table-dense th {
-      padding: 0.5rem 0.4rem !important;
-      font-size: 0.85rem;
-    }
-    .glass-panel {
-      border-radius: 1rem !important;
-    }
+  .aurora-hero {
+    background-image: radial-gradient(ellipse 60% 100% at 65% 0%, rgba(139, 92, 246, 0.14), transparent 70%),
+      radial-gradient(ellipse 40% 80% at 95% 50%, rgba(217, 70, 239, 0.1), transparent 70%);
   }
 
-  /* Custom Premium Scrollbar */
+  .dark .aurora-hero {
+    background-image: radial-gradient(ellipse 55% 110% at 60% 0%, rgba(139, 92, 246, 0.25), transparent 70%),
+      radial-gradient(ellipse 40% 90% at 90% 40%, rgba(217, 70, 239, 0.18), transparent 70%);
+  }
+
+  .aurora-kpi-violet {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F5F3FF 100%);
+    border-color: #DDD6FE;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .dark .aurora-kpi-violet {
+    background: linear-gradient(135deg, #160D2E 0%, #24134D 100%);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+
+  .aurora-kpi-emerald {
+    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
+    border-color: #A7F3D0;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .dark .aurora-kpi-emerald {
+    background: linear-gradient(135deg, #0D2020 0%, #0E342D 100%);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .aurora-kpi-rose {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FFF1F2 100%);
+    border-color: #FECDD3;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .dark .aurora-kpi-rose {
+    background: linear-gradient(135deg, #240F22 0%, #3B122B 100%);
+    border-color: rgba(244, 63, 94, 0.3);
+  }
+
+  .aurora-kpi-indigo {
+    background: linear-gradient(135deg, #FFFFFF 0%, #EEF2FF 100%);
+    border-color: #C7D2FE;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .dark .aurora-kpi-indigo {
+    background: linear-gradient(135deg, #131130 0%, #1F194D 100%);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+
+  .aurora-kpi-fuchsia {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FAF5FF 100%);
+    border-color: #E9D5FF;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .dark .aurora-kpi-fuchsia {
+    background: linear-gradient(135deg, #200D30 0%, #37134D 100%);
+    border-color: rgba(139, 92, 246, 0.3);
+  }
+
   .custom-scrollbar-premium::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -187,61 +224,6 @@
     background: transparent;
   }
   .custom-scrollbar-premium::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/10 rounded-full hover:bg-muted-foreground/20 transition-colors;
-  }
-
-  .text-glow {
-    text-shadow: 0 0 15px oklch(0.55 0.16 150 / 0.2);
-  }
-
-  /* Lenis CSS Fixes */
-  html.lenis {
-    height: auto;
-  }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-  .lenis.lenis-scrolling iframe {
-    pointer-events: none;
-  }
-
-  /* Premium Design Extensions */
-  .glow-border {
-    position: relative;
-  }
-  .glow-border::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(45deg, oklch(0.55 0.16 150 / 0.5), transparent 70%);
-    border-radius: inherit;
-    z-index: -1;
-    opacity: 0.5;
-  }
-
-  .text-gradient-emerald {
-    background: linear-gradient(135deg, oklch(0.75 0.2 150), oklch(0.55 0.16 150));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .animate-pulse-slow {
-    animation: pulse-slow 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  @keyframes pulse-slow {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
-
-  .glass-card {
-    @apply backdrop-blur-2xl bg-foreground/5 border border-border shadow-md;
-    @apply hover:bg-foreground/10 hover:border-border transition-all duration-500;
+    @apply bg-violet-300/60 dark:bg-violet-700/60 rounded-full;
   }
 }
