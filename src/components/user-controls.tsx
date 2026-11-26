@@ -125,7 +125,12 @@ export function UserControls({
       )}
 
       <Button
-        onClick={() => signOut({ callbackUrl: "/login" })}
+        onClick={() => {
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem("pin_verified");
+          }
+          signOut({ callbackUrl: "/login" });
+        }}
         variant="outline"
         size="sm"
         className={cn(

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Lock, Boxes } from "lucide-react";
@@ -11,11 +10,6 @@ export default function LoginPage() {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-
-  useEffect(() => {
-    router.prefetch("/dashboard");
-  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,8 +31,8 @@ export default function LoginPage() {
     } else {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("pin_verified", "true");
+        window.location.href = res?.url || "/dashboard";
       }
-      router.push("/dashboard");
     }
   };
 
