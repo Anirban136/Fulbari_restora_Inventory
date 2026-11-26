@@ -28,7 +28,11 @@ export default function LoginPage() {
     });
 
     if (res?.error) {
-      setError("Invalid PIN code.");
+      setError(
+        res.error === "CredentialsSignin"
+          ? "Invalid PIN code."
+          : res.error
+      );
       setIsLoading(false);
     } else {
       if (typeof window !== "undefined") {

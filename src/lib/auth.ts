@@ -44,9 +44,8 @@ export const authOptions: NextAuthOptions = {
           return null;
         } catch (error: any) {
           console.error("Auth Attempt - CRITICAL ERROR:", error.message);
-          // Log the full error to help identify connection strings issues
           console.error(error);
-          return null;
+          throw new Error("Database connection error: " + (error?.message?.split("\n").pop() || "check DATABASE_URL"));
         }
       },
     }),
