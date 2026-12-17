@@ -1,6 +1,8 @@
 "use client"
 
 import React, { useState, useMemo } from "react"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   Receipt,
   ShoppingCart,
@@ -16,6 +18,8 @@ import {
 } from "lucide-react"
 import { formatDateIST, formatTimeIST, cn } from "@/lib/utils"
 import { EditManualBillDialog } from "../../inventory/EditManualBillDialog"
+import { deleteVendorTransaction } from "../../inventory/actions"
+import { DeleteVerificationDialog } from "@/components/DeleteVerificationDialog"
 import {
   Table,
   TableBody,
@@ -52,6 +56,7 @@ export type TimelineEntry = {
 }
 
 interface VendorLedgerViewProps {
+  vendorId: string
   initialLedger: TimelineEntry[]
   availableBillNos: string[]
   totalPurchased: number
@@ -93,10 +98,12 @@ function getISTDateKey(d: Date): string {
 }
 
 export function VendorLedgerView({
+  vendorId,
   initialLedger,
   availableBillNos,
   vendorName,
 }: VendorLedgerViewProps) {
+  const router = useRouter()
   const [selectedBillNo, setSelectedBillNo] = useState<string>("ALL")
   const [searchQuery, setSearchQuery] = useState<string>("")
   const [fromDate, setFromDate] = useState<string>("")
@@ -105,6 +112,30 @@ export function VendorLedgerView({
   const [expandedBills, setExpandedBills] = useState<Record<string, boolean>>({})
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [deleteTarget, setDeleteTarget] = useState<{
+    kind: "PAYMENT" | "LEDGER"
+    ids: string[]
+    title: string
+    itemName: string
+    description: string
+  } | null>(null)
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return
+    try {
+      await deleteVendorTransaction({
+        vendorId,
+        kind: deleteTarget.kind,
+        ids: deleteTarget.ids,
+      })
+      toast.success("Transaction deleted — vendor totals & balance adjusted")
+      setDeleteTarget(null)
+      router.refresh()
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete transaction")
+      throw error
+    }
+  }
 
   const applyPreset = (preset: "ALL" | "TODAY" | "7D" | "MONTH") => {
     if (preset === "ALL") {
@@ -719,11 +750,13 @@ export function VendorLedgerView({
 
                                     <div className="flex items-center gap-3">
                                       {bill.entries[0]?.isManualBill && (
-                                        <EditManualBillDialog
-                                          ledgerId={bill.entries[0].id}
-                                          currentAmount={bill.entries[0].debit}
-                                          currentDescription={bill.entries[0].description}
-                                        />
+                                        <div onClick={(e) => e.stopPropagation()}>
+                                          <EditManualBillDialog
+                                            ledgerId={bill.entries[0].id}
+                                            currentAmount={bill.entries[0].debit}
+                                            currentDescription={bill.entries[0].description}
+                                          />
+                                        </div>
                                       )}
                                       <span
                                         className={cn(
@@ -741,6 +774,47 @@ export function VendorLedgerView({
                                               minimumFractionDigits: 2,
                                             })}`}
                                       </span>
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation()
+                                          const amountText =
+                                            bill.type === "BILL"
+                                              ? `₹${bill.totalDebit.toLocaleString("en-IN", {
+                                                  minimumFractionDigits: 2,
+                                                })}`
+                                              : `₹${bill.totalCredit.toLocaleString("en-IN", {
+                                                  minimumFractionDigits: 2,
+                                                })}`
+                                          const isManualOnly =
+                                            bill.type === "BILL" &&
+                                            bill.entries.every((entry) => entry.isManualBill)
+
+                                          setDeleteTarget({
+                                            kind: bill.type === "PAYMENT" ? "PAYMENT" : "LEDGER",
+                                            ids: bill.entries.map((entry) => entry.id),
+                                            title:
+                                              bill.type === "PAYMENT"
+                                                ? "Delete Payment?"
+                                                : bill.type === "WASTE"
+                                                ? "Delete Waste Return?"
+                                                : "Delete Bill?",
+                                            itemName: `${bill.title} (${amountText})`,
+                                            description:
+                                              bill.type === "PAYMENT"
+                                                ? "This payment will be removed and the vendor's Total Paid and Balance Due will automatically adjust."
+                                                : bill.type === "WASTE"
+                                                ? "This waste return will be removed, item stock will be restored, and the vendor's Waste Return and Balance Due will automatically adjust."
+                                                : isManualOnly
+                                                ? "This manual bill will be removed and the vendor's Total Bought and Balance Due will automatically adjust."
+                                                : "This bill and its stocked-in quantities will be removed from inventory, and the vendor's Total Bought and Balance Due will automatically adjust.",
+                                          })
+                                        }}
+                                        className="p-2 rounded-xl bg-foreground/5 border border-foreground/5 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition-all hover:bg-rose-500/10 active:scale-90"
+                                        title={`Delete ${bill.type === "PAYMENT" ? "Payment" : bill.type === "WASTE" ? "Waste Entry" : "Bill"}`}
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
                                     </div>
                                   </div>
 
@@ -760,6 +834,9 @@ export function VendorLedgerView({
                                             <th className="py-2 font-semibold text-right">
                                               Amount (₹)
                                             </th>
+                                            {bill.entries.length > 1 && (
+                                              <th className="py-2 font-semibold text-right w-10"></th>
+                                            )}
                                           </tr>
                                         </thead>
                                         <tbody className="divide-y divide-border/60">
@@ -782,6 +859,27 @@ export function VendorLedgerView({
                                               <td className="py-2 text-right font-semibold text-foreground">
                                                 ₹{item.debit.toFixed(2)}
                                               </td>
+                                              {bill.entries.length > 1 && (
+                                                <td className="py-2 text-right">
+                                                  <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                      setDeleteTarget({
+                                                        kind: "LEDGER",
+                                                        ids: [item.id],
+                                                        title: "Delete Bill Item?",
+                                                        itemName: `${item.itemName || item.description} (₹${item.debit.toFixed(2)})`,
+                                                        description:
+                                                          "This item will be removed from the bill, its stocked-in quantity will be reverted from inventory, and the vendor's totals and Balance Due will automatically adjust.",
+                                                      })
+                                                    }
+                                                    className="p-1.5 rounded-lg text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                                                    title="Delete item from bill"
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                  </button>
+                                                </td>
+                                              )}
                                             </tr>
                                           ))}
                                         </tbody>
@@ -813,6 +911,18 @@ export function VendorLedgerView({
           }}
         />
       </div>
+
+      <DeleteVerificationDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+        title={deleteTarget?.title || "Delete Transaction?"}
+        description={deleteTarget?.description || ""}
+        itemName={deleteTarget?.itemName || ""}
+        requirePin={false}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   )
 }

@@ -544,3 +544,79 @@ export async function deleteManualBill(data: FormData) {
 
   revalidatePath("/dashboard/vendors")
 }
+
+export async function deleteVendorTransaction(params: {
+  vendorId: string
+  kind: "PAYMENT" | "LEDGER"
+  ids: string[]
+}) {
+  const session = await getServerSession(authOptions)
+  if (!session || (session.user.role !== "OWNER" && session.user.role !== "ADMIN")) {
+    throw new Error("Unauthorized — only Owner or Admin can delete vendor transactions")
+  }
+
+  const { vendorId, kind, ids } = params
+  if (!vendorId || !ids || ids.length === 0) {
+    throw new Error("Invalid transaction selection")
+  }
+
+  if (kind === "PAYMENT") {
+    const result = await prisma.vendorPayment.deleteMany({
+      where: {
+        id: { in: ids },
+        vendorId,
+      },
+    })
+    if (result.count === 0) {
+      throw new Error("Payment record not found")
+    }
+  } else if (kind === "LEDGER") {
+    const entries = await prisma.inventoryLedger.findMany({
+      where: {
+        id: { in: ids },
+        vendorId,
+        type: { in: ["STOCK_IN", "WASTE"] },
+      },
+    })
+
+    if (entries.length === 0) {
+      throw new Error("Ledger transaction not found")
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const entry of entries) {
+        if (entry.type === "STOCK_IN") {
+          if (entry.itemId !== "manual_adjustment_item") {
+            await tx.item.update({
+              where: { id: entry.itemId },
+              data: { currentStock: { decrement: entry.quantity } },
+            })
+          }
+          await tx.inventoryLedger.delete({ where: { id: entry.id } })
+        } else if (entry.type === "WASTE") {
+          if (entry.outletId) {
+            await tx.outletStock.update({
+              where: { outletId_itemId: { outletId: entry.outletId, itemId: entry.itemId } },
+              data: { quantity: { increment: entry.quantity } },
+            })
+          } else {
+            await tx.item.update({
+              where: { id: entry.itemId },
+              data: { currentStock: { increment: entry.quantity } },
+            })
+          }
+          await tx.inventoryLedger.delete({ where: { id: entry.id } })
+        }
+      }
+    })
+  } else {
+    throw new Error("Unsupported transaction type")
+  }
+
+  revalidatePath("/dashboard/vendors")
+  revalidatePath(`/dashboard/vendors/${vendorId}`)
+  revalidatePath("/dashboard/inventory")
+  revalidatePath("/dashboard/inventory/stock-in")
+  revalidatePath("/dashboard/inventory/waste")
+  revalidatePath("/dashboard/stores")
+}

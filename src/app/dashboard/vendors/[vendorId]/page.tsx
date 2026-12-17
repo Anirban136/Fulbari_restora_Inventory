@@ -312,6 +312,7 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
 
       {/* Date-Wise Transaction Ledger */}
       <VendorLedgerView
+        vendorId={vendor.id}
         initialLedger={ledger}
         availableBillNos={availableBillNos}
         totalPurchased={totalPurchased}
