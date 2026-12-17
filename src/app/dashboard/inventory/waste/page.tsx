@@ -29,12 +29,13 @@ import { HeroHeader } from "@/components/ui/hero-header"
 export default async function WasteTrackingPage({
   searchParams,
 }: {
-  searchParams: { filter?: string }
+  searchParams: Promise<{ filter?: string }>
 }) {
   const session = await getServerSession(authOptions)
   const isOwner = session?.user?.role === "OWNER"
 
-  const filter = searchParams?.filter || "all"
+  const resolvedParams = await searchParams
+  const filter = resolvedParams?.filter || "all"
 
   let dateQuery = {}
 
