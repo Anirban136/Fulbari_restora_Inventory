@@ -42,48 +42,81 @@ export default async function VendorsPage() {
     )
   }
 
-  const vendors = await prisma.vendor.findMany({
-    include: {
-      Ledger: {
-        where: {
-          type: { in: ["STOCK_IN", "WASTE"] },
-        },
-        include: { Item: true },
+  const [vendors, ledgerAggs, paymentAggs] = await Promise.all([
+    prisma.vendor.findMany({
+      select: {
+        id: true,
+        name: true,
+        contact: true,
+        email: true,
+        address: true,
       },
-      Payments: {
-        include: { User: true },
-        orderBy: { createdAt: "desc" },
-      },
-    },
-    orderBy: { name: "asc" },
-  })
+      orderBy: { name: "asc" },
+    }),
+    prisma.$queryRaw<
+      Array<{
+        vendorId: string
+        stock_in_qty: number
+        waste_qty: number
+        total_owed: number
+        total_waste_value: number
+      }>
+    >`
+      SELECT
+        l."vendorId" AS "vendorId",
+        COALESCE(SUM(CASE WHEN l."type" = 'STOCK_IN' THEN l."quantity" ELSE 0 END), 0)::double precision AS stock_in_qty,
+        COALESCE(SUM(CASE WHEN l."type" = 'WASTE' THEN l."quantity" ELSE 0 END), 0)::double precision AS waste_qty,
+        COALESCE(
+          SUM(
+            CASE WHEN l."type" = 'STOCK_IN'
+              THEN l."quantity" * COALESCE(
+                NULLIF(SUBSTRING(l."notes" FROM 'Cost=([0-9]+(?:\.[0-9]+)?)'), '')::double precision,
+                i."costPerUnit",
+                0
+              )
+              ELSE 0
+            END
+          ),
+          0
+        )::double precision AS total_owed,
+        COALESCE(
+          SUM(
+            CASE WHEN l."type" = 'WASTE'
+              THEN l."quantity" * COALESCE(
+                NULLIF(SUBSTRING(l."notes" FROM 'Cost=([0-9]+(?:\.[0-9]+)?)'), '')::double precision,
+                i."costPerUnit",
+                0
+              )
+              ELSE 0
+            END
+          ),
+          0
+        )::double precision AS total_waste_value
+      FROM "InventoryLedger" l
+      JOIN "Item" i ON i."id" = l."itemId"
+      WHERE l."vendorId" IS NOT NULL
+        AND l."type" IN ('STOCK_IN', 'WASTE')
+      GROUP BY l."vendorId"
+    `,
+    prisma.vendorPayment.groupBy({
+      by: ["vendorId"],
+      _sum: { amount: true },
+    }),
+  ])
 
-  const vendorStats = vendors.map((vendor: any) => {
-    let totalCollection = 0
-    let totalOwed = 0
-    let totalWasteQty = 0
-    let totalWasteValue = 0
+  const ledgerByVendor = new Map(ledgerAggs.map((row) => [row.vendorId, row]))
+  const paidByVendor = new Map(
+    paymentAggs.map((row) => [row.vendorId, row._sum.amount || 0])
+  )
 
-    vendor.Ledger.forEach((log: any) => {
-      let transactionCost = log.Item.costPerUnit || 0
-      if (log.notes && log.notes.includes("Cost=")) {
-        const match = log.notes.match(/Cost=([\d.]+)/)
-        if (match && match[1]) transactionCost = parseFloat(match[1])
-      }
+  const vendorStats = vendors.map((vendor) => {
+    const agg = ledgerByVendor.get(vendor.id)
+    const totalCollection = Number(agg?.stock_in_qty || 0)
+    const totalOwed = Number(agg?.total_owed || 0)
+    const totalWasteQty = Number(agg?.waste_qty || 0)
+    const totalWasteValue = Number(agg?.total_waste_value || 0)
+    const totalPaid = Number(paidByVendor.get(vendor.id) || 0)
 
-      if (log.type === "STOCK_IN") {
-        totalCollection += log.quantity
-        totalOwed += log.quantity * transactionCost
-      } else if (log.type === "WASTE") {
-        totalWasteQty += log.quantity
-        totalWasteValue += log.quantity * transactionCost
-      }
-    })
-
-    const totalPaid = vendor.Payments.reduce(
-      (sum: number, p: any) => sum + p.amount,
-      0
-    )
     const balanceDue = Math.max(0, totalOwed - totalPaid - totalWasteValue)
     const netCollection = Math.max(0, totalCollection - totalWasteQty)
 

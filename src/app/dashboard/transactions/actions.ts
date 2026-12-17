@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { verifyAdminPin } from "@/lib/server-auth"
+import { buildTransactionWhere, OutletTab, PaymentFilter } from "./query"
 
 export async function updateTransactionAction(tabId: string, data: { paymentMode: string, totalAmount: number, status: string }) {
   const session = await getServerSession(authOptions)
@@ -115,4 +116,25 @@ export async function deleteClosedTab(tabId: string, pin: string) {
   revalidatePath("/dashboard/transactions")
   revalidatePath("/dashboard")
   return { success: true }
+}
+
+export async function getTransactionsForReport(params: {
+  date: string
+  outlet: OutletTab
+  payment: PaymentFilter
+  q?: string
+}) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
+
+  const { filteredWhere } = buildTransactionWhere(params)
+
+  return prisma.tab.findMany({
+    where: filteredWhere,
+    include: {
+      User: { select: { id: true, name: true } },
+      Outlet: { select: { id: true, name: true } },
+    },
+    orderBy: { openedAt: "desc" },
+  })
 }

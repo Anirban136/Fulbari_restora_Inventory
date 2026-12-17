@@ -58,6 +58,7 @@ model VendorPayment {
   createdAt DateTime @default(now())
   User      User     @relation(fields: [paidBy], references: [id])
   Vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  @@index([vendorId])
 }
 
 model Item {
@@ -99,6 +100,9 @@ model InventoryLedger {
   @@index([createdAt])
   @@index([type])
   @@index([billNo])
+  @@index([vendorId])
+  @@index([itemId])
+  @@index([outletId])
 }
 
 model OutletStock {
@@ -166,6 +170,7 @@ model Tab {
   Items             TabItem[]
 
   @@index([closedAt])
+  @@index([openedAt])
   @@index([status, outletId])
 }
 

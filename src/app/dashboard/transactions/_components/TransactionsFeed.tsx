@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState, useEffect, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import {
   Coffee,
   CupSoda,
@@ -17,7 +18,7 @@ import { DeleteVerificationDialog } from "@/components/DeleteVerificationDialog"
 import { toast } from "sonner"
 import { formatTimeIST, cn } from "@/lib/utils"
 import { EditTransactionModal } from "@/components/EditTransactionModal"
-import { deleteClosedTab } from "../actions"
+import { deleteClosedTab, getTransactionsForReport } from "../actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TablePagination } from "@/components/ui/table-pagination"
@@ -25,23 +26,75 @@ import { generateTransactionPDF } from "@/lib/report-generator"
 
 export function TransactionsFeed({
   initialTransactions,
+  totalItems,
+  totals,
+  selectedDate,
+  activeOutlet,
+  paymentFilter,
+  searchTerm: initialSearchTerm,
+  page,
+  pageSize,
   userRole,
 }: {
   initialTransactions: any[]
+  totalItems: number
+  totals: { total: number; cash: number; online: number; complementary: number }
+  selectedDate: string
+  activeOutlet: "CAFE" | "CHAI"
+  paymentFilter: "ALL" | "CASH" | "ONLINE" | "COMPLEMENTARY"
+  searchTerm: string
+  page: number
+  pageSize: number
   userRole?: string
 }) {
-  const [selectedDate, setSelectedDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
-  )
-  const [paymentFilter, setPaymentFilter] = useState<
-    "ALL" | "CASH" | "ONLINE" | "COMPLEMENTARY"
-  >("ALL")
-  const [activeOutlet, setActiveOutlet] = useState<"CAFE" | "CHAI">("CAFE")
-  const [searchTerm, setSearchTerm] = useState("")
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
   const [itemToDelete, setItemToDelete] = useState<any>(null)
   const [localDeletingId, setLocalDeletingId] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const [exporting, setExporting] = useState(false)
+
+  useEffect(() => {
+    setSearchTerm(initialSearchTerm)
+  }, [initialSearchTerm])
+
+  const updateParams = (updates: {
+    date?: string
+    outlet?: "CAFE" | "CHAI"
+    payment?: "ALL" | "CASH" | "ONLINE" | "COMPLEMENTARY"
+    q?: string
+    page?: number
+    pageSize?: number
+  }) => {
+    const next = {
+      date: updates.date ?? selectedDate,
+      outlet: updates.outlet ?? activeOutlet,
+      payment: updates.payment ?? paymentFilter,
+      q: updates.q ?? searchTerm,
+      page: updates.page ?? page,
+      pageSize: updates.pageSize ?? pageSize,
+    }
+    const qs = new URLSearchParams()
+    qs.set("date", next.date)
+    qs.set("outlet", next.outlet)
+    if (next.payment !== "ALL") qs.set("payment", next.payment)
+    if (next.q.trim()) qs.set("q", next.q.trim())
+    if (next.page > 1) qs.set("page", String(next.page))
+    if (next.pageSize !== 10) qs.set("pageSize", String(next.pageSize))
+
+    startTransition(() => {
+      router.replace(`/dashboard/transactions?${qs.toString()}`, { scroll: false })
+    })
+  }
+
+  // Debounce search input -> server query
+  useEffect(() => {
+    if (searchTerm === initialSearchTerm) return
+    const timer = setTimeout(() => {
+      updateParams({ q: searchTerm, page: 1 })
+    }, 350)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
   const handleDelete = async (pin: string) => {
     if (!itemToDelete) return
@@ -50,6 +103,7 @@ export function TransactionsFeed({
       await deleteClosedTab(itemToDelete.id, pin)
       toast.success("Transaction deleted and inventory reverted")
       setItemToDelete(null)
+      router.refresh()
     } catch (e: any) {
       toast.error(e.message || "Failed to delete transaction")
       throw e
@@ -58,61 +112,25 @@ export function TransactionsFeed({
     }
   }
 
-  const filteredTransactions = useMemo(() => {
-    return initialTransactions.filter((t) => {
-      const tDate = new Date(t.closedAt || t.openedAt)
-      const istDate = new Date(tDate.getTime() + 5.5 * 3600000)
-      if (istDate.getUTCHours() < 4) istDate.setUTCDate(istDate.getUTCDate() - 1)
-      const bizDay = istDate.toISOString().split("T")[0]
-
-      const matchesDate = bizDay === selectedDate
-      const matchesPayment =
-        paymentFilter === "ALL" ||
-        (paymentFilter === "CASH" && t.paymentMode === "CASH") ||
-        (paymentFilter === "ONLINE" &&
-          (t.paymentMode === "ONLINE" || t.paymentMode === "UPI")) ||
-        (paymentFilter === "COMPLEMENTARY" &&
-          t.paymentMode === "COMPLEMENTARY")
-
-      const matchesOutlet =
-        (activeOutlet === "CAFE" &&
-          t.Outlet.name.toUpperCase().includes("CAFE")) ||
-        (activeOutlet === "CHAI" &&
-          t.Outlet.name.toUpperCase().includes("CHAI"))
-
-      const matchesSearch =
-        t.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) || false
-
-      return (
-        matchesDate &&
-        matchesPayment &&
-        matchesOutlet &&
-        (searchTerm === "" || matchesSearch)
+  const handleDownloadReport = async () => {
+    setExporting(true)
+    try {
+      const fullList = await getTransactionsForReport({
+        date: selectedDate,
+        outlet: activeOutlet,
+        payment: paymentFilter,
+        q: searchTerm,
+      })
+      generateTransactionPDF(
+        { transactions: fullList },
+        selectedDate,
+        selectedDate
       )
-    })
-  }, [initialTransactions, selectedDate, paymentFilter, activeOutlet, searchTerm])
-
-  const totals = {
-    total: filteredTransactions
-      .filter((t) => t.paymentMode !== "COMPLEMENTARY")
-      .reduce((s, t) => s + t.totalAmount, 0),
-    cash: filteredTransactions
-      .filter((t) => t.paymentMode === "CASH")
-      .reduce((s, t) => s + t.totalAmount, 0),
-    online: filteredTransactions
-      .filter((t) => t.paymentMode === "ONLINE" || t.paymentMode === "UPI")
-      .reduce((s, t) => s + t.totalAmount, 0),
-    complementary: filteredTransactions
-      .filter((t) => t.paymentMode === "COMPLEMENTARY")
-      .reduce((s, t) => s + t.totalAmount, 0),
-  }
-
-  const handleDownloadReport = () => {
-    generateTransactionPDF(
-      { transactions: filteredTransactions },
-      selectedDate,
-      selectedDate
-    )
+    } catch {
+      toast.error("Failed to generate PDF report")
+    } finally {
+      setExporting(false)
+    }
   }
 
   return (
@@ -174,7 +192,7 @@ export function TransactionsFeed({
         <div className="px-5 pt-3 border-b border-border flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-6">
             <button
-              onClick={() => setActiveOutlet("CAFE")}
+              onClick={() => updateParams({ outlet: "CAFE", page: 1 })}
               className={cn(
                 "pb-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2",
                 activeOutlet === "CAFE"
@@ -185,7 +203,7 @@ export function TransactionsFeed({
               <Coffee className="w-4 h-4" /> Cafe Hub
             </button>
             <button
-              onClick={() => setActiveOutlet("CHAI")}
+              onClick={() => updateParams({ outlet: "CHAI", page: 1 })}
               className={cn(
                 "pb-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2",
                 activeOutlet === "CHAI"
@@ -198,8 +216,8 @@ export function TransactionsFeed({
           </div>
 
           <div className="pb-2">
-            <Button onClick={handleDownloadReport} size="sm" variant="outline" className="h-8 text-xs">
-              <FileDown className="w-3.5 h-3.5 mr-1.5" /> Export PDF
+            <Button onClick={handleDownloadReport} disabled={exporting} size="sm" variant="outline" className="h-8 text-xs">
+              <FileDown className="w-3.5 h-3.5 mr-1.5" /> {exporting ? "Exporting..." : "Export PDF"}
             </Button>
           </div>
         </div>
@@ -212,7 +230,7 @@ export function TransactionsFeed({
               <input
                 type="date"
                 value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
+                onChange={(e) => updateParams({ date: e.target.value, page: 1 })}
                 className="h-9 pl-9 pr-3 bg-card border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
               />
             </div>
@@ -221,7 +239,7 @@ export function TransactionsFeed({
               {(["ALL", "CASH", "ONLINE", "COMPLEMENTARY"] as const).map((mode) => (
                 <button
                   key={mode}
-                  onClick={() => setPaymentFilter(mode)}
+                  onClick={() => updateParams({ payment: mode, page: 1 })}
                   className={cn(
                     "px-3 py-1.5 rounded-full text-xs font-medium border transition-colors whitespace-nowrap",
                     paymentFilter === mode
@@ -266,28 +284,15 @@ export function TransactionsFeed({
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/70">
-              {filteredTransactions.length === 0 ? (
+            <tbody className={cn("divide-y divide-border/70 transition-opacity", isPending && "opacity-60")}>
+              {initialTransactions.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-14 text-center text-muted-foreground">
                     No transactions match these filters
                   </td>
                 </tr>
               ) : (
-                filteredTransactions
-                  .slice(
-                    (Math.min(
-                      page,
-                      Math.max(1, Math.ceil(filteredTransactions.length / pageSize))
-                    ) -
-                      1) *
-                      pageSize,
-                    Math.min(
-                      page,
-                      Math.max(1, Math.ceil(filteredTransactions.length / pageSize))
-                    ) * pageSize
-                  )
-                  .map((tab) => (
+                initialTransactions.map((tab) => (
                   <tr key={tab.id} className="even:bg-violet-50/25 dark:even:bg-white/[0.015] hover:bg-violet-50/80 dark:hover:bg-violet-500/10 transition-colors">
                     <td className="px-5 py-3.5 text-muted-foreground whitespace-nowrap">
                       {formatTimeIST(new Date(tab.closedAt || tab.openedAt))}
@@ -356,17 +361,11 @@ export function TransactionsFeed({
         </div>
 
         <TablePagination
-          totalItems={filteredTransactions.length}
-          currentPage={Math.min(
-            page,
-            Math.max(1, Math.ceil(filteredTransactions.length / pageSize))
-          )}
+          totalItems={totalItems}
+          currentPage={page}
           pageSize={pageSize}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size)
-            setPage(1)
-          }}
+          onPageChange={(nextPage) => updateParams({ page: nextPage })}
+          onPageSizeChange={(size) => updateParams({ pageSize: size, page: 1 })}
         />
       </div>
 
