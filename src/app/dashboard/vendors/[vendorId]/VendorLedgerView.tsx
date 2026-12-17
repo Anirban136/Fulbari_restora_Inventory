@@ -113,8 +113,10 @@ export function VendorLedgerView({
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [deleteTarget, setDeleteTarget] = useState<{
-    kind: "PAYMENT" | "LEDGER"
-    ids: string[]
+    kind: "PAYMENT" | "LEDGER" | "DATE_GROUP"
+    ids?: string[]
+    paymentIds?: string[]
+    ledgerIds?: string[]
     title: string
     itemName: string
     description: string
@@ -127,6 +129,8 @@ export function VendorLedgerView({
         vendorId,
         kind: deleteTarget.kind,
         ids: deleteTarget.ids,
+        paymentIds: deleteTarget.paymentIds,
+        ledgerIds: deleteTarget.ledgerIds,
       })
       toast.success("Transaction deleted — vendor totals & balance adjusted")
       setDeleteTarget(null)
@@ -591,12 +595,13 @@ export function VendorLedgerView({
               <TableHead className="text-right">Bought (₹)</TableHead>
               <TableHead className="text-right">Paid (₹)</TableHead>
               <TableHead className="text-right">Balance (₹)</TableHead>
+              <TableHead className="text-right w-14">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {dateGroups.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-40 text-center text-muted-foreground">
+                <TableCell colSpan={7} className="h-40 text-center text-muted-foreground">
                   No ledger entries match your current filter.
                 </TableCell>
               </TableRow>
@@ -680,12 +685,51 @@ export function VendorLedgerView({
                           })}
                         </span>
                       </TableCell>
+                      <TableCell className="text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            const paymentIds = dg.entries
+                              .filter((entry) => entry.type === "PAYMENT")
+                              .map((entry) => entry.id)
+                            const ledgerIds = dg.entries
+                              .filter((entry) => entry.type !== "PAYMENT")
+                              .map((entry) => entry.id)
+
+                            const parts: string[] = []
+                            if (dg.billCount > 0) {
+                              parts.push(`${dg.billCount} ${dg.billCount === 1 ? "Bill" : "Bills"}`)
+                            }
+                            if (dg.paymentCount > 0) {
+                              parts.push(`${dg.paymentCount} ${dg.paymentCount === 1 ? "Payment" : "Payments"}`)
+                            }
+                            if (dg.wasteCount > 0) {
+                              parts.push(`${dg.wasteCount} Waste`)
+                            }
+
+                            setDeleteTarget({
+                              kind: "DATE_GROUP",
+                              paymentIds,
+                              ledgerIds,
+                              title: "Delete Date Ledger?",
+                              itemName: `${dg.dateLabel} (${parts.join(", ")})`,
+                              description:
+                                "All transactions on this date will be deleted. Vendor totals, Balance Due, and any affected inventory stock will automatically adjust.",
+                            })
+                          }}
+                          className="p-2 rounded-xl bg-foreground/5 border border-foreground/5 text-muted-foreground hover:text-rose-600 dark:hover:text-rose-400 transition-all hover:bg-rose-500/10 active:scale-90"
+                          title={`Delete all entries on ${dg.dateLabel}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </TableCell>
                     </TableRow>
 
                     {/* Expanded Date Panel -> Shows Bills & Payments on that date */}
                     {isDateOpen && (
                       <TableRow className="bg-muted/30 hover:bg-muted/30">
-                        <TableCell colSpan={6} className="p-4 sm:p-5 whitespace-normal">
+                        <TableCell colSpan={7} className="p-4 sm:p-5 whitespace-normal">
                           <div className="space-y-2.5">
                             {dg.bills.map((bill) => {
                               const isBillOpen = !!expandedBills[bill.key]
