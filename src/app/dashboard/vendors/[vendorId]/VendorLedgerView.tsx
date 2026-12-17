@@ -117,6 +117,7 @@ export function VendorLedgerView({
     ids?: string[]
     paymentIds?: string[]
     ledgerIds?: string[]
+    idempotencyKey: string
     title: string
     itemName: string
     description: string
@@ -131,6 +132,7 @@ export function VendorLedgerView({
         ids: deleteTarget.ids,
         paymentIds: deleteTarget.paymentIds,
         ledgerIds: deleteTarget.ledgerIds,
+        idempotencyKey: deleteTarget.idempotencyKey,
       })
       toast.success("Transaction deleted — vendor totals & balance adjusted")
       setDeleteTarget(null)
@@ -712,6 +714,7 @@ export function VendorLedgerView({
                               kind: "DATE_GROUP",
                               paymentIds,
                               ledgerIds,
+                              idempotencyKey: crypto.randomUUID(),
                               title: "Delete Date Ledger?",
                               itemName: `${dg.dateLabel} (${parts.join(", ")})`,
                               description:
@@ -837,6 +840,7 @@ export function VendorLedgerView({
                                           setDeleteTarget({
                                             kind: bill.type === "PAYMENT" ? "PAYMENT" : "LEDGER",
                                             ids: bill.entries.map((entry) => entry.id),
+                                            idempotencyKey: crypto.randomUUID(),
                                             title:
                                               bill.type === "PAYMENT"
                                                 ? "Delete Payment?"
@@ -911,6 +915,7 @@ export function VendorLedgerView({
                                                       setDeleteTarget({
                                                         kind: "LEDGER",
                                                         ids: [item.id],
+                                                        idempotencyKey: crypto.randomUUID(),
                                                         title: "Delete Bill Item?",
                                                         itemName: `${item.itemName || item.description} (₹${item.debit.toFixed(2)})`,
                                                         description:

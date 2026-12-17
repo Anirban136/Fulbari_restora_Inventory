@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,33 +31,40 @@ export function PayVendorDialog({ vendor, balanceDue, wasteDeductions = 0 }: Pay
   const [customAmount, setCustomAmount] = useState("")
   const [useFullAmount, setUseFullAmount] = useState(false)
   const [loading, setLoading] = useState(false)
+  const submittingRef = useRef(false)
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID())
 
   const effectiveAmount = useFullAmount ? balanceDue.toFixed(2) : customAmount
 
   async function handleSubmit(formData: FormData) {
+    if (submittingRef.current) return
     if (!effectiveAmount || parseFloat(effectiveAmount) <= 0) return
-    
+
+    submittingRef.current = true
     setLoading(true)
     try {
-      // Override with effective amount
+      // Override with effective amount & attach stable idempotency key for this attempt
       formData.set("amount", effectiveAmount)
+      formData.set("idempotencyKey", idempotencyKeyRef.current)
       await payVendor(formData)
       toast.success("Payment recorded successfully!", {
         description: `₹${parseFloat(effectiveAmount).toLocaleString('en-IN')} paid to ${vendor.name}.`,
         icon: <IndianRupee className="w-5 h-5 text-emerald-500" />
       })
+      idempotencyKeyRef.current = crypto.randomUUID()
       setOpen(false)
       setCustomAmount("")
       setUseFullAmount(false)
     } catch (error) {
-      toast.error("Failed to record payment.")
+      toast.error("Failed to record payment. You can safely retry.")
     } finally {
+      submittingRef.current = false
       setLoading(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setCustomAmount(""); setUseFullAmount(false); } }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { setCustomAmount(""); setUseFullAmount(false); idempotencyKeyRef.current = crypto.randomUUID(); } }}>
       <DialogTrigger render={
         <button
           className="px-3 py-1.5 rounded-xl text-emerald-600 dark:text-emerald-400/80 hover:text-emerald-600 dark:text-emerald-400 bg-emerald-500/5 hover:bg-emerald-500/15 border border-emerald-500/10 hover:border-emerald-500/30 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-xs font-bold uppercase tracking-wider flex items-center gap-1.5"

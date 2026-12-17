@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { runIdempotent } from "@/lib/idempotency"
 
 export async function logStockIn(data: FormData) {
   try {
@@ -20,6 +21,7 @@ export async function logStockIn(data: FormData) {
     const billNo = (data.get("billNo") as string)?.trim() || null
     const unitType = data.get("unitType") as string
     const autoDispatchOutletId = data.get("autoDispatchOutletId") as string || null
+    const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
 
     const item = await prisma.item.findUnique({ where: { id: itemId } }) as any
@@ -39,58 +41,55 @@ export async function logStockIn(data: FormData) {
     
     const notePrefix = isContainer ? `[${unitType.toUpperCase()}-ENTRY: ${quantity} ${unitType}s @ ₹${inputCost}/${unitType}] ` : ""
 
-    // Transaction to update Inventory Ledger and Global Catalog
-    const transactionOps: any[] = [
-      prisma.inventoryLedger.create({
-        data: {
-          type: "STOCK_IN",
-          itemId,
-          quantity: finalQuantity,
-          vendorId,
-          billNo,
-          userId: session.user.id,
-          notes: `${notePrefix}Cost Info: Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
-        }
-      })
-    ]
-
-    if (autoDispatchOutletId) {
-      transactionOps.push(
-        prisma.inventoryLedger.create({
+    // Transaction to update Inventory Ledger and Global Catalog (idempotent)
+    await runIdempotent(
+      { key: idempotencyKey, action: "logStockIn", userId: session.user.id },
+      async (tx) => {
+        await tx.inventoryLedger.create({
           data: {
-            type: "DISPATCH",
+            type: "STOCK_IN",
             itemId,
-            outletId: autoDispatchOutletId,
             quantity: finalQuantity,
+            vendorId,
+            billNo,
             userId: session.user.id,
-            notes: `[Auto-dispatched during stock intake] ${notePrefix}`,
-          }
-        }),
-        prisma.outletStock.upsert({
-          where: { outletId_itemId: { outletId: autoDispatchOutletId, itemId } },
-          update: { quantity: { increment: finalQuantity } },
-          create: { outletId: autoDispatchOutletId, itemId, quantity: finalQuantity }
-        }),
-        prisma.item.update({
-          where: { id: itemId },
-          data: {
-            costPerUnit: isNaN(unitCost) ? undefined : (unitCost || undefined),
+            notes: `${notePrefix}Cost Info: Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
           }
         })
-      )
-    } else {
-      transactionOps.push(
-        prisma.item.update({
-          where: { id: itemId },
-          data: {
-            currentStock: { increment: finalQuantity },
-            costPerUnit: isNaN(unitCost) ? undefined : (unitCost || undefined),
-          }
-        })
-      )
-    }
 
-    await prisma.$transaction(transactionOps)
+        if (autoDispatchOutletId) {
+          await tx.inventoryLedger.create({
+            data: {
+              type: "DISPATCH",
+              itemId,
+              outletId: autoDispatchOutletId,
+              quantity: finalQuantity,
+              userId: session.user.id,
+              notes: `[Auto-dispatched during stock intake] ${notePrefix}`,
+            }
+          })
+          await tx.outletStock.upsert({
+            where: { outletId_itemId: { outletId: autoDispatchOutletId, itemId } },
+            update: { quantity: { increment: finalQuantity } },
+            create: { outletId: autoDispatchOutletId, itemId, quantity: finalQuantity }
+          })
+          await tx.item.update({
+            where: { id: itemId },
+            data: {
+              costPerUnit: isNaN(unitCost) ? undefined : (unitCost || undefined),
+            }
+          })
+        } else {
+          await tx.item.update({
+            where: { id: itemId },
+            data: {
+              currentStock: { increment: finalQuantity },
+              costPerUnit: isNaN(unitCost) ? undefined : (unitCost || undefined),
+            }
+          })
+        }
+      }
+    )
 
 
     revalidatePath("/dashboard/inventory/stock-in")

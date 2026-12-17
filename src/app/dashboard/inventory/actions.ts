@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { verifyAdminPin } from "@/lib/server-auth"
+import { runIdempotent } from "@/lib/idempotency"
 
 export async function addVendor(data: FormData) {
   const session = await getServerSession(authOptions)
@@ -89,22 +90,29 @@ export async function payVendor(data: FormData) {
   const vendorId = data.get("vendorId") as string
   const amountStr = data.get("amount") as string
   const notes = data.get("notes") as string || ""
+  const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
   const amount = parseFloat(amountStr)
   if (!vendorId || isNaN(amount) || amount <= 0) {
     throw new Error("Invalid payment data")
   }
 
-  await prisma.vendorPayment.create({
-    data: {
-      vendorId,
-      amount,
-      notes: notes || `Payment of ₹${amount}`,
-      paidBy: session.user.id,
+  await runIdempotent(
+    { key: idempotencyKey, action: "payVendor", userId: session.user.id },
+    async (tx) => {
+      await tx.vendorPayment.create({
+        data: {
+          vendorId,
+          amount,
+          notes: notes || `Payment of ₹${amount}`,
+          paidBy: session.user.id,
+        }
+      })
     }
-  })
+  )
 
   revalidatePath("/dashboard/vendors")
+  revalidatePath(`/dashboard/vendors/${vendorId}`)
 }
 
 export async function addManualBill(data: FormData) {
@@ -117,6 +125,7 @@ export async function addManualBill(data: FormData) {
   const amountStr = data.get("amount") as string
   const billNo = (data.get("billNo") as string)?.trim() || null
   const notes = data.get("notes") as string || "Manual Bill Entry"
+  const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
   const amount = parseFloat(amountStr)
   if (!vendorId || isNaN(amount) || amount <= 0) {
@@ -125,19 +134,25 @@ export async function addManualBill(data: FormData) {
 
   // Create a STOCK_IN ledger entry with quantity 1 and Cost=[amount]
   // We use the system-reserved 'manual_adjustment_item'
-  await prisma.inventoryLedger.create({
-    data: {
-      type: "STOCK_IN",
-      itemId: "manual_adjustment_item",
-      quantity: 1,
-      vendorId,
-      billNo,
-      userId: session.user.id,
-      notes: `${notes} Cost=${amount}`,
+  await runIdempotent(
+    { key: idempotencyKey, action: "addManualBill", userId: session.user.id },
+    async (tx) => {
+      await tx.inventoryLedger.create({
+        data: {
+          type: "STOCK_IN",
+          itemId: "manual_adjustment_item",
+          quantity: 1,
+          vendorId,
+          billNo,
+          userId: session.user.id,
+          notes: `${notes} Cost=${amount}`,
+        }
+      })
     }
-  })
+  )
 
   revalidatePath("/dashboard/vendors")
+  revalidatePath(`/dashboard/vendors/${vendorId}`)
 }
 
 export async function addItem(data: FormData) {
@@ -525,22 +540,28 @@ export async function deleteManualBill(data: FormData) {
   }
 
   const ledgerId = data.get("ledgerId") as string
+  const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
   if (!ledgerId) {
     throw new Error("Invalid ledger ID")
   }
 
-  const entry = await prisma.inventoryLedger.findUnique({
-    where: { id: ledgerId }
-  })
+  await runIdempotent(
+    { key: idempotencyKey, action: "deleteManualBill", userId: session.user.id },
+    async (tx) => {
+      const entry = await tx.inventoryLedger.findUnique({
+        where: { id: ledgerId }
+      })
 
-  if (!entry || entry.itemId !== "manual_adjustment_item") {
-    throw new Error("Invalid manual bill entry")
-  }
+      if (!entry || entry.itemId !== "manual_adjustment_item") {
+        throw new Error("Invalid manual bill entry")
+      }
 
-  await prisma.inventoryLedger.delete({
-    where: { id: ledgerId }
-  })
+      await tx.inventoryLedger.delete({
+        where: { id: ledgerId }
+      })
+    }
+  )
 
   revalidatePath("/dashboard/vendors")
 }
@@ -551,13 +572,14 @@ export async function deleteVendorTransaction(params: {
   ids?: string[]
   paymentIds?: string[]
   ledgerIds?: string[]
+  idempotencyKey?: string | null
 }) {
   const session = await getServerSession(authOptions)
   if (!session || (session.user.role !== "OWNER" && session.user.role !== "ADMIN")) {
     throw new Error("Unauthorized — only Owner or Admin can delete vendor transactions")
   }
 
-  const { vendorId, kind } = params
+  const { vendorId, kind, idempotencyKey } = params
   const paymentIds =
     params.paymentIds ?? (kind === "PAYMENT" ? params.ids ?? [] : [])
   const ledgerIds =
@@ -567,66 +589,73 @@ export async function deleteVendorTransaction(params: {
     throw new Error("Invalid transaction selection")
   }
 
-  const ledgerEntries =
-    ledgerIds.length > 0
-      ? await prisma.inventoryLedger.findMany({
-          where: {
-            id: { in: ledgerIds },
-            vendorId,
-            type: { in: ["STOCK_IN", "WASTE"] },
-          },
-        })
-      : []
+  await runIdempotent(
+    {
+      key: idempotencyKey,
+      action: `deleteVendorTransaction:${kind || "GROUP"}`,
+      userId: session.user.id,
+    },
+    async (tx) => {
+      const ledgerEntries =
+        ledgerIds.length > 0
+          ? await tx.inventoryLedger.findMany({
+              where: {
+                id: { in: ledgerIds },
+                vendorId,
+                type: { in: ["STOCK_IN", "WASTE"] },
+              },
+            })
+          : []
 
-  const paymentCount =
-    paymentIds.length > 0
-      ? await prisma.vendorPayment.count({
+      const paymentCount =
+        paymentIds.length > 0
+          ? await tx.vendorPayment.count({
+              where: {
+                id: { in: paymentIds },
+                vendorId,
+              },
+            })
+          : 0
+
+      if (ledgerEntries.length === 0 && paymentCount === 0) {
+        throw new Error("Transaction not found")
+      }
+
+      if (paymentIds.length > 0) {
+        await tx.vendorPayment.deleteMany({
           where: {
             id: { in: paymentIds },
             vendorId,
           },
         })
-      : 0
+      }
 
-  if (ledgerEntries.length === 0 && paymentCount === 0) {
-    throw new Error("Transaction not found")
-  }
-
-  await prisma.$transaction(async (tx) => {
-    if (paymentIds.length > 0) {
-      await tx.vendorPayment.deleteMany({
-        where: {
-          id: { in: paymentIds },
-          vendorId,
-        },
-      })
-    }
-
-    for (const entry of ledgerEntries) {
-      if (entry.type === "STOCK_IN") {
-        if (entry.itemId !== "manual_adjustment_item") {
-          await tx.item.update({
-            where: { id: entry.itemId },
-            data: { currentStock: { decrement: entry.quantity } },
-          })
+      for (const entry of ledgerEntries) {
+        if (entry.type === "STOCK_IN") {
+          if (entry.itemId !== "manual_adjustment_item") {
+            await tx.item.update({
+              where: { id: entry.itemId },
+              data: { currentStock: { decrement: entry.quantity } },
+            })
+          }
+          await tx.inventoryLedger.delete({ where: { id: entry.id } })
+        } else if (entry.type === "WASTE") {
+          if (entry.outletId) {
+            await tx.outletStock.update({
+              where: { outletId_itemId: { outletId: entry.outletId, itemId: entry.itemId } },
+              data: { quantity: { increment: entry.quantity } },
+            })
+          } else {
+            await tx.item.update({
+              where: { id: entry.itemId },
+              data: { currentStock: { increment: entry.quantity } },
+            })
+          }
+          await tx.inventoryLedger.delete({ where: { id: entry.id } })
         }
-        await tx.inventoryLedger.delete({ where: { id: entry.id } })
-      } else if (entry.type === "WASTE") {
-        if (entry.outletId) {
-          await tx.outletStock.update({
-            where: { outletId_itemId: { outletId: entry.outletId, itemId: entry.itemId } },
-            data: { quantity: { increment: entry.quantity } },
-          })
-        } else {
-          await tx.item.update({
-            where: { id: entry.itemId },
-            data: { currentStock: { increment: entry.quantity } },
-          })
-        }
-        await tx.inventoryLedger.delete({ where: { id: entry.id } })
       }
     }
-  })
+  )
 
   revalidatePath("/dashboard/vendors")
   revalidatePath(`/dashboard/vendors/${vendorId}`)

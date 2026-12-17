@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import { Trash2, Loader2, AlertCircle, CheckCircle2 } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -63,11 +63,17 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
     return currentItems.filter(item => (item.category || "Uncategorized") === selectedCategory)
   }, [items, outlets, selectedCategory, selectedOutletId])
 
+  const submittingRef = useRef(false)
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID())
+
   async function handleSubmit(formData: FormData) {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setLoading(true)
     setStatus(null)
     
     try {
+      formData.set("idempotencyKey", idempotencyKeyRef.current)
       const result = await logWaste(formData)
       if (result?.error) {
         setStatus({ error: result.error })
@@ -78,6 +84,7 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
           description: `Recorded waste for ${selectedItem?.name || "Product"}.`,
           icon: <CheckCircle2 className="w-5 h-5 text-emerald-500" />
         })
+        idempotencyKeyRef.current = crypto.randomUUID()
         setSelectedItem(null)
         setTimeout(() => setStatus(null), 3000)
         const form = document.getElementById("waste-form") as HTMLFormElement
@@ -85,8 +92,9 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
       }
     } catch (err) {
       setStatus({ error: "A network error occurred. Please check your connection." })
-      toast.error("Network error. Please try again.")
+      toast.error("Network error. You can safely retry.")
     } finally {
+      submittingRef.current = false
       setLoading(false)
     }
   }

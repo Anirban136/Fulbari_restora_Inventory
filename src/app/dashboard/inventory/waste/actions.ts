@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { runIdempotent } from "@/lib/idempotency"
 
 export async function logWaste(data: FormData) {
   try {
@@ -19,6 +20,7 @@ export async function logWaste(data: FormData) {
     const unitType = data.get("unitType") as string
     const outletIdRaw = data.get("outletId") as string
     const outletId = outletIdRaw === "global" ? null : outletIdRaw
+    const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
     const item = await prisma.item.findUnique({ where: { id: itemId } }) as any
     if (!item) return { error: "Item not found" }
@@ -36,53 +38,52 @@ export async function logWaste(data: FormData) {
     const notePrefix = isContainer ? `[${unitType.toUpperCase()}-ENTRY: ${quantity} ${unitType}s] ` : ""
     const finalNotes = `${notePrefix}${notes}${outletId ? ` (From Outlet)` : " (From Global Catalog)"}`
 
-    if (outletId) {
-      // Check outlet stock
-      const stock = await prisma.outletStock.findUnique({
-        where: { outletId_itemId: { outletId, itemId } }
-      })
-      if (!stock || stock.quantity < finalQuantity) {
-        return { error: `Insufficient stock in outlet. Available: ${stock?.quantity || 0}` }
-      }
+    await runIdempotent(
+      { key: idempotencyKey, action: "logWaste", userId: session.user.id },
+      async (tx) => {
+        if (outletId) {
+          const stock = await tx.outletStock.findUnique({
+            where: { outletId_itemId: { outletId, itemId } }
+          })
+          if (!stock || stock.quantity < finalQuantity) {
+            throw new Error(`Insufficient stock in outlet. Available: ${stock?.quantity || 0}`)
+          }
 
-      await prisma.$transaction([
-        prisma.inventoryLedger.create({
-          data: {
-            type: "WASTE",
-            itemId,
-            quantity: finalQuantity,
-            vendorId,
-            outletId,
-            userId: session.user.id,
-            notes: finalNotes,
-          }
-        }),
-        prisma.outletStock.update({
-          where: { outletId_itemId: { outletId, itemId } },
-          data: { quantity: { decrement: finalQuantity } }
-        })
-      ])
-    } else {
-      // Transaction to update Inventory Ledger and deduct from Global Catalog
-      await prisma.$transaction([
-        prisma.inventoryLedger.create({
-          data: {
-            type: "WASTE",
-            itemId,
-            quantity: finalQuantity,
-            vendorId,
-            userId: session.user.id,
-            notes: finalNotes,
-          }
-        }),
-        prisma.item.update({
-          where: { id: itemId },
-          data: {
-            currentStock: { decrement: finalQuantity },
-          }
-        })
-      ])
-    }
+          await tx.inventoryLedger.create({
+            data: {
+              type: "WASTE",
+              itemId,
+              quantity: finalQuantity,
+              vendorId,
+              outletId,
+              userId: session.user.id,
+              notes: finalNotes,
+            }
+          })
+          await tx.outletStock.update({
+            where: { outletId_itemId: { outletId, itemId } },
+            data: { quantity: { decrement: finalQuantity } }
+          })
+        } else {
+          await tx.inventoryLedger.create({
+            data: {
+              type: "WASTE",
+              itemId,
+              quantity: finalQuantity,
+              vendorId,
+              userId: session.user.id,
+              notes: finalNotes,
+            }
+          })
+          await tx.item.update({
+            where: { id: itemId },
+            data: {
+              currentStock: { decrement: finalQuantity },
+            }
+          })
+        }
+      }
+    )
 
     revalidatePath("/dashboard/inventory/waste")
     revalidatePath("/dashboard/inventory")

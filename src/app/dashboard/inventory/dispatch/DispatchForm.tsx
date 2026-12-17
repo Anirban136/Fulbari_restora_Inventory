@@ -26,8 +26,11 @@ type Outlet = {
 const initialState = { error: undefined as string | undefined }
 
 export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outlet[] }) {
+  const [idempotencyKey, setIdempotencyKey] = useState<string>(() => crypto.randomUUID())
+
   const [state, formAction, isPending] = useActionState(
     async (_prev: typeof initialState, formData: FormData) => {
+      formData.set("idempotencyKey", idempotencyKey)
       const result = await dispatchStock(formData)
       if (result?.error) {
         toast.error(result.error)
@@ -36,6 +39,7 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
           description: `Shipment for ${selectedItem?.name || "Product"} is now in transit.`,
           icon: <CheckCircle2 className="w-5 h-5 text-emerald-500" />
         })
+        setIdempotencyKey(crypto.randomUUID())
       }
       return { error: result.error }
     },

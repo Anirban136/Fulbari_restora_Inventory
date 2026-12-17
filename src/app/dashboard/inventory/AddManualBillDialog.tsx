@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useRef } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -26,31 +26,38 @@ interface AddManualBillDialogProps {
 export function AddManualBillDialog({ vendor }: AddManualBillDialogProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const submittingRef = useRef(false)
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID())
 
   async function handleSubmit(formData: FormData) {
+    if (submittingRef.current) return
     const amount = formData.get("amount") as string
     if (!amount || parseFloat(amount) <= 0) {
       toast.error("Please enter a valid amount.")
       return
     }
-    
+
+    submittingRef.current = true
     setLoading(true)
     try {
+      formData.set("idempotencyKey", idempotencyKeyRef.current)
       await addManualBill(formData)
       toast.success("Manual bill added successfully!", {
         description: `₹${parseFloat(amount).toLocaleString('en-IN')} added to ${vendor.name}'s account.`,
         icon: <FilePlus2 className="w-5 h-5 text-amber-500" />
       })
+      idempotencyKeyRef.current = crypto.randomUUID()
       setOpen(false)
     } catch (error) {
-      toast.error("Failed to add manual bill.")
+      toast.error("Failed to add manual bill. You can safely retry.")
     } finally {
+      submittingRef.current = false
       setLoading(false)
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { idempotencyKeyRef.current = crypto.randomUUID() } }}>
       <DialogTrigger render={
         <button
           className="p-3 rounded-2xl bg-foreground/5 border border-foreground/5 text-amber-600 dark:text-amber-400/60 hover:text-amber-600 dark:text-amber-400 transition-all hover:bg-amber-500/10 active:scale-90"

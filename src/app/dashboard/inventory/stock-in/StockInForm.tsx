@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import {
   Truck,
   Loader2,
@@ -78,10 +78,16 @@ export function StockInForm({
     )
   }, [items, selectedCategory])
 
+  const submittingRef = useRef(false)
+  const idempotencyKeyRef = useRef<string>(crypto.randomUUID())
+
   async function handleSubmit(formData: FormData) {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setLoading(true)
     setStatus(null)
     try {
+      formData.set("idempotencyKey", idempotencyKeyRef.current)
       const result = await logStockIn(formData)
       if (result?.error) {
         setStatus({ error: result.error })
@@ -92,6 +98,7 @@ export function StockInForm({
           description: `Logged delivery for ${selectedItem?.name || "Product"}`,
           icon: <CheckCircle2 className="w-5 h-5 text-emerald-500" />,
         })
+        idempotencyKeyRef.current = crypto.randomUUID()
         setSelectedItem(null)
         setTimeout(() => setStatus(null), 3000)
         const form = document.getElementById("stock-in-form") as HTMLFormElement
@@ -99,8 +106,9 @@ export function StockInForm({
       }
     } catch {
       setStatus({ error: "A network error occurred." })
-      toast.error("Network synchronization failed.")
+      toast.error("Network synchronization failed. You can safely retry.")
     } finally {
+      submittingRef.current = false
       setLoading(false)
     }
   }

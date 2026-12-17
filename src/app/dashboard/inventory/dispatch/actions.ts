@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { runIdempotent } from "@/lib/idempotency"
 
 export async function dispatchStock(data: FormData): Promise<{ error?: string }> {
   const session = await getServerSession(authOptions)
@@ -15,6 +16,7 @@ export async function dispatchStock(data: FormData): Promise<{ error?: string }>
   const outletId = data.get("outletId") as string
   const unitType = data.get("unitType") as string
   const quantity = parseFloat(data.get("quantity") as string)
+  const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
   if (!itemId || !outletId || isNaN(quantity) || quantity <= 0) {
     return { error: "Invalid input. Please fill all fields with valid values." }
@@ -35,33 +37,36 @@ export async function dispatchStock(data: FormData): Promise<{ error?: string }>
     }
   }
 
-  // Transaction to update Central Stock, Outlet Stock, and Ledger
-  await prisma.$transaction(async (tx) => {
-    // 1. Decrement Central Stock
-    await tx.item.update({
-      where: { id: itemId },
-      data: { currentStock: { decrement: finalQuantity } }
-    })
+  // Transaction to update Central Stock, Outlet Stock, and Ledger (idempotent)
+  await runIdempotent(
+    { key: idempotencyKey, action: "dispatchStock", userId: session.user.id },
+    async (tx) => {
+      // 1. Decrement Central Stock
+      await tx.item.update({
+        where: { id: itemId },
+        data: { currentStock: { decrement: finalQuantity } }
+      })
 
-    // 2. Increment Outlet Stock
-    await tx.outletStock.upsert({
-      where: { outletId_itemId: { outletId, itemId } },
-      update: { quantity: { increment: finalQuantity } },
-      create: { outletId, itemId, quantity: finalQuantity }
-    })
+      // 2. Increment Outlet Stock
+      await tx.outletStock.upsert({
+        where: { outletId_itemId: { outletId, itemId } },
+        update: { quantity: { increment: finalQuantity } },
+        create: { outletId, itemId, quantity: finalQuantity }
+      })
 
-    // 3. Create Ledger Entry
-    await tx.inventoryLedger.create({
-      data: {
-        type: "DISPATCH",
-        itemId,
-        outletId,
-        quantity: finalQuantity,
-        userId: session.user.id,
-        notes: notePrefix
-      }
-    })
-  })
+      // 3. Create Ledger Entry
+      await tx.inventoryLedger.create({
+        data: {
+          type: "DISPATCH",
+          itemId,
+          outletId,
+          quantity: finalQuantity,
+          userId: session.user.id,
+          notes: notePrefix
+        }
+      })
+    }
+  )
 
   revalidatePath("/dashboard/inventory/dispatch")
   revalidatePath("/dashboard/inventory")
