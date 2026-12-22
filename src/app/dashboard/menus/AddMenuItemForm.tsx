@@ -99,71 +99,82 @@ export function AddMenuItemForm({
   }
 
   return (
-    <form action={handleSubmit} className="space-y-6">
+    <form action={handleSubmit} className="space-y-4">
       {/* Hidden ingredients & GST fields */}
       <input type="hidden" name="ingredients" value={JSON.stringify(ingredients)} />
       <input type="hidden" name="hasGst" value={hasGst ? "true" : "false"} />
       <input type="hidden" name="cgstRate" value={cgstRate} />
       <input type="hidden" name="sgstRate" value={sgstRate} />
 
-      {/* OUTLET SELECTOR */}
-      <div className="space-y-2">
-        <Label htmlFor="outletId" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-          Select POS Outlet
-        </Label>
-        <select
-          name="outletId"
-          id="outletId"
-          required
-          value={selectedOutletId}
-          onChange={e => setSelectedOutletId(e.target.value)}
-          className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-foreground/5 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
-        >
-          <option value="" disabled className="bg-background text-muted-foreground text-opacity-50">Cafe or Chai Joint...</option>
-          {outlets.map(o => (
-            <option key={o.id} value={o.id} className="bg-background text-foreground">{o.name}</option>
-          ))}
-          <option value="BOTH" className="bg-indigo-600 text-white font-bold">★ Both (Chai Hub & Coffee Hub)</option>
-        </select>
-      </div>
-
-      {/* DISPLAY NAME */}
-      <div className="space-y-2">
-        <Label htmlFor="name" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-          Display Name on POS
-        </Label>
-        <Input
-          id="name"
-          name="name"
-          placeholder="e.g. Masala Chai"
-          required
-          className="h-12 bg-foreground/5 border-border text-foreground rounded-xl focus-visible:ring-primary/50"
-        />
-      </div>
-
-      {/* PRICE + CATEGORY */}
-      <div className="grid grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="price" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Price (₹)
+      {/* Section 1: Outlet & Display Name */}
+      <div className="p-4 rounded-xl border border-violet-200/80 dark:border-violet-500/25 bg-violet-50/40 dark:bg-violet-500/5 space-y-3">
+        <p className="text-xs font-bold text-violet-900 dark:text-violet-200 flex items-center gap-2">
+          <span className="w-5 h-5 rounded-full bg-violet-600 text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+          Outlet &amp; Item Name
+        </p>
+        <div className="space-y-1.5">
+          <Label htmlFor="outletId" className="text-xs font-medium text-muted-foreground">
+            Select POS Outlet
           </Label>
-          <Input
-            id="price"
-            name="price"
-            type="number"
-            step="0.5"
-            min="0"
-            placeholder="e.g. 20"
+          <select
+            name="outletId"
+            id="outletId"
             required
-            className="h-12 bg-foreground/5 border-border text-foreground rounded-xl focus-visible:ring-primary/50 font-mono text-lg"
-          />
+            value={selectedOutletId}
+            onChange={e => setSelectedOutletId(e.target.value)}
+            className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-violet-500/40 font-medium"
+          >
+            <option value="" disabled>Cafe or Chai Joint...</option>
+            {outlets.map(o => (
+              <option key={o.id} value={o.id}>{o.name}</option>
+            ))}
+            <option value="BOTH">Both (Chai Hub &amp; Coffee Hub)</option>
+          </select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="add_category" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
-            Category
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-xs font-medium text-muted-foreground">
+            Display Name on POS
           </Label>
-          <CategoryCombobox name="category" suggestions={suggestions} />
+          <Input
+            id="name"
+            name="name"
+            placeholder="e.g. Masala Chai"
+            required
+            className="h-10 bg-card border-border text-foreground rounded-lg"
+          />
+        </div>
+      </div>
+
+      {/* Section 2: Price & Category */}
+      <div className="p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-500/25 bg-emerald-50/40 dark:bg-emerald-500/5 space-y-3">
+        <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+          <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+          Pricing &amp; Category
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="price" className="text-xs font-medium text-muted-foreground">
+              Price (₹)
+            </Label>
+            <Input
+              id="price"
+              name="price"
+              type="number"
+              step="0.5"
+              min="0"
+              placeholder="e.g. 20"
+              required
+              className="h-10 bg-card border-border text-foreground rounded-lg font-mono font-semibold"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="add_category" className="text-xs font-medium text-muted-foreground">
+              Category
+            </Label>
+            <CategoryCombobox name="category" suggestions={suggestions} />
+          </div>
         </div>
       </div>
 

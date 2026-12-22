@@ -24,14 +24,18 @@ export function ProductPerformanceBoard({ cafeItems, chaiItems }: Props) {
   return (
     <div className="bg-card border border-border rounded-xl p-6 shadow-2xs h-full flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-          <h3 className="text-base font-semibold text-foreground flex items-center gap-2">
-            Top Selling Products
-            <Crown className="w-4 h-4 text-amber-500" />
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            Best performers across outlets today
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 flex items-center justify-center shrink-0">
+            <Crown className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              Top Selling Products
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Best performers across outlets today
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

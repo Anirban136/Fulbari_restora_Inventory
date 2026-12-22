@@ -26,7 +26,7 @@ export function HeroHeader({
   return (
     <header
       className={cn(
-        "relative overflow-hidden rounded-2xl px-1 py-2 flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+        "relative overflow-hidden rounded-2xl bg-card border border-border px-5 py-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4",
         className
       )}
     >

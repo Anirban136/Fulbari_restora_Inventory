@@ -61,14 +61,19 @@ export function SalesOverviewChart({ data }: { data: SalesPoint[] }) {
   return (
     <div className="bg-card border border-border rounded-2xl p-6 shadow-xs flex flex-col justify-between h-full">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h3 className="text-base font-semibold text-foreground">
-            Sales Overview
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            7-day revenue trend · Total ₹
-            {weekTotal.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 flex items-center justify-center shrink-0">
+            <TrendingUp className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              Sales Overview
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              7-day revenue trend · Total ₹
+              {weekTotal.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

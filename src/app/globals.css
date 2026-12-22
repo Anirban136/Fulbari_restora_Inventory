@@ -47,8 +47,8 @@
 }
 
 :root {
-  /* Light Mode — Soft Lavender-Alabaster Canvas, Solid Pure White Cards, Royal Violet */
-  --background: #F5F3FB;
+  /* Light Mode — Soft Lavender-Slate Canvas (not stark white), Pure White Cards, Royal Violet */
+  --background: #ECE9F7;
   --foreground: #171226;
 
   --card: #FFFFFF;
@@ -60,18 +60,18 @@
   --primary: #6D28D9;
   --primary-foreground: #FFFFFF;
 
-  --secondary: #F3EEFF;
+  --secondary: #EFEAFF;
   --secondary-foreground: #4C1D95;
 
-  --muted: #F4F1FA;
-  --muted-foreground: #645982;
+  --muted: #EFEBF9;
+  --muted-foreground: #5E547A;
 
-  --accent: #F3EEFF;
+  --accent: #EFEAFF;
   --accent-foreground: #5B21B6;
 
   --destructive: #E11D48;
-  --border: #E5DFF3;
-  --input: #D8CEF0;
+  --border: #DDD6F0;
+  --input: #CFC5EB;
   --ring: #6D28D9;
   --radius: 0.75rem;
 
@@ -82,7 +82,7 @@
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #F3EEFF;
   --sidebar-accent-foreground: #4C1D95;
-  --sidebar-border: #E8E2F6;
+  --sidebar-border: #E2DCF2;
   --sidebar-ring: #6D28D9;
 
   --chart-1: #6D28D9;
@@ -93,40 +93,40 @@
 }
 
 .dark {
-  /* Dark Mode — Deep Cosmic Violet Canvas & Royal Plum Cards */
-  --background: #0E0720;
-  --foreground: #F8F7FF;
+  /* Dark Mode — Rich Midnight Indigo-Plum Canvas (not harsh black) & Lifted Plum Cards */
+  --background: #1A1533;
+  --foreground: #F4F2FC;
 
-  --card: #160D2E;
-  --card-foreground: #F8F7FF;
+  --card: #241D47;
+  --card-foreground: #F4F2FC;
 
-  --popover: #1A1036;
-  --popover-foreground: #F8F7FF;
+  --popover: #292152;
+  --popover-foreground: #F4F2FC;
 
-  --primary: #7C3AED;
+  --primary: #8B5CF6;
   --primary-foreground: #FFFFFF;
 
-  --secondary: #211442;
-  --secondary-foreground: #F3EEFF;
+  --secondary: #30275C;
+  --secondary-foreground: #EFEAFF;
 
-  --muted: #1F123D;
-  --muted-foreground: #A89BC9;
+  --muted: #2E2559;
+  --muted-foreground: #B8AEDB;
 
-  --accent: #2B1A52;
-  --accent-foreground: #F8F7FF;
+  --accent: #362B66;
+  --accent-foreground: #F4F2FC;
 
   --destructive: #F43F5E;
-  --border: #2D1B54;
-  --input: #382366;
+  --border: #3E3373;
+  --input: #473B80;
   --ring: #8B5CF6;
 
-  --sidebar: #180C33;
-  --sidebar-foreground: #D5C9F2;
-  --sidebar-primary: #7C3AED;
+  --sidebar: #1D173A;
+  --sidebar-foreground: #D7CEFA;
+  --sidebar-primary: #8B5CF6;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #26144D;
+  --sidebar-accent: #2F2559;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #2E1A59;
+  --sidebar-border: #352B63;
   --sidebar-ring: #8B5CF6;
 }
 
@@ -136,6 +136,12 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    background-image: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(124, 58, 237, 0.06), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(59, 130, 246, 0.05), transparent 60%);
+  }
+  .dark body {
+    background-image: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(139, 92, 246, 0.14), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(99, 102, 241, 0.10), transparent 60%);
   }
   html {
     @apply font-sans;
