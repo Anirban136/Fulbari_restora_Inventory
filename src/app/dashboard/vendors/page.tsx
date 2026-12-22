@@ -18,6 +18,7 @@ import { EditVendorDialog } from "../inventory/EditVendorDialog"
 import { PayVendorDialog } from "../inventory/PayVendorDialog"
 import { AddManualBillDialog } from "../inventory/AddManualBillDialog"
 import { VendorDeleteButton } from "./VendorDeleteButton"
+import { ExportVendorsExcelButton } from "./ExportVendorsExcelButton"
 import { TableBody, TableCell, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { HeroHeader } from "@/components/ui/hero-header"
@@ -138,7 +139,12 @@ export default async function VendorsPage() {
       <HeroHeader
         title="Vendors"
         subtitle="Manage suppliers, purchase bills, and payment settlements"
-        sideComponent={<AddVendorDialog />}
+        sideComponent={
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ExportVendorsExcelButton />
+            <AddVendorDialog />
+          </div>
+        }
       />
 
       {/* 3 Summary KPI Cards */}

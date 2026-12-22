@@ -177,13 +177,110 @@ export function CostHubView({
   }, [filteredRows])
 
   const handleExportExcel = () => {
-    const data = filteredRows.map((r) => ({
+    const wb = XLSX.utils.book_new()
+
+    // Sheet 1: Hub Cost Summary
+    const summaryRows = outlets.map((o) => {
+      const stats = hubTotals.map.get(o.id) || { total: 0, count: 0 }
+      const qtySum = periodFiltered
+        .filter((r) => r.outletId === o.id)
+        .reduce((s, r) => s + r.quantity, 0)
+      const pct =
+        hubTotals.grandTotal > 0
+          ? Number(((stats.total / hubTotals.grandTotal) * 100).toFixed(1))
+          : 0
+      return {
+        "Cost Hub": o.name,
+        "Outlet Type": o.type,
+        "Entries": stats.count,
+        "Total Quantity": Number(qtySum.toFixed(2)),
+        "Total Expense (₹)": Number(stats.total.toFixed(2)),
+        "Share (%)": `${pct}%`,
+      }
+    })
+    summaryRows.push({
+      "Cost Hub": "GRAND TOTAL",
+      "Outlet Type": "ALL HUBS",
+      "Entries": periodFiltered.length,
+      "Total Quantity": Number(
+        periodFiltered.reduce((s, r) => s + r.quantity, 0).toFixed(2)
+      ),
+      "Total Expense (₹)": Number(hubTotals.grandTotal.toFixed(2)),
+      "Share (%)": "100%",
+    })
+    const wsSummary = XLSX.utils.json_to_sheet(summaryRows)
+    wsSummary["!cols"] = [
+      { wch: 20 },
+      { wch: 16 },
+      { wch: 10 },
+      { wch: 16 },
+      { wch: 18 },
+      { wch: 12 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsSummary, "Hub Cost Summary")
+
+    // Sheet 2: Item-wise Cost by Hub
+    const itemHubMap = new Map<
+      string,
+      {
+        hubName: string
+        itemName: string
+        category: string
+        unit: string
+        qty: number
+        totalCost: number
+        entries: number
+      }
+    >()
+    for (const r of filteredRows) {
+      const key = `${r.outletName}__${r.itemName}__${r.itemUnit}`
+      const curr = itemHubMap.get(key) || {
+        hubName: r.outletName,
+        itemName: r.itemName,
+        category: r.itemCategory,
+        unit: r.itemUnit,
+        qty: 0,
+        totalCost: 0,
+        entries: 0,
+      }
+      curr.qty += r.quantity
+      curr.totalCost += r.totalCost
+      curr.entries += 1
+      itemHubMap.set(key, curr)
+    }
+    const itemWiseRows = Array.from(itemHubMap.values())
+      .sort((a, b) => b.totalCost - a.totalCost)
+      .map((item) => ({
+        "Cost Hub": item.hubName,
+        "Item Name": item.itemName,
+        "Category": item.category,
+        "Total Qty": Number(item.qty.toFixed(2)),
+        "Unit": item.unit,
+        "Avg Buy Rate (₹)": item.qty > 0 ? Number((item.totalCost / item.qty).toFixed(2)) : 0,
+        "Total Cost (₹)": Number(item.totalCost.toFixed(2)),
+        "Entries": item.entries,
+      }))
+    const wsItems = XLSX.utils.json_to_sheet(itemWiseRows)
+    wsItems["!cols"] = [
+      { wch: 18 },
+      { wch: 28 },
+      { wch: 18 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 16 },
+      { wch: 16 },
+      { wch: 10 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsItems, "Item-wise Cost")
+
+    // Sheet 3: Detailed Stock-In Ledger
+    const detailRows = filteredRows.map((r) => ({
       Date: formatDateIST(new Date(r.createdAt)),
       Time: formatTimeIST(new Date(r.createdAt)),
       "Cost Hub": r.outletName,
-      Item: r.itemName,
+      "Item Name": r.itemName,
       Category: r.itemCategory,
-      Quantity: r.quantity,
+      Quantity: Number(r.quantity.toFixed(2)),
       Unit: r.itemUnit,
       "Buy Rate (₹)": Number(r.unitCost.toFixed(2)),
       "Total Cost (₹)": Number(r.totalCost.toFixed(2)),
@@ -192,9 +289,24 @@ export function CostHubView({
       "Logged By": r.userName,
       Notes: r.notes || "",
     }))
-    const ws = XLSX.utils.json_to_sheet(data)
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, "Cost Hub")
+    const wsDetail = XLSX.utils.json_to_sheet(detailRows)
+    wsDetail["!cols"] = [
+      { wch: 14 },
+      { wch: 11 },
+      { wch: 16 },
+      { wch: 26 },
+      { wch: 16 },
+      { wch: 11 },
+      { wch: 10 },
+      { wch: 14 },
+      { wch: 15 },
+      { wch: 22 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 28 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsDetail, "Detailed Ledger")
+
     XLSX.writeFile(wb, `cost-hub-expenses-${getISTDateKey(new Date())}.xlsx`)
   }
 
