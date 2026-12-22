@@ -24,6 +24,24 @@ import { toast } from "sonner"
 import { Input } from "@/components/ui/input"
 import { TablePagination } from "@/components/ui/table-pagination"
 
+const CATEGORY_BADGE_CLASSES = [
+  "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/20 dark:text-violet-200 dark:border-violet-400/30",
+  "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/30",
+  "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/30",
+  "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/30",
+  "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/30",
+  "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200 dark:bg-fuchsia-500/20 dark:text-fuchsia-200 dark:border-fuchsia-400/30",
+]
+
+function getCategoryBadgeClass(category: string): string {
+  const str = category || "Uncategorized"
+  let hash = 0
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0
+  }
+  return CATEGORY_BADGE_CLASSES[hash % CATEGORY_BADGE_CLASSES.length]
+}
+
 export function OutletStockClient({
   outlets,
   recentConsumptions,
@@ -206,17 +224,17 @@ export function OutletStockClient({
             <div className="hidden lg:block overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/50 border-b border-border hover:bg-muted/50">
-                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                  <TableRow>
+                    <TableHead className="px-5 py-3 text-xs font-bold">
                       Product
                     </TableHead>
-                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                    <TableHead className="px-5 py-3 text-xs font-bold">
                       Category
                     </TableHead>
-                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground">
+                    <TableHead className="px-5 py-3 text-xs font-bold">
                       Stock Level
                     </TableHead>
-                    <TableHead className="px-5 py-3 text-xs font-semibold text-muted-foreground text-right">
+                    <TableHead className="px-5 py-3 text-xs font-bold text-right">
                       Quantity (Click to Edit)
                     </TableHead>
                   </TableRow>
@@ -256,28 +274,37 @@ export function OutletStockClient({
                       return (
                         <TableRow
                           key={stock.id}
-                          className="border-b border-border hover:bg-muted/30 transition-colors"
                         >
                           <TableCell className="px-5 py-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-lg bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center shrink-0">
+                              <div className={cn(
+                                "w-9 h-9 rounded-lg flex items-center justify-center shrink-0",
+                                isCritical
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                                  : isLow
+                                  ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                                  : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                              )}>
                                 <Box className="w-4 h-4" />
                               </div>
-                              <span className="font-medium text-foreground">
+                              <span className="font-semibold text-foreground">
                                 {stock.Item.name}
                               </span>
                             </div>
                           </TableCell>
 
                           <TableCell className="px-5 py-3.5">
-                            <span className="px-2.5 py-0.5 rounded-md bg-muted text-muted-foreground text-xs font-medium">
+                            <span className={cn(
+                              "px-2.5 py-0.5 rounded-full border text-xs font-semibold",
+                              getCategoryBadgeClass(stock.Item.category || "Uncategorized")
+                            )}>
                               {stock.Item.category || "Uncategorized"}
                             </span>
                           </TableCell>
 
                           <TableCell className="px-5 py-3.5 w-64">
                             <div className="space-y-1">
-                              <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
+                              <div className="h-2.5 w-full bg-slate-200 dark:bg-white/15 rounded-full overflow-hidden">
                                 <div
                                   className={cn(
                                     "h-full rounded-full transition-all",
@@ -304,7 +331,14 @@ export function OutletStockClient({
                                   setEditQuantity(stock.quantity.toString())
                                 }
                               }}
-                              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-muted/30 hover:border-primary/50 cursor-pointer transition-colors"
+                              className={cn(
+                                "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-colors",
+                                isCritical
+                                  ? "border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                                  : isLow
+                                  ? "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+                                  : "border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                              )}
                               title="Click to edit stock"
                             >
                               {editingStockId === stock.id ? (

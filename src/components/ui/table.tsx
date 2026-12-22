@@ -23,7 +23,7 @@ export function TableHeader({ className, ...props }: React.ComponentProps<"thead
     <thead
       data-slot="table-header"
       className={cn(
-        "sticky top-0 z-10 bg-violet-50/95 dark:bg-[#1E123B] backdrop-blur-xs border-b border-violet-200/80 dark:border-violet-500/20",
+        "sticky top-0 z-10 bg-[#EDE8FA] dark:bg-[#322861] border-b-2 border-[#D5CBEF] dark:border-[#4C3E8A]",
         className
       )}
       {...props}
@@ -62,7 +62,7 @@ export function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-slate-100 dark:border-violet-500/15 even:bg-slate-50/40 dark:even:bg-white/[0.015] transition-colors hover:bg-violet-50/50 dark:hover:bg-violet-500/10 data-[state=selected]:bg-muted",
+        "border-b border-violet-200/70 dark:border-violet-400/20 odd:bg-white even:bg-[#F4F0FC] dark:odd:bg-[#241D47] dark:even:bg-[#2E255C] transition-colors hover:bg-[#EAE2FA] dark:hover:bg-[#3A2F70] data-[state=selected]:bg-muted",
         className
       )}
       {...props}

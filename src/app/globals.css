@@ -151,6 +151,36 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-sans tracking-tight;
   }
+
+  /* Global Table Readability: Clear Colored Headers + Distinct Zebra Striping in Light & Dark Mode */
+  table thead th {
+    background-color: #EDE8FA;
+    color: #3B2770;
+    border-bottom: 2px solid #D5CBEF;
+  }
+  .dark table thead th {
+    background-color: #322861;
+    color: #EDE9FE;
+    border-bottom: 2px solid #4C3E8A;
+  }
+  table tbody tr:nth-child(odd) {
+    background-color: #FFFFFF;
+  }
+  table tbody tr:nth-child(even) {
+    background-color: #F4F0FC;
+  }
+  table tbody tr:hover {
+    background-color: #EAE2FA !important;
+  }
+  .dark table tbody tr:nth-child(odd) {
+    background-color: #241D47;
+  }
+  .dark table tbody tr:nth-child(even) {
+    background-color: #2E255C;
+  }
+  .dark table tbody tr:hover {
+    background-color: #3A2F70 !important;
+  }
 }
 
 @layer utilities {
