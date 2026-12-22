@@ -137,49 +137,49 @@ export function TransactionsFeed({
     <div className="space-y-6">
       {/* 4 Summary KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-2xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-violet border rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Sales</p>
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Total Sales</p>
+            <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
               ₹{totals.total.toLocaleString("en-IN")}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-2xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-emerald border rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Banknote className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Cash</p>
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Cash</p>
+            <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
               ₹{totals.cash.toLocaleString("en-IN")}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-2xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-indigo border rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <CreditCard className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">UPI / Online</p>
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">UPI / Online</p>
+            <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
               ₹{totals.online.toLocaleString("en-IN")}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-2xs flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-rose border rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Gift className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Complementary</p>
-            <p className="text-xl sm:text-2xl font-bold text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Complementary</p>
+            <p className="text-xl sm:text-2xl font-bold text-white tabular-nums">
               ₹{totals.complementary.toLocaleString("en-IN")}
             </p>
           </div>

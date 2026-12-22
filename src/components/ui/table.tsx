@@ -7,11 +7,11 @@ export function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="relative w-full overflow-auto max-h-[70vh] custom-scrollbar-premium"
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm tabular-nums border-collapse", className)}
+        className={cn("w-full caption-bottom text-[14px] tabular-nums border-collapse", className)}
         {...props}
       />
     </div>
@@ -23,7 +23,7 @@ export function TableHeader({ className, ...props }: React.ComponentProps<"thead
     <thead
       data-slot="table-header"
       className={cn(
-        "bg-slate-50/90 dark:bg-[#1E123B] border-b border-slate-200 dark:border-violet-500/20",
+        "sticky top-0 z-10 bg-violet-50/95 dark:bg-[#1E123B] backdrop-blur-xs border-b border-violet-200/80 dark:border-violet-500/20",
         className
       )}
       {...props}
@@ -75,7 +75,7 @@ export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 text-left align-middle text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-violet-200/80 [&:has([role=checkbox])]:pr-0",
+        "h-12 px-4 text-left align-middle text-xs font-bold uppercase tracking-wider whitespace-nowrap text-violet-950/75 dark:text-violet-200/85 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

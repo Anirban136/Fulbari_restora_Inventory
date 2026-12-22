@@ -59,20 +59,20 @@ function getHubStyles(type: string, name: string) {
   if (upper.includes("CHAI")) {
     return {
       card: "aurora-kpi-emerald",
-      iconBox: "bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300",
+      iconBox: "bg-white/20 text-white",
       badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
     }
   }
   if (upper.includes("CAFE")) {
     return {
       card: "aurora-kpi-indigo",
-      iconBox: "bg-indigo-200/60 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300",
+      iconBox: "bg-white/20 text-white",
       badge: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300",
     }
   }
   return {
     card: "aurora-kpi-violet",
-    iconBox: "bg-violet-200/60 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300",
+    iconBox: "bg-white/20 text-white",
     badge: "bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
   }
 }
@@ -214,21 +214,21 @@ export function CostHubView({
             setPage(1)
           }}
           className={cn(
-            "text-left bg-card border rounded-2xl p-5 shadow-2xs flex items-start gap-3.5 transition-all",
+            "text-left aurora-kpi-fuchsia border rounded-2xl p-5 flex items-start gap-3.5 transition-all",
             selectedOutletId === "ALL"
-              ? "border-primary ring-1 ring-primary"
-              : "border-border hover:border-primary/40"
+              ? "ring-2 ring-violet-600 ring-offset-2"
+              : "hover:opacity-95"
           )}
         >
-          <div className="w-11 h-11 rounded-xl bg-amber-100/70 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <IndianRupee className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Allocated Cost</p>
-            <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Total Allocated Cost</p>
+            <p className="text-2xl font-bold text-white tabular-nums mt-0.5">
               ₹{hubTotals.grandTotal.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-[11px] text-white/85 mt-0.5">
               {periodFiltered.length} {periodFiltered.length === 1 ? "entry" : "entries"}
             </p>
           </div>
@@ -253,9 +253,9 @@ export function CostHubView({
                 setPage(1)
               }}
               className={cn(
-                "text-left border rounded-2xl p-5 shadow-2xs flex items-start gap-3.5 transition-all",
+                "text-left border rounded-2xl p-5 flex items-start gap-3.5 transition-all",
                 styles.card,
-                isSelected ? "ring-2 ring-primary" : "hover:opacity-95"
+                isSelected ? "ring-2 ring-violet-600 ring-offset-2" : "hover:opacity-95"
               )}
             >
               <div
@@ -267,11 +267,11 @@ export function CostHubView({
                 <Icon className="w-5 h-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-muted-foreground truncate">{o.name}</p>
-                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/90 truncate">{o.name}</p>
+                <p className="text-2xl font-bold text-white tabular-nums mt-0.5">
                   ₹{stats.total.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-[11px] text-white/85 mt-0.5">
                   {stats.count} {stats.count === 1 ? "entry" : "entries"} · {pct}% of total
                 </p>
               </div>

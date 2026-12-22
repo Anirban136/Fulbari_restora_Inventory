@@ -235,75 +235,63 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
 
       {/* Summary Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div className="aurora-kpi-indigo border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-200/60 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-indigo border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <ShoppingCart className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Bought</p>
-            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs font-semibold text-white/90">Total Bought</p>
+            <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               ₹{totalPurchased.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className="aurora-kpi-emerald border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-emerald border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Wallet className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Paid</p>
-            <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+            <p className="text-xs font-semibold text-white/90">Total Paid</p>
+            <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               ₹{totalPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className={`${balanceDue > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald"} border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5`}>
-          <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              balanceDue > 0
-                ? "bg-rose-200/60 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300"
-                : "bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-            }`}
-          >
+        <div className={`${balanceDue > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald"} border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5`}>
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Scale className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-xs font-semibold text-white/90">
               {balanceDue > 0 ? "Balance Due" : "Settled"}
             </p>
-            <p
-              className={`text-xl font-bold tabular-nums mt-0.5 ${
-                balanceDue > 0
-                  ? "text-rose-600 dark:text-rose-400"
-                  : "text-emerald-600 dark:text-emerald-400"
-              }`}
-            >
+            <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               ₹{Math.abs(balanceDue).toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className="aurora-kpi-violet border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-violet-200/60 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-violet border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Hash className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Entries</p>
-            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs font-semibold text-white/90">Entries</p>
+            <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               {totalTransactions}
             </p>
           </div>
         </div>
 
-        <div className="aurora-kpi-fuchsia border rounded-2xl p-4 sm:p-5 shadow-2xs flex items-start gap-3.5 col-span-2 lg:col-span-1">
-          <div className="w-10 h-10 rounded-xl bg-fuchsia-200/60 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-fuchsia border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 col-span-2 lg:col-span-1">
+          <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Trash2 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Waste Return</p>
-            <p className="text-xl font-bold text-foreground tabular-nums mt-0.5">
+            <p className="text-xs font-semibold text-white/90">Waste Return</p>
+            <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               ₹{totalWaste.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>

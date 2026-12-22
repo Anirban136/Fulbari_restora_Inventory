@@ -101,79 +101,63 @@ export default async function GlobalCatalogPage() {
         </div>
       </div>
 
-      {/* Wave KPI Cards Strip */}
+      {/* Bright Full-Color KPI Cards Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
-        <div className="relative overflow-hidden aurora-kpi-violet border rounded-2xl px-4 py-4 flex items-center gap-3.5 shadow-2xs">
-          <svg className="pointer-events-none absolute right-0 bottom-0 w-24 h-12 opacity-35 dark:opacity-25" viewBox="0 0 100 50" fill="none">
-            <path d="M0 40C28 18 55 42 100 12V50H0V40Z" fill="#8B5CF6" />
-          </svg>
-          <div className="relative w-11 h-11 rounded-xl bg-violet-200/70 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-violet border rounded-2xl px-4 py-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
           </div>
-          <div className="relative">
-            <p className="text-xs font-medium text-muted-foreground">Total Products</p>
-            <p className="text-2xl font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+          <div>
+            <p className="text-xs font-semibold text-white/90">Total Products</p>
+            <p className="text-2xl font-bold text-white leading-tight mt-0.5 tabular-nums">
               {totalProducts}
             </p>
           </div>
         </div>
 
-        <div className="relative overflow-hidden aurora-kpi-emerald border rounded-2xl px-4 py-4 flex items-center gap-3.5 shadow-2xs">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600/60 dark:text-emerald-400/60 absolute top-3 right-3" />
-          <svg className="pointer-events-none absolute right-0 bottom-0 w-24 h-12 opacity-35 dark:opacity-25" viewBox="0 0 100 50" fill="none">
-            <path d="M0 40C28 18 55 42 100 12V50H0V40Z" fill="#10B981" />
-          </svg>
-          <div className="relative w-11 h-11 rounded-xl bg-emerald-200/70 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-emerald border rounded-2xl px-4 py-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
-          <div className="relative">
-            <p className="text-xs font-medium text-muted-foreground">In Stock</p>
-            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5 tabular-nums">
+          <div>
+            <p className="text-xs font-semibold text-white/90">In Stock</p>
+            <p className="text-2xl font-bold text-white leading-tight mt-0.5 tabular-nums">
               {healthyCount}
             </p>
           </div>
         </div>
 
-        <div className="relative overflow-hidden aurora-kpi-rose border rounded-2xl px-4 py-4 flex items-center gap-3.5 shadow-2xs">
-          <svg className="pointer-events-none absolute right-0 bottom-0 w-24 h-12 opacity-35 dark:opacity-25" viewBox="0 0 100 50" fill="none">
-            <path d="M0 40C28 18 55 42 100 12V50H0V40Z" fill="#F43F5E" />
-          </svg>
-          <div className="relative w-11 h-11 rounded-xl bg-rose-200/70 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-rose border rounded-2xl px-4 py-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
-          <div className="relative">
-            <p className="text-xs font-medium text-muted-foreground">Low / Out</p>
-            <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 leading-tight mt-0.5 tabular-nums">
+          <div>
+            <p className="text-xs font-semibold text-white/90">Low / Out</p>
+            <p className="text-2xl font-bold text-white leading-tight mt-0.5 tabular-nums">
               {lowStockCount + outOfStockCount}
             </p>
           </div>
         </div>
 
-        <div className="relative overflow-hidden aurora-kpi-indigo border rounded-2xl px-4 py-4 flex items-center gap-3.5 shadow-2xs">
-          <svg className="pointer-events-none absolute right-0 bottom-0 w-24 h-12 opacity-35 dark:opacity-25" viewBox="0 0 100 50" fill="none">
-            <path d="M0 40C28 18 55 42 100 12V50H0V40Z" fill="#6366F1" />
-          </svg>
-          <div className="relative w-11 h-11 rounded-xl bg-indigo-200/70 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-indigo border rounded-2xl px-4 py-4 flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <IndianRupee className="w-5 h-5" />
           </div>
-          <div className="relative">
-            <p className="text-xs font-medium text-muted-foreground">Stock Value</p>
-            <p className="text-2xl font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+          <div>
+            <p className="text-xs font-semibold text-white/90">Stock Value</p>
+            <p className="text-2xl font-bold text-white leading-tight mt-0.5 tabular-nums">
               ₹{totalStockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className="relative overflow-hidden aurora-kpi-fuchsia border rounded-2xl px-4 py-4 flex items-center gap-3.5 shadow-2xs col-span-2 lg:col-span-1">
-          <svg className="pointer-events-none absolute right-0 bottom-0 w-24 h-12 opacity-35 dark:opacity-25" viewBox="0 0 100 50" fill="none">
-            <path d="M0 40C28 18 55 42 100 12V50H0V40Z" fill="#D946EF" />
-          </svg>
-          <div className="relative w-11 h-11 rounded-xl bg-fuchsia-200/70 dark:bg-fuchsia-500/20 text-fuchsia-700 dark:text-fuchsia-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-fuchsia border rounded-2xl px-4 py-4 flex items-center gap-3.5 col-span-2 lg:col-span-1">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <History className="w-5 h-5" />
           </div>
-          <div className="relative">
-            <p className="text-xs font-medium text-muted-foreground">Recent Changes</p>
-            <p className="text-2xl font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+          <div>
+            <p className="text-xs font-semibold text-white/90">Recent Changes</p>
+            <p className="text-2xl font-bold text-white leading-tight mt-0.5 tabular-nums">
               {recentLogs.length}
             </p>
           </div>

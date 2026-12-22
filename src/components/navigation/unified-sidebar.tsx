@@ -113,23 +113,25 @@ export function UnifiedSidebar({ user }: { user: any }) {
           />
         )}
 
-        <aside className="relative h-full flex flex-col bg-white dark:bg-gradient-to-b dark:from-[#24104A] dark:via-[#1B0C3A] dark:to-[#14082C] text-slate-700 dark:text-violet-100 border-r border-violet-100 dark:border-violet-500/20 overflow-hidden">
-          {/* Brand Header */}
-          <div className="relative h-16 px-4 border-b border-violet-100 dark:border-white/10 flex items-center justify-between shrink-0">
-            <Link href={getLogoHref()} className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#6D28D9] text-white flex items-center justify-center shadow-xs">
+        <aside className="relative h-full flex flex-col bg-white dark:bg-gradient-to-b dark:from-[#24104A] dark:via-[#1B0C3A] dark:to-[#14082C] text-slate-700 dark:text-violet-100 border-r border-slate-200 dark:border-violet-500/20 overflow-hidden shadow-xs">
+          {/* Gradient Brand Header (Violet) */}
+          <div className="relative h-16 px-4 bg-gradient-to-r from-violet-600 to-purple-700 flex items-center justify-between shrink-0">
+            <Link href={getLogoHref()} className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0">
                 <Boxes className="w-4 h-4" />
               </div>
-              <span className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-                Fulbari
-              </span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-violet-100 text-violet-700 dark:bg-white/15 dark:text-violet-100 border border-violet-200/70 dark:border-white/10">
-                POS
-              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white tracking-tight leading-tight truncate">
+                  Fulbari ERP
+                </p>
+                <p className="text-[10px] font-semibold text-violet-100 uppercase tracking-wider truncate">
+                  Inventory &amp; POS
+                </p>
+              </div>
             </Link>
             <button
               onClick={() => setIsOpen(false)}
-              className="lg:hidden p-1 rounded-md text-slate-500 dark:text-violet-200 hover:text-slate-900 dark:hover:text-white"
+              className="lg:hidden p-1 rounded-md text-white/80 hover:text-white"
               aria-label="Close navigation"
             >
               <X className="w-4 h-4" />
@@ -141,9 +143,18 @@ export function UnifiedSidebar({ user }: { user: any }) {
             {groups.map((grp) => {
               const items = filteredItems.filter((i) => i.group === grp.key)
               if (items.length === 0) return null
+              const dotColor =
+                grp.key === "MAIN"
+                  ? "bg-violet-600"
+                  : grp.key === "INVENTORY"
+                  ? "bg-purple-600"
+                  : grp.key === "OUTLETS"
+                  ? "bg-emerald-600"
+                  : "bg-amber-600"
               return (
                 <div key={grp.key} className="space-y-1">
-                  <p className="px-2.5 text-[11px] font-semibold text-slate-400 dark:text-violet-300/65 mb-1.5">
+                  <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-violet-300/65 mb-1.5 flex items-center gap-1.5">
+                    <span className={cn("w-1.5 h-1.5 rounded-full", dotColor)} />
                     {grp.label}
                   </p>
                   {items.map((item) => {
@@ -154,9 +165,9 @@ export function UnifiedSidebar({ user }: { user: any }) {
                         href={item.href}
                         prefetch={true}
                         className={cn(
-                          "flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition-colors",
+                          "flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all",
                           isActive
-                            ? "bg-[#6D28D9] dark:bg-[#7C3AED] text-white shadow-xs"
+                            ? "bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-md shadow-violet-500/25 font-semibold"
                             : "text-slate-600 dark:text-violet-100/80 hover:text-slate-900 dark:hover:text-white hover:bg-violet-50 dark:hover:bg-white/10"
                         )}
                       >
@@ -176,7 +187,7 @@ export function UnifiedSidebar({ user }: { user: any }) {
           </nav>
 
           {/* Footer Controls */}
-          <div className="p-3 border-t border-violet-100 dark:border-white/10 shrink-0">
+          <div className="p-3 border-t border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-transparent shrink-0">
             <UserControls role={user.role} />
           </div>
         </aside>

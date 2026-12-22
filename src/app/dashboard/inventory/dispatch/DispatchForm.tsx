@@ -68,111 +68,125 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
   }, [items, selectedCategory])
 
   return (
-    <div className="glass-panel p-6 sm:p-8 rounded-3xl self-start hover:border-primary/20 transition-all">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="h-12 w-12 bg-blue-500/20 rounded-2xl flex items-center justify-center border border-blue-500/30 shadow-[0_0_15px_-3px_rgba(59,130,246,0.3)]">
-          <ArrowLeftRight className="w-6 h-6 text-blue-500 dark:text-blue-400" />
+    <div className="max-w-2xl bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+      <div className="px-5 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center gap-3">
+        <div className="h-9 w-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
+          <ArrowLeftRight className="w-4 h-4 text-white" />
         </div>
-        <h3 className="text-xl font-bold text-foreground">Send Shipment</h3>
+        <div>
+          <h3 className="text-base font-bold tracking-tight">Send Shipment</h3>
+          <p className="text-xs text-blue-100">Transfer stock from Central Store to an outlet</p>
+        </div>
       </div>
 
-      <form action={formAction} className="space-y-6">
-        
-        <div className="space-y-2">
-          <Label htmlFor="categoryFilter" className="text-xs font-black text-foreground/70 uppercase tracking-widest">
-            Select Category
-          </Label>
-          <select
-            id="categoryFilter"
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-blue-500/50 transition-all shadow-inner font-medium text-foreground"
-          >
-            <option value="All Categories" className="bg-card text-foreground font-bold">-- All Categories --</option>
-            {sortedCategories.map(cat => (
-              <option key={cat} value={cat} className="bg-card text-foreground">{cat}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="itemId" className="text-xs font-black text-foreground/70 uppercase tracking-widest">
+      <form action={formAction} className="p-5 space-y-4">
+        <div className="p-4 rounded-xl border border-blue-200/70 dark:border-blue-500/20 bg-blue-50/35 dark:bg-blue-500/5 space-y-3">
+          <p className="text-xs font-bold text-blue-900 dark:text-blue-200 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
             Select Item
-          </Label>
-          <ItemSearchableSelect 
-            key={selectedCategory}
-            items={filteredItems} 
-            name="itemId" 
-            placeholder={filteredItems.length === 0 ? "No items in category..." : "Search item to dispatch..."} 
-            showStock={true} 
-            onSelect={(item) => setSelectedItem(item as Item)}
-          />
-          
-          {selectedItem && selectedItem.piecesPerBox && (
-            <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between animate-in fade-in slide-in-from-left-2 transition-all">
-              <div className="flex flex-col">
-                <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest whitespace-nowrap">Container Configuration</span>
-                <span className="text-sm font-bold text-foreground mt-0.5 whitespace-nowrap">{selectedItem.unit} conversion active</span>
-              </div>
-              <div className="px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-100 font-black tracking-tighter text-lg whitespace-nowrap shadow-sm">
-                {selectedItem.piecesPerBox} <span className="text-xs opacity-60 uppercase font-black ml-1">pcs</span> / {selectedItem.unit.toUpperCase()}
-              </div>
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="categoryFilter" className="text-xs font-medium text-muted-foreground">
+                Category
+              </Label>
+              <select
+                id="categoryFilter"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              >
+                <option value="All Categories">All Categories</option>
+                {sortedCategories.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
             </div>
-          )}
-        </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="outletId" className="text-xs font-black text-foreground/70 uppercase tracking-widest">
-            Destination Outlet
-          </Label>
-          <select
-            name="outletId"
-            id="outletId"
-            required
-            defaultValue=""
-            className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-blue-500/50 transition-all shadow-inner font-medium text-foreground"
-          >
-            <option value="" disabled className="bg-card text-muted-foreground">
-              Select an outlet...
-            </option>
-            {outlets.map((outlet) => (
-              <option key={outlet.id} value={outlet.id} className="bg-card text-foreground">
-                {outlet.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="quantity" className="text-xs font-black text-foreground/70 uppercase tracking-widest">
-              Quantity to Dispatch
-            </Label>
-            <Input
-              id="quantity"
-              name="quantity"
-              type="number"
-              step="0.01"
-              min="0.01"
-              placeholder="e.g. 10"
-              required
-              className="h-12 bg-background border-border text-foreground rounded-xl focus-visible:ring-blue-500/50 shadow-inner"
-            />
+            <div className="space-y-1">
+              <Label htmlFor="outletId" className="text-xs font-medium text-muted-foreground">
+                Destination Outlet
+              </Label>
+              <select
+                name="outletId"
+                id="outletId"
+                required
+                defaultValue=""
+                className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+              >
+                <option value="" disabled>
+                  Select an outlet...
+                </option>
+                {outlets.map((outlet) => (
+                  <option key={outlet.id} value={outlet.id}>
+                    {outlet.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="unitType" className="text-xs font-black text-foreground/70 uppercase tracking-widest">Unit Type</Label>
+
+          <div className="space-y-1">
+            <Label htmlFor="itemId" className="text-xs font-medium text-muted-foreground">
+              Product
+            </Label>
+            <ItemSearchableSelect
+              key={selectedCategory}
+              items={filteredItems}
+              name="itemId"
+              placeholder={filteredItems.length === 0 ? "No items in category..." : "Search item to dispatch..."}
+              showStock={true}
+              onSelect={(item) => setSelectedItem(item as Item)}
+            />
+
+            {selectedItem && selectedItem.piecesPerBox && (
+              <div className="mt-2 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 flex items-center justify-between text-xs">
+                <span className="font-medium text-blue-800 dark:text-blue-200">Container Configuration</span>
+                <span className="font-bold text-blue-700 dark:text-blue-300">
+                  {selectedItem.piecesPerBox} pcs / {selectedItem.unit.toUpperCase()}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/35 dark:bg-emerald-500/5 space-y-3">
+          <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+            Quantity to Dispatch
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="quantity" className="text-xs font-medium text-muted-foreground">
+                Quantity
+              </Label>
+              <Input
+                id="quantity"
+                name="quantity"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="e.g. 10"
+                required
+                className="h-10 bg-card border-border text-foreground rounded-lg font-mono font-semibold"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="unitType" className="text-xs font-medium text-muted-foreground">Unit Type</Label>
             <select
               id="unitType"
               name="unitType"
               required
-              className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-blue-500/50 transition-all shadow-inner font-medium text-foreground"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             >
-              <option value="pieces" className="bg-card text-foreground italic capitalize">Pieces ({selectedItem?.unit || 'pcs'})</option>
+              <option value="pieces">Pieces ({selectedItem?.unit || 'pcs'})</option>
               {selectedItem?.piecesPerBox && (
                 <>
-                  <option value="box" className="bg-card text-foreground font-bold">Boxes (Box)</option>
-                  <option value="packet" className="bg-card text-foreground font-bold">Packets (Packet)</option>
-                  <option value="plate" className="bg-card text-foreground font-bold">Plates (Plate)</option>
+                  <option value="box">Boxes (Box)</option>
+                  <option value="packet">Packets (Packet)</option>
+                  <option value="plate">Plates (Plate)</option>
                 </>
               )}
             </select>
@@ -181,16 +195,16 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
 
         {/* Error Message */}
         {state.error && (
-          <div className="flex items-start gap-3 p-4 rounded-xl bg-red-500/10 border border-red-500/40 text-red-600 dark:text-red-400 text-sm font-medium animate-in fade-in slide-in-from-top-2 duration-300">
-            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+          <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/40 text-rose-700 dark:text-rose-400 text-xs font-medium">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{state.error}</span>
           </div>
         )}
 
         {/* Success Message */}
         {isSuccess && (
-          <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-sm font-bold animate-in fade-in slide-in-from-top-2 duration-300">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center gap-2.5 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
             Dispatch approved successfully!
           </div>
         )}
@@ -198,14 +212,14 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
         <Button
           type="submit"
           disabled={isPending}
-          className="w-full h-14 mt-4 text-lg font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-[0_0_20px_5px_rgba(59,130,246,0.3)] rounded-xl transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full h-11 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs disabled:opacity-60"
         >
           {isPending ? "Processing…" : "Approve Dispatch"}
         </Button>
       </form>
 
       {items.length === 0 && (
-        <div className="mt-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm text-center font-medium animate-pulse">
+        <div className="mx-5 mb-5 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 text-rose-700 dark:text-rose-400 text-xs text-center font-medium">
           Cannot dispatch. Central catalog has zero stock available.
         </div>
       )}

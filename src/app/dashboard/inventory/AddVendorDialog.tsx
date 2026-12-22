@@ -44,35 +44,41 @@ export function AddVendorDialog() {
       }>
         <PlusCircle className="w-5 h-5" /> Add New Vendor
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[450px] bg-background/95 border-border rounded-3xl shadow-2xl">
-        <DialogHeader className="mb-4">
-           <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center mb-4 border border-primary/30 shadow-[0_0_15px_-3px_oklch(0.55_0.16_150_/_0.3)]">
-             <Users className="w-6 h-6 text-primary" />
-           </div>
-          <DialogTitle className="text-2xl font-black text-foreground">Add New Vendor</DialogTitle>
-          <DialogDescription className="text-muted-foreground">
-            Register a new supplier to link with catalog items.
-          </DialogDescription>
+      <DialogContent className="sm:max-w-[460px] bg-card border-border rounded-2xl shadow-xl p-0 overflow-hidden">
+        <DialogHeader className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
+              <Users className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <DialogTitle className="text-base font-bold text-white">Add New Vendor</DialogTitle>
+              <DialogDescription className="text-xs text-blue-100">
+                Register a supplier to link with stock-in bills
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <form action={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="vendor_name" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Vendor Name</Label>
-            <Input id="vendor_name" name="name" placeholder="e.g. ABC Wholesale" required className="h-12 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-primary/50" />
+        <form action={handleSubmit} className="p-6 space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="vendor_name" className="text-xs font-medium text-muted-foreground">Vendor Name</Label>
+            <Input id="vendor_name" name="name" placeholder="e.g. ABC Wholesale" required className="h-10 bg-card border-border rounded-lg" />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="contact" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Contact Number</Label>
-            <Input id="contact" name="contact" placeholder="e.g. +91 9876543210" className="h-12 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-primary/50" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="contact" className="text-xs font-medium text-muted-foreground">Contact Number</Label>
+              <Input id="contact" name="contact" placeholder="+91 9876543210" className="h-10 bg-card border-border rounded-lg" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="openingBalance" className="text-xs font-medium text-amber-700 dark:text-amber-400">Opening Balance (₹)</Label>
+              <Input id="openingBalance" name="openingBalance" type="number" step="0.01" placeholder="0.00" className="h-10 bg-amber-50/40 dark:bg-amber-500/5 border-amber-200 dark:border-amber-500/20 rounded-lg font-mono" />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="address" className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Address</Label>
-            <Input id="address" name="address" placeholder="Vendor location..." className="h-12 bg-foreground/5 border-border text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-primary/50" />
+          <div className="space-y-1.5">
+            <Label htmlFor="address" className="text-xs font-medium text-muted-foreground">Address</Label>
+            <Input id="address" name="address" placeholder="Vendor location..." className="h-10 bg-card border-border rounded-lg" />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="openingBalance" className="text-xs font-bold text-muted-foreground uppercase tracking-widest text-amber-500">Opening Balance (₹)</Label>
-            <Input id="openingBalance" name="openingBalance" type="number" step="0.01" placeholder="Initial debt (if any)" className="h-12 bg-amber-500/5 border-amber-500/20 text-foreground placeholder:text-muted-foreground/40 rounded-xl focus-visible:ring-amber-500/50" />
-          </div>
-          <Button type="submit" disabled={loading} className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90 mt-4 rounded-xl shadow-lg transition-all active:scale-[0.98]">
-            {loading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : "Save Vendor"}
+          <Button type="submit" disabled={loading} className="w-full h-11 text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 rounded-xl">
+            {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : "Save Vendor"}
           </Button>
         </form>
       </DialogContent>

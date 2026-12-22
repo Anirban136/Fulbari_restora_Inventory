@@ -52,20 +52,20 @@ export function GrossRevenueModal({ totalRevenue }: { totalRevenue: number }) {
       <div
         id="gross-revenue-card"
         onClick={handleOpen}
-        className="aurora-kpi-emerald border rounded-2xl p-5 hover:opacity-95 transition-all cursor-pointer flex flex-col justify-between gap-3 group shadow-2xs"
+        className="aurora-kpi-emerald border rounded-2xl p-5 hover:opacity-95 transition-all cursor-pointer flex flex-col justify-between gap-3 group"
         title="Click to view 7-day revenue report"
       >
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-muted-foreground">Today&apos;s Sales</span>
-          <div className="w-9 h-9 rounded-xl bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 flex items-center justify-center">
+          <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Today&apos;s Sales</span>
+          <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
             <TrendingUp className="w-4 h-4" />
           </div>
         </div>
         <div>
-          <p className="text-2xl font-bold text-foreground tracking-tight font-mono tabular-nums">
+          <p className="text-2xl font-bold text-white tracking-tight font-mono tabular-nums">
             ₹{totalRevenue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
           </p>
-          <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
+          <p className="text-xs text-white/90 mt-1 flex items-center gap-1 font-medium">
             <span>View 7-day breakdown</span>
             <ArrowUpRight className="w-3 h-3" />
           </p>

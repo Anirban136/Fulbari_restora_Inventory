@@ -162,22 +162,32 @@ export function StockInForm({
   }
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 sm:p-8 shadow-2xs">
-      <div className="flex items-center gap-3.5 pb-5 mb-6 border-b border-border">
-        <div className="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-          <Truck className="w-5 h-5" />
+    <div className="max-w-3xl bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+      <div className="px-6 py-4 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+            <Truck className="w-5 h-5 text-white" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold tracking-tight">
+              Single Entry Stock Intake
+            </h3>
+            <p className="text-xs text-emerald-100">
+              Follow steps 1–5 to log a delivery &amp; allocate Cost Hub
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 className="text-base font-semibold text-foreground">
-            Single Entry Intake
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            Log an incoming warehouse delivery
-          </p>
-        </div>
+        {(parseFloat(totalQtyInput || "0") > 0 && parseFloat(unitCostInput || "0") > 0) && (
+          <div className="hidden sm:block text-right bg-white/15 border border-white/20 rounded-xl px-3 py-1.5">
+            <p className="text-[10px] uppercase tracking-wider text-emerald-100 font-semibold">Est. Bill</p>
+            <p className="text-sm font-bold tabular-nums">
+              ₹{(parseFloat(totalQtyInput) * parseFloat(unitCostInput)).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+            </p>
+          </div>
+        )}
       </div>
 
-      <form id="stock-in-form" action={handleSubmit} className="space-y-6">
+      <form id="stock-in-form" action={handleSubmit} className="p-5 sm:p-6 space-y-5">
         {status?.error && (
           <div className="p-3.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-lg flex items-center gap-3 text-rose-700 dark:text-rose-400 text-sm font-medium">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -193,11 +203,11 @@ export function StockInForm({
         )}
 
         {/* Step 1: Product Selection */}
-        <div className="p-5 rounded-xl border border-border bg-muted/20 space-y-4">
+        <div className="p-4 rounded-xl border border-blue-200/80 dark:border-blue-500/20 bg-blue-50/40 dark:bg-blue-500/5 space-y-3.5">
           <div className="flex items-center justify-between gap-3">
-            <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <Layers className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              1. Product Selection
+            <Label className="text-xs font-bold text-blue-900 dark:text-blue-200 flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+              Product Selection
             </Label>
             <AddItemDialog existingCategories={sortedCategories} variant="compact" />
           </div>
@@ -252,11 +262,11 @@ export function StockInForm({
         </div>
 
         {/* Step 2: Vendor & Bill Reference */}
-        <div className="p-5 rounded-xl border border-border bg-muted/20 space-y-4">
+        <div className="p-4 rounded-xl border border-amber-200/80 dark:border-amber-500/20 bg-amber-50/40 dark:bg-amber-500/5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <Truck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              2. Vendor &amp; Bill Reference
+            <Label className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+              Vendor &amp; Bill Reference
             </Label>
             <div className="shrink-0">
               <AddVendorDialog />
@@ -300,10 +310,10 @@ export function StockInForm({
         </div>
 
         {/* Step 3: Quantity & Cost */}
-        <div className="p-5 rounded-xl border border-border bg-muted/20 space-y-4">
-          <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
-            <Package className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            3. Quantity &amp; Unit Cost
+        <div className="p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-500/5 space-y-3.5">
+          <Label className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center justify-center">3</span>
+            Quantity &amp; Unit Buy Price
           </Label>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -378,11 +388,11 @@ export function StockInForm({
         </div>
 
         {/* Step 4: Cost Hub Expense Segregation */}
-        <div className="p-5 rounded-xl border border-border bg-muted/20 space-y-4">
+        <div className="p-4 rounded-xl border border-indigo-200/80 dark:border-indigo-500/20 bg-indigo-50/40 dark:bg-indigo-500/5 space-y-3.5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
-              <PieChart className="w-4 h-4 text-violet-600 dark:text-violet-400" />
-              4. Cost Hub Allocation (Expense Tracking)
+            <Label className="text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-bold inline-flex items-center justify-center">4</span>
+              Cost Hub Allocation (Expense Tracking)
             </Label>
             <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-xs">
               {(

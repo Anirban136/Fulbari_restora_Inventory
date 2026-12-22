@@ -100,143 +100,185 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
   }
 
   return (
-    <div className="glass-panel p-6 sm:p-8 rounded-3xl self-start hover:border-red-500/20 transition-all border border-red-500/10">
-      <div className="flex items-center gap-4 mb-8">
-        <div className="h-12 w-12 bg-red-500/10 rounded-2xl flex items-center justify-center border border-red-500/20 shadow-[0_0_15px_-3px_rgba(239,68,68,0.3)]">
-          <Trash2 className="w-6 h-6 text-red-500" />
+    <div className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+      <div className="px-5 py-4 bg-gradient-to-r from-rose-600 to-red-600 text-white flex items-center gap-3">
+        <div className="h-9 w-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
+          <Trash2 className="w-4 h-4 text-white" />
         </div>
-        <h3 className="text-xl font-bold text-foreground tracking-tight">Log Waste / Damage</h3>
+        <div>
+          <h3 className="text-base font-bold tracking-tight">Log Waste / Damage</h3>
+          <p className="text-xs text-rose-100">Record spoiled stock &amp; vendor claims</p>
+        </div>
       </div>
-      
-      <form id="waste-form" action={handleSubmit} className="space-y-6">
+
+      <form id="waste-form" action={handleSubmit} className="p-5 space-y-4">
         {status?.error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-600 dark:text-red-400 animate-in fade-in slide-in-from-top-1">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            <p className="text-sm font-medium">{status.error}</p>
+          <div className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-xl flex items-center gap-2.5 text-rose-700 dark:text-rose-400 text-xs font-medium">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <p>{status.error}</p>
           </div>
         )}
 
         {status?.success && (
-          <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center gap-3 text-emerald-600 dark:text-emerald-400 animate-in fade-in slide-in-from-top-1">
-            <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-            <p className="text-sm font-medium">Waste logged successfully!</p>
+          <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-xl flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 text-xs font-medium">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <p>Waste logged successfully!</p>
           </div>
         )}
 
-        <div className="space-y-2">
-          <Label htmlFor="stockLocation" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">
-            Stock Location
-          </Label>
-          <select
-            id="stockLocation"
-            name="outletId"
-            value={selectedOutletId}
-            onChange={(e) => {
-              setSelectedOutletId(e.target.value)
-              setSelectedItem(null)
-              setSelectedCategory("All Categories")
-            }}
-            className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-red-500/50 transition-all shadow-inner font-medium text-foreground"
-          >
-            <option value="global" className="bg-card text-foreground font-bold">Global Catalog Stock</option>
-            {outlets.map(o => (
-              <option key={o.id} value={o.id} className="bg-card text-foreground">{o.name} Stock</option>
-            ))}
-          </select>
-        </div>
+        {/* Section 1: Location & Item */}
+        <div className="p-4 rounded-xl border border-rose-200/70 dark:border-rose-500/20 bg-rose-50/35 dark:bg-rose-500/5 space-y-3">
+          <p className="text-xs font-bold text-rose-900 dark:text-rose-200 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+            Location &amp; Item
+          </p>
 
-        <div className="space-y-2">
-          <Label htmlFor="categoryFilter" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">
-            Select Category
-          </Label>
-          <select
-            id="categoryFilter"
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-red-500/50 transition-all shadow-inner font-medium text-foreground"
-          >
-            <option value="All Categories" className="bg-card text-foreground font-bold">-- All Categories --</option>
-            {sortedCategories.map(cat => (
-              <option key={cat} value={cat} className="bg-card text-foreground">{cat}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="space-y-4">
-          <Label htmlFor="itemId" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">Item Name (Type to search)</Label>
-          <ItemSearchableSelect 
-            key={selectedCategory}
-            items={filteredItems} 
-            name="itemId" 
-            placeholder={filteredItems.length === 0 ? "No items in category..." : "Type product name..."} 
-            onSelect={(item) => setSelectedItem(item)}
-          />
-          
-          {selectedItem && selectedItem.piecesPerBox && (
-            <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between animate-in fade-in slide-in-from-left-2 transition-all">
-               <div className="flex flex-col">
-                <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest whitespace-nowrap">Box Configuration</span>
-                <span className="text-sm font-bold text-foreground mt-0.5 whitespace-nowrap">Non-updateable catalog data</span>
-              </div>
-              <div className="px-4 py-2 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-600 dark:text-blue-100 font-black tracking-tighter text-lg whitespace-nowrap shadow-sm">
-                {selectedItem.piecesPerBox} <span className="text-xs opacity-80 dark:opacity-60 uppercase font-black ml-1">pcs</span> / BOX
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="stockLocation" className="text-xs font-medium text-muted-foreground">
+                Stock Location
+              </Label>
+              <select
+                id="stockLocation"
+                name="outletId"
+                value={selectedOutletId}
+                onChange={(e) => {
+                  setSelectedOutletId(e.target.value)
+                  setSelectedItem(null)
+                  setSelectedCategory("All Categories")
+                }}
+                className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+              >
+                <option value="global">Global Catalog Stock</option>
+                {outlets.map(o => (
+                  <option key={o.id} value={o.id}>{o.name} Stock</option>
+                ))}
+              </select>
             </div>
-          )}
+
+            <div className="space-y-1">
+              <Label htmlFor="categoryFilter" className="text-xs font-medium text-muted-foreground">
+                Category
+              </Label>
+              <select
+                id="categoryFilter"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+              >
+                <option value="All Categories">All Categories</option>
+                {sortedCategories.map(cat => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="itemId" className="text-xs font-medium text-muted-foreground">
+              Item Name
+            </Label>
+            <ItemSearchableSelect
+              key={selectedCategory}
+              items={filteredItems}
+              name="itemId"
+              placeholder={filteredItems.length === 0 ? "No items in category..." : "Type product name..."}
+              onSelect={(item) => setSelectedItem(item)}
+            />
+
+            {selectedItem && selectedItem.piecesPerBox && (
+              <div className="mt-2 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20 flex items-center justify-between text-xs">
+                <span className="font-medium text-blue-800 dark:text-blue-200">Box Conversion</span>
+                <span className="font-bold text-blue-700 dark:text-blue-300">
+                  {selectedItem.piecesPerBox} pcs / {selectedItem.unit}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="vendorId" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">Select Vendor (Optional - To claim deduction)</Label>
+        {/* Section 2: Quantity & Vendor Claim */}
+        <div className="p-4 rounded-xl border border-amber-200/70 dark:border-amber-500/20 bg-amber-50/35 dark:bg-amber-500/5 space-y-3">
+          <p className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+            Quantity &amp; Vendor Claim
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <Label htmlFor="quantity" className="text-xs font-medium text-muted-foreground">
+                Discard Quantity
+              </Label>
+              <Input
+                id="quantity"
+                name="quantity"
+                type="number"
+                step="0.01"
+                min="0.01"
+                placeholder="0.00"
+                required
+                className="h-10 bg-card border-border text-foreground rounded-lg font-mono font-semibold"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <Label htmlFor="unitType" className="text-xs font-medium text-muted-foreground">
+                Unit Type
+              </Label>
+              <select
+                id="unitType"
+                name="unitType"
+                required
+                value={unitType}
+                onChange={(e) => setUnitType(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+              >
+                <option value="pieces">Pieces ({selectedItem?.unit || 'pcs'})</option>
+                <option value="box" disabled={!selectedItem?.piecesPerBox}>Boxes (Box)</option>
+                <option value="packet" disabled={!selectedItem?.piecesPerBox}>Packets (Packet)</option>
+                <option value="plate" disabled={!selectedItem?.piecesPerBox}>Plates (Plate)</option>
+              </select>
+            </div>
           </div>
-          <select
-            id="vendorId"
-            name="vendorId"
-            className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-red-500/50 transition-all shadow-inner font-medium text-foreground"
-          >
-            <option value="" className="bg-card text-muted-foreground font-bold">-- No Vendor (Internal Loss) --</option>
-            {vendors.map(v => (
-              <option key={v.id} value={v.id} className="bg-card text-foreground">{v.name}</option>
-            ))}
-          </select>
-        </div>
-        
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="quantity" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">Discard Quantity</Label>
-            <Input id="quantity" name="quantity" type="number" step="0.01" min="0.01" placeholder="e.g. 5" required className="h-12 bg-background border-border text-foreground rounded-xl focus-visible:ring-red-500/50 shadow-inner" />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="unitType" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">Unit Type</Label>
+
+          <div className="space-y-1">
+            <Label htmlFor="vendorId" className="text-xs font-medium text-muted-foreground">
+              Vendor Claim (Optional)
+            </Label>
             <select
-              id="unitType"
-              name="unitType"
-              required
-              value={unitType}
-              onChange={(e) => setUnitType(e.target.value)}
-              className="w-full h-12 px-4 py-2 rounded-xl border border-border bg-background focus:ring-2 focus:ring-red-500/50 transition-all shadow-inner font-medium text-foreground"
+              id="vendorId"
+              name="vendorId"
+              className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
             >
-              <option value="pieces" className="bg-card text-foreground italic capitalize">Pieces ({selectedItem?.unit || 'pcs'})</option>
-              <option value="box" className="bg-card text-foreground font-bold" disabled={!selectedItem?.piecesPerBox}>Boxes (Box)</option>
-              <option value="packet" className="bg-card text-foreground font-bold" disabled={!selectedItem?.piecesPerBox}>Packets (Packet)</option>
-              <option value="plate" className="bg-card text-foreground font-bold" disabled={!selectedItem?.piecesPerBox}>Plates (Plate)</option>
+              <option value="">No Vendor (Internal Loss)</option>
+              {vendors.map(v => (
+                <option key={v.id} value={v.id}>{v.name}</option>
+              ))}
             </select>
           </div>
+
+          <div className="space-y-1">
+            <Label htmlFor="notes" className="text-xs font-medium text-muted-foreground">
+              Reason for Waste
+            </Label>
+            <Input
+              id="notes"
+              name="notes"
+              placeholder="e.g. Broken packages, expired..."
+              required
+              className="h-10 bg-card border-border text-foreground rounded-lg"
+            />
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="notes" className="text-xs font-black text-foreground uppercase tracking-widest opacity-80 dark:opacity-70">Reason for Waste</Label>
-          <Input id="notes" name="notes" placeholder="e.g. Broken packages, expired..." required className="h-12 bg-background border-border text-foreground rounded-xl focus-visible:ring-red-500/50 shadow-inner block" />
-        </div>
-
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           disabled={loading}
-          className="w-full h-14 mt-4 text-lg font-bold bg-red-600 hover:bg-red-500 text-white shadow-[0_0_20px_-5px_rgba(239,68,68,0.5)] rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none"
+          className="w-full h-11 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-xs"
         >
           {loading ? (
             <span className="flex items-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin" /> Logging Waste...
+              <Loader2 className="w-4 h-4 animate-spin" /> Logging Waste...
             </span>
           ) : (
             "Confirm Log Waste"

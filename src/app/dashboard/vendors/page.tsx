@@ -143,53 +143,39 @@ export default async function VendorsPage() {
 
       {/* 3 Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-start gap-4">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-violet border rounded-2xl p-5 flex items-start gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <IndianRupee className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Purchases</p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Total Purchases</p>
+            <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">
               ₹{totalOwed.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-start gap-4">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-emerald border rounded-2xl p-5 flex items-start gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <History className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Paid Already</p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Paid Already</p>
+            <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">
               ₹{totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-start gap-4">
-          <div
-            className={cn(
-              "w-11 h-11 rounded-xl flex items-center justify-center shrink-0",
-              totalBalance > 0
-                ? "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
-                : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-300"
-            )}
-          >
+        <div className={cn("border rounded-2xl p-5 flex items-start gap-4", totalBalance > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald")}>
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">
               {totalBalance > 0 ? "Outstanding Due" : "All Settled"}
             </p>
-            <p
-              className={cn(
-                "text-2xl font-bold mt-0.5",
-                totalBalance > 0
-                  ? "text-rose-600 dark:text-rose-400"
-                  : "text-emerald-600 dark:text-emerald-400"
-              )}
-            >
+            <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">
               ₹{totalBalance.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
             </p>
           </div>

@@ -293,36 +293,36 @@ export async function DashboardContent({
         <GrossRevenueModal totalRevenue={chaiCafeTotal} />
 
         {/* Hard Cash */}
-        <div className="aurora-kpi-violet border rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+        <div className="aurora-kpi-violet border rounded-2xl p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Cash Collected</span>
-            <div className="w-9 h-9 rounded-xl bg-violet-200/60 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 flex items-center justify-center">
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Cash Collected</span>
+            <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <Wallet className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground tracking-tight tabular-nums">
+            <p className="text-2xl font-bold text-white tracking-tight tabular-nums">
               ₹{chaiCafeCash.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
-            <p className="text-xs text-violet-700 dark:text-violet-400 mt-1 font-medium">
+            <p className="text-xs text-white/85 mt-1 font-medium">
               Cafe ₹{cafeCash.toFixed(0)} · Chai ₹{chaiCash.toFixed(0)}
             </p>
           </div>
         </div>
 
         {/* Digital / UPI */}
-        <div className="aurora-kpi-indigo border rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-3">
+        <div className="aurora-kpi-indigo border rounded-2xl p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Digital / UPI</span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-200/60 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Digital / UPI</span>
+            <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <CreditCard className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground tracking-tight tabular-nums">
+            <p className="text-2xl font-bold text-white tracking-tight tabular-nums">
               ₹{chaiCafeDigital.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
-            <p className="text-xs text-indigo-700 dark:text-indigo-400 mt-1 font-medium">
+            <p className="text-xs text-white/85 mt-1 font-medium">
               Cafe ₹{cafeDigital.toFixed(0)} · Chai ₹{chaiDigital.toFixed(0)}
             </p>
           </div>
@@ -331,19 +331,19 @@ export async function DashboardContent({
         {/* Low Stock */}
         <Link
           href="/dashboard/inventory"
-          className={`${criticalAlerts.length > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald"} border rounded-2xl p-5 shadow-2xs hover:opacity-95 transition-all flex flex-col justify-between gap-3`}
+          className={`${criticalAlerts.length > 0 ? "aurora-kpi-rose" : "aurora-kpi-emerald"} border rounded-2xl p-5 hover:opacity-95 transition-all flex flex-col justify-between gap-3`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Low Stock Items</span>
-            <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${criticalAlerts.length > 0 ? "bg-rose-200/60 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300" : "bg-emerald-200/60 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"}`}>
+            <span className="text-xs font-semibold uppercase tracking-wider text-white/90">Low Stock Items</span>
+            <div className="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center">
               <AlertTriangle className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="text-2xl font-bold text-foreground tracking-tight tabular-nums">
+            <p className="text-2xl font-bold text-white tracking-tight tabular-nums">
               {criticalAlerts.length}
             </p>
-            <p className={`text-xs mt-1 font-medium ${criticalAlerts.length > 0 ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`}>
+            <p className="text-xs text-white/90 mt-1 font-medium">
               {criticalAlerts.length > 0 ? "Needs restock →" : "All stock healthy"}
             </p>
           </div>

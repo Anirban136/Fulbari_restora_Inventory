@@ -56,122 +56,138 @@ export function AddItemDialog({ existingCategories = [], variant = "default" }: 
           </Button>
         )
       } />
-      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl sm:rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
-        {/* Explicit Close Button - Positioned lower to avoid notches/status bars */}
-        <DialogClose render={<button className="absolute top-8 right-8 p-3 rounded-2xl bg-foreground/5 border border-border text-foreground/40 hover:text-foreground transition-all active:scale-90 z-50"><X className="w-5 h-5" /></button>} />
-        
-        <div className="absolute top-0 right-0 w-40 h-40 bg-primary/10 rounded-full blur-[80px] -z-10"></div>
-        
-        {/* Scrollable container for mobile comfort */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-6 sm:p-10">
-          <DialogHeader className="mb-8">
-             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/10 rounded-[1.5rem] sm:rounded-xl flex items-center justify-center mb-6 border border-primary/20 shadow-inner">
-               <Package className="w-8 h-8 sm:w-10 sm:h-10 text-primary" />
-             </div>
-            <DialogTitle className="text-3xl sm:text-4xl font-black text-foreground tracking-tighter uppercase leading-none">Global Item Entry</DialogTitle>
-            <DialogDescription className="text-muted-foreground font-medium mt-4 tracking-tight leading-relaxed text-sm">
-              Define a new core product in the <span className="text-primary font-black uppercase">Global Repository</span>.
-            </DialogDescription>
-          </DialogHeader>
-
-          <form action={handleSubmit} className="space-y-6 sm:space-y-8">
-            <div className="space-y-3">
-              <Label htmlFor="name" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">ITEM NAME</Label>
-              <Input id="name" name="name" placeholder="e.g. PREMIUM ESPRESSO BEANS" required className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/30 rounded-2xl pl-5 pr-5 text-sm focus-visible:ring-primary/40 focus:border-primary/50 transition-all font-bold uppercase tracking-widest shadow-inner" />
+      <DialogContent className="sm:max-w-[520px] w-[95vw] bg-card border-border rounded-2xl shadow-xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
+        <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
+              <Package className="w-4 h-4 text-white" />
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <Label htmlFor="category" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">CATEGORY</Label>
-                <CategoryCombobox 
-                  key={open ? 'open' : 'closed'} 
-                  name="category" 
-                  suggestions={existingCategories} 
-                />
-              </div>
-
-              <div className="space-y-3">
-                <Label htmlFor="unit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">UNIT</Label>
-                <select 
-                  name="unit" 
-                  id="unit" 
-                  required 
-                  value={unit}
-                  onChange={(e) => setUnit(e.target.value)}
-                  className="w-full h-14 px-6 py-2 rounded-2xl border border-border bg-foreground/[0.03] text-foreground focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all font-black uppercase tracking-widest text-xs appearance-none cursor-pointer shadow-inner"
-                >
-                  <option value="" className="bg-background text-muted-foreground/30">Select Unit...</option>
-                  <option value="kg" className="bg-background text-foreground">Kilogram (kg)</option>
-                  <option value="gm" className="bg-background text-foreground">Gram (gm)</option>
-                  <option value="lit" className="bg-background text-foreground">Litre (lit)</option>
-                  <option value="ml" className="bg-background text-foreground">Millilitre (ml)</option>
-                  <option value="packet" className="bg-background text-foreground">Packet</option>
-                  <option value="box" className="bg-background text-foreground">Box</option>
-                  <option value="plate" className="bg-background text-foreground">Plate</option>
-                  <option value="bottle" className="bg-background text-foreground">Bottle (btl)</option>
-                  <option value="tin" className="bg-background text-foreground">Tin (tin)</option>
-                  <option value="pcs" className="bg-background text-foreground">Pieces (pcs)</option>
-                </select>
-              </div>
+            <div>
+              <DialogTitle className="text-base font-bold text-white">Add Global Item</DialogTitle>
+              <DialogDescription className="text-xs text-blue-100">
+                Create a product in the central catalog
+              </DialogDescription>
             </div>
+          </div>
+          <DialogClose render={<button className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"><X className="w-4 h-4" /></button>} />
+        </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <Label htmlFor="recipeUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">RECIPE UNIT (Optional)</Label>
-                <select 
-                  name="recipeUnit" 
-                  id="recipeUnit" 
-                  className="w-full h-14 px-6 py-2 rounded-2xl border border-border bg-foreground/[0.03] text-foreground focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary/50 transition-all font-black uppercase tracking-widest text-xs appearance-none cursor-pointer shadow-inner"
-                >
-                  <option value="" className="bg-background text-muted-foreground/30">Same as Base Unit</option>
-                  <option value="kg" className="bg-background text-foreground">Kilogram (kg)</option>
-                  <option value="gm" className="bg-background text-foreground">Gram (gm)</option>
-                  <option value="lit" className="bg-background text-foreground">Litre (lit)</option>
-                  <option value="ml" className="bg-background text-foreground">Millilitre (ml)</option>
-                  <option value="packet" className="bg-background text-foreground">Packet</option>
-                  <option value="box" className="bg-background text-foreground">Box</option>
-                  <option value="plate" className="bg-background text-foreground">Plate</option>
-                  <option value="bottle" className="bg-background text-foreground">Bottle (btl)</option>
-                  <option value="tin" className="bg-background text-foreground">Tin (tin)</option>
-                  <option value="pcs" className="bg-background text-foreground">Pieces (pcs)</option>
-                </select>
+        <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-5 sm:p-6">
+          <form action={handleSubmit} className="space-y-4">
+            {/* Section 1: Basic Info */}
+            <div className="p-4 rounded-xl border border-blue-200/70 dark:border-blue-500/20 bg-blue-50/35 dark:bg-blue-500/5 space-y-3">
+              <p className="text-xs font-bold text-blue-900 dark:text-blue-200 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-600 text-white text-[11px] font-bold inline-flex items-center justify-center">1</span>
+                Item Details
+              </p>
+              <div className="space-y-1">
+                <Label htmlFor="name" className="text-xs font-medium text-muted-foreground">Item Name</Label>
+                <Input id="name" name="name" placeholder="e.g. Premium Espresso Beans" required className="h-10 bg-card border-border rounded-lg" />
               </div>
 
-              <div className="space-y-3">
-                <Label htmlFor="conversionFactor" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">RECIPES PER BASE UNIT</Label>
-                <Input id="conversionFactor" name="conversionFactor" type="number" step="0.01" placeholder="e.g. 1000 (if 1 Kg = 1000 gm)" defaultValue="1" className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/20 rounded-2xl focus-visible:ring-primary/40 font-black text-xs" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="category" className="text-xs font-medium text-muted-foreground">Category</Label>
+                  <CategoryCombobox
+                    key={open ? 'open' : 'closed'}
+                    name="category"
+                    suggestions={existingCategories}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="unit" className="text-xs font-medium text-muted-foreground">Base Unit</Label>
+                  <select
+                    name="unit"
+                    id="unit"
+                    required
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  >
+                    <option value="">Select Unit...</option>
+                    <option value="kg">Kilogram (kg)</option>
+                    <option value="gm">Gram (gm)</option>
+                    <option value="lit">Litre (lit)</option>
+                    <option value="ml">Millilitre (ml)</option>
+                    <option value="packet">Packet</option>
+                    <option value="box">Box</option>
+                    <option value="plate">Plate</option>
+                    <option value="bottle">Bottle (btl)</option>
+                    <option value="tin">Tin (tin)</option>
+                    <option value="pcs">Pieces (pcs)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <Label htmlFor="costPerUnit" className="text-[10px] font-black text-muted-foreground uppercase tracking-wider ml-1">BUY PRICE (₹)</Label>
-                <Input id="costPerUnit" name="costPerUnit" type="number" step="0.01" placeholder="0.00" className="h-14 bg-foreground/[0.03] border-border text-foreground placeholder:text-muted-foreground/20 rounded-2xl focus-visible:ring-primary/40 font-black text-lg" />
-              </div>
-              <div className="space-y-3">
-                <Label htmlFor="sellPrice" className="text-[10px] font-black text-primary uppercase tracking-wider ml-1">SELL PRICE (₹)</Label>
-                <Input id="sellPrice" name="sellPrice" type="number" step="0.01" placeholder="0.00" className="h-14 bg-foreground/[0.03] border-primary/20 text-primary placeholder:text-primary/10 rounded-2xl focus-visible:ring-primary/40 font-black text-lg shadow-[0_0_20px_rgba(16,185,129,0.05)]" />
-              </div>
-            </div>
+            {/* Section 2: Recipe & Packaging */}
+            <div className="p-4 rounded-xl border border-indigo-200/70 dark:border-indigo-500/20 bg-indigo-50/35 dark:bg-indigo-500/5 space-y-3">
+              <p className="text-xs font-bold text-indigo-900 dark:text-indigo-200 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-bold inline-flex items-center justify-center">2</span>
+                Units &amp; Conversion
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="recipeUnit" className="text-xs font-medium text-muted-foreground">Recipe Unit (Optional)</Label>
+                  <select
+                    name="recipeUnit"
+                    id="recipeUnit"
+                    className="w-full h-10 px-3 rounded-lg border border-border bg-card text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                  >
+                    <option value="">Same as Base Unit</option>
+                    <option value="kg">Kilogram (kg)</option>
+                    <option value="gm">Gram (gm)</option>
+                    <option value="lit">Litre (lit)</option>
+                    <option value="ml">Millilitre (ml)</option>
+                    <option value="packet">Packet</option>
+                    <option value="box">Box</option>
+                    <option value="plate">Plate</option>
+                    <option value="bottle">Bottle (btl)</option>
+                    <option value="tin">Tin (tin)</option>
+                    <option value="pcs">Pieces (pcs)</option>
+                  </select>
+                </div>
 
-            <div className={`grid gap-6 transition-all duration-500 ${showPiecesPerBox ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
-              <div className="space-y-3">
-                <Label htmlFor="minStock" className="text-[10px] font-black text-amber-500 uppercase tracking-wider ml-1">LOW STOCK ALERT</Label>
-                <Input id="minStock" name="minStock" type="number" step="0.01" placeholder="5.00" className="h-14 bg-foreground/[0.03] border-amber-500/20 text-amber-500 placeholder:text-amber-500/10 rounded-2xl focus-visible:ring-amber-500/40 font-black text-lg" />
+                <div className="space-y-1">
+                  <Label htmlFor="conversionFactor" className="text-xs font-medium text-muted-foreground">Recipes / Base Unit</Label>
+                  <Input id="conversionFactor" name="conversionFactor" type="number" step="0.01" placeholder="e.g. 1000" defaultValue="1" className="h-10 bg-card border-border rounded-lg font-mono" />
+                </div>
               </div>
+
               {showPiecesPerBox && (
-                <div className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-300">
-                  <Label htmlFor="piecesPerBox" className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-wider ml-1">Pieces / {unit}</Label>
-                  <Input id="piecesPerBox" name="piecesPerBox" type="number" placeholder="20" required className="h-14 bg-foreground/[0.03] border-blue-500/20 text-blue-600 dark:text-blue-400 placeholder:text-blue-600 dark:text-blue-400/10 rounded-2xl focus-visible:ring-blue-500/40 font-black text-lg shadow-inner" />
+                <div className="space-y-1">
+                  <Label htmlFor="piecesPerBox" className="text-xs font-medium text-blue-700 dark:text-blue-300">Pieces per {unit}</Label>
+                  <Input id="piecesPerBox" name="piecesPerBox" type="number" placeholder="20" required className="h-10 bg-card border-blue-200 dark:border-blue-500/20 rounded-lg font-mono" />
                 </div>
               )}
             </div>
 
-            <div className="pt-6 pb-4">
-              <Button type="submit" disabled={loading} className="w-full h-16 text-sm font-black uppercase tracking-wider bg-foreground text-background hover:opacity-90 rounded-2xl shadow-2xl transition-all active:scale-95 flex items-center justify-center gap-3">
-                {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "SUBMIT"} <ArrowRight className="w-4 h-4" />
-              </Button>
+            {/* Section 3: Pricing & Alert */}
+            <div className="p-4 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 bg-emerald-50/35 dark:bg-emerald-500/5 space-y-3">
+              <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold inline-flex items-center justify-center">3</span>
+                Pricing &amp; Low Stock Alert
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="costPerUnit" className="text-xs font-medium text-muted-foreground">Buy Price (₹)</Label>
+                  <Input id="costPerUnit" name="costPerUnit" type="number" step="0.01" placeholder="0.00" className="h-10 bg-card border-border rounded-lg font-mono" />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="sellPrice" className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Sell Price (₹)</Label>
+                  <Input id="sellPrice" name="sellPrice" type="number" step="0.01" placeholder="0.00" className="h-10 bg-card border-emerald-200 dark:border-emerald-500/20 rounded-lg font-mono" />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="minStock" className="text-xs font-medium text-amber-700 dark:text-amber-300">Min Stock Alert</Label>
+                  <Input id="minStock" name="minStock" type="number" step="0.01" placeholder="5.00" className="h-10 bg-card border-amber-200 dark:border-amber-500/20 rounded-lg font-mono" />
+                </div>
+              </div>
             </div>
+
+            <Button type="submit" disabled={loading} className="w-full h-11 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl flex items-center justify-center gap-2">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Item"} <ArrowRight className="w-4 h-4" />
+            </Button>
           </form>
         </div>
       </DialogContent>
