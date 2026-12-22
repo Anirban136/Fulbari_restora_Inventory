@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Package,
   ArrowRight,
+  PieChart,
 } from "lucide-react"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
@@ -57,6 +58,11 @@ export function StockInForm({
   const [selectedCategory, setSelectedCategory] = useState<string>("")
   const [selectedItem, setSelectedItem] = useState<Item | null>(null)
   const [unitType, setUnitType] = useState<string>("pieces")
+  const [totalQtyInput, setTotalQtyInput] = useState<string>("")
+  const [unitCostInput, setUnitCostInput] = useState<string>("")
+  const [costMode, setCostMode] = useState<"NONE" | "SINGLE" | "SPLIT">("NONE")
+  const [singleHubId, setSingleHubId] = useState<string>("")
+  const [splitQtys, setSplitQtys] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (!selectedCategory && items.length > 0) {
@@ -83,11 +89,48 @@ export function StockInForm({
 
   async function handleSubmit(formData: FormData) {
     if (submittingRef.current) return
+
+    const totalQty = parseFloat((formData.get("quantity") as string) || totalQtyInput || "0")
+    let costAllocations: Array<{ outletId: string; quantity: number }> = []
+
+    if (costMode === "SINGLE") {
+      if (!singleHubId) {
+        toast.error("Please select a Cost Hub or switch to Unassigned.")
+        return
+      }
+      if (totalQty > 0) {
+        costAllocations = [{ outletId: singleHubId, quantity: totalQty }]
+      }
+    } else if (costMode === "SPLIT") {
+      costAllocations = outlets
+        .map((o) => ({
+          outletId: o.id,
+          quantity: parseFloat(splitQtys[o.id] || "0") || 0,
+        }))
+        .filter((a) => a.quantity > 0)
+
+      if (costAllocations.length === 0) {
+        toast.error("Enter quantities for at least one Cost Hub in Split mode.")
+        return
+      }
+      const splitSum = costAllocations.reduce((sum, a) => sum + a.quantity, 0)
+      if (Math.abs(splitSum - totalQty) > 0.01) {
+        toast.error(
+          `Split total (${splitSum}) must equal Total Quantity (${totalQty}).`
+        )
+        return
+      }
+    }
+
     submittingRef.current = true
     setLoading(true)
     setStatus(null)
     try {
       formData.set("idempotencyKey", idempotencyKeyRef.current)
+      formData.set(
+        "costAllocations",
+        costAllocations.length > 0 ? JSON.stringify(costAllocations) : ""
+      )
       const result = await logStockIn(formData)
       if (result?.error) {
         setStatus({ error: result.error })
@@ -100,6 +143,11 @@ export function StockInForm({
         })
         idempotencyKeyRef.current = crypto.randomUUID()
         setSelectedItem(null)
+        setTotalQtyInput("")
+        setUnitCostInput("")
+        setCostMode("NONE")
+        setSingleHubId("")
+        setSplitQtys({})
         setTimeout(() => setStatus(null), 3000)
         const form = document.getElementById("stock-in-form") as HTMLFormElement
         form?.reset()
@@ -270,6 +318,8 @@ export function StockInForm({
                 step="0.01"
                 min="0.01"
                 placeholder="0.00"
+                value={totalQtyInput}
+                onChange={(e) => setTotalQtyInput(e.target.value)}
                 required
                 className="h-10 bg-card border-border rounded-lg font-mono font-semibold"
               />
@@ -318,6 +368,8 @@ export function StockInForm({
                   step="0.01"
                   min="0"
                   placeholder="0.00"
+                  value={unitCostInput}
+                  onChange={(e) => setUnitCostInput(e.target.value)}
                   className="h-10 pl-9 bg-card border-border rounded-lg font-mono font-semibold"
                 />
               </div>
@@ -325,7 +377,146 @@ export function StockInForm({
           </div>
         </div>
 
-        {/* Step 4: Auto Dispatch & Remarks */}
+        {/* Step 4: Cost Hub Expense Segregation */}
+        <div className="p-5 rounded-xl border border-border bg-muted/20 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <Label className="text-xs font-semibold text-foreground flex items-center gap-2">
+              <PieChart className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+              4. Cost Hub Allocation (Expense Tracking)
+            </Label>
+            <div className="inline-flex rounded-lg border border-border bg-card p-0.5 text-xs">
+              {(
+                [
+                  { id: "NONE", label: "Unassigned" },
+                  { id: "SINGLE", label: "Single Hub" },
+                  { id: "SPLIT", label: "Split Hubs" },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setCostMode(m.id)}
+                  className={`px-3 py-1 rounded-md font-medium transition-colors ${
+                    costMode === m.id
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {costMode === "NONE" && (
+            <p className="text-xs text-muted-foreground">
+              Optional: Select <strong>Single Hub</strong> or <strong>Split Hubs</strong> to record this purchase expense under Restaurant, Cafe Hub, or Chai Hub.
+            </p>
+          )}
+
+          {costMode === "SINGLE" && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {outlets.map((o) => {
+                const qtyNum = parseFloat(totalQtyInput || "0") || 0
+                const costNum = parseFloat(unitCostInput || "0") || 0
+                const estTotal = qtyNum * costNum
+                const isSelected = singleHubId === o.id
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => setSingleHubId(o.id)}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      isSelected
+                        ? "border-primary bg-primary/10 ring-1 ring-primary"
+                        : "border-border bg-card hover:bg-muted/40"
+                    }`}
+                  >
+                    <p className="text-sm font-semibold text-foreground">{o.name}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {qtyNum > 0
+                        ? `${qtyNum} ${unitType} · ₹${estTotal.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+                        : "100% of this purchase"}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {costMode === "SPLIT" && (() => {
+            const totalQty = parseFloat(totalQtyInput || "0") || 0
+            const unitCostNum = parseFloat(unitCostInput || "0") || 0
+            const allocatedSum = outlets.reduce(
+              (s, o) => s + (parseFloat(splitQtys[o.id] || "0") || 0),
+              0
+            )
+            const remaining = totalQty - allocatedSum
+            return (
+              <div className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {outlets.map((o) => {
+                    const q = parseFloat(splitQtys[o.id] || "0") || 0
+                    const shareCost = q * unitCostNum
+                    return (
+                      <div
+                        key={o.id}
+                        className="p-3 rounded-xl border border-border bg-card space-y-2"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-foreground">
+                            {o.name}
+                          </span>
+                          {shareCost > 0 && (
+                            <span className="text-xs font-bold text-violet-600 dark:text-violet-400">
+                              ₹{shareCost.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                            </span>
+                          )}
+                        </div>
+                        <Input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          placeholder={`Qty (${unitType})`}
+                          value={splitQtys[o.id] || ""}
+                          onChange={(e) =>
+                            setSplitQtys((prev) => ({
+                              ...prev,
+                              [o.id]: e.target.value,
+                            }))
+                          }
+                          className="h-9 font-mono text-sm"
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+                <div className="flex items-center justify-between text-xs px-1">
+                  <span className="text-muted-foreground">
+                    Allocated: <strong className="text-foreground">{allocatedSum}</strong> / {totalQty || 0} {unitType}
+                  </span>
+                  <span
+                    className={
+                      Math.abs(remaining) <= 0.01 && totalQty > 0
+                        ? "text-emerald-600 dark:text-emerald-400 font-semibold"
+                        : "text-amber-600 dark:text-amber-400 font-semibold"
+                    }
+                  >
+                    {totalQty <= 0
+                      ? "Enter Total Quantity above"
+                      : Math.abs(remaining) <= 0.01
+                      ? "Split balanced"
+                      : remaining > 0
+                      ? `${remaining.toFixed(2)} remaining`
+                      : `Over by ${Math.abs(remaining).toFixed(2)}`}
+                  </span>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
+
+        {/* Step 5: Auto Dispatch & Remarks */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">

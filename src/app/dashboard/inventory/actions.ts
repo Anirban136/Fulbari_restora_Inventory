@@ -316,6 +316,7 @@ export async function removeItem(itemId: string, pin: string) {
   revalidatePath("/dashboard/inventory/stock-in")
   revalidatePath("/dashboard/inventory/dispatch")
   revalidatePath("/dashboard/stores")
+  revalidatePath("/dashboard/cost-hub")
 }
 
 export async function revertLedgerEntry(data: FormData) {
@@ -361,6 +362,7 @@ export async function revertLedgerEntry(data: FormData) {
   revalidatePath("/dashboard/inventory/stock-in")
   revalidatePath("/dashboard/inventory/dispatch")
   revalidatePath("/dashboard/stores")
+  revalidatePath("/dashboard/cost-hub")
 }
 
 export async function editDispatchQuantity(data: FormData) {
@@ -430,6 +432,7 @@ export async function editDispatchQuantity(data: FormData) {
   revalidatePath("/dashboard/inventory/stock-in")
   revalidatePath("/dashboard/inventory/dispatch")
   revalidatePath("/dashboard/stores")
+  revalidatePath("/dashboard/cost-hub")
 }
 
 export async function adjustOutletStock(data: FormData) {
@@ -663,4 +666,5 @@ export async function deleteVendorTransaction(params: {
   revalidatePath("/dashboard/inventory/stock-in")
   revalidatePath("/dashboard/inventory/waste")
   revalidatePath("/dashboard/stores")
+  revalidatePath("/dashboard/cost-hub")
 }

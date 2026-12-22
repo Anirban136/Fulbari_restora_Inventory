@@ -21,6 +21,7 @@ import {
   Tags,
   Boxes,
   ArrowDownToLine,
+  PieChart,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { UserControls } from "@/components/user-controls"
@@ -51,6 +52,7 @@ export function UnifiedSidebar({ user }: { user: any }) {
 
   const navItems: NavItem[] = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["OWNER"], group: "MAIN" },
+    { name: "Cost Hub", href: "/dashboard/cost-hub", icon: PieChart, roles: ["OWNER"], group: "MAIN" },
     { name: "Transactions", href: "/dashboard/transactions", icon: Receipt, roles: ["OWNER"], group: "MAIN" },
 
     { name: "Global Catalog", href: "/dashboard/inventory", icon: Package, roles: ["OWNER", "INV_MANAGER"], group: "INVENTORY" },

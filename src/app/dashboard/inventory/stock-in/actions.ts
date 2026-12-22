@@ -22,6 +22,7 @@ export async function logStockIn(data: FormData) {
     const unitType = data.get("unitType") as string
     const autoDispatchOutletId = data.get("autoDispatchOutletId") as string || null
     const idempotencyKey = (data.get("idempotencyKey") as string) || null
+    const costAllocationsRaw = data.get("costAllocations") as string | null
 
 
     const item = await prisma.item.findUnique({ where: { id: itemId } }) as any
@@ -38,6 +39,33 @@ export async function logStockIn(data: FormData) {
     const isContainer = unitType === "box" || unitType === "packet" || unitType === "plate"
     const finalQuantity = isContainer ? quantity * piecesPerBox : quantity
     const unitCost = isContainer ? inputCost / piecesPerBox : inputCost
+    const safeUnitCost = isNaN(unitCost) ? 0 : unitCost
+
+    let parsedAllocations: Array<{ outletId: string; quantity: number }> = []
+    if (costAllocationsRaw && costAllocationsRaw.trim()) {
+      try {
+        const raw = JSON.parse(costAllocationsRaw)
+        if (Array.isArray(raw)) {
+          parsedAllocations = raw
+            .filter((a) => a && typeof a.outletId === "string" && a.outletId.trim() && Number(a.quantity) > 0)
+            .map((a) => ({
+              outletId: a.outletId.trim(),
+              quantity: Number(a.quantity),
+            }))
+        }
+      } catch {
+        return { error: "Invalid Cost Hub allocation format" }
+      }
+    }
+
+    if (parsedAllocations.length > 0) {
+      const totalAllocatedInputQty = parsedAllocations.reduce((sum, a) => sum + a.quantity, 0)
+      if (Math.abs(totalAllocatedInputQty - quantity) > 0.01) {
+        return {
+          error: `Cost Hub split (${totalAllocatedInputQty}) must match Total Quantity (${quantity}).`
+        }
+      }
+    }
     
     const notePrefix = isContainer ? `[${unitType.toUpperCase()}-ENTRY: ${quantity} ${unitType}s @ ₹${inputCost}/${unitType}] ` : ""
 
@@ -45,7 +73,7 @@ export async function logStockIn(data: FormData) {
     await runIdempotent(
       { key: idempotencyKey, action: "logStockIn", userId: session.user.id },
       async (tx) => {
-        await tx.inventoryLedger.create({
+        const ledger = await tx.inventoryLedger.create({
           data: {
             type: "STOCK_IN",
             itemId,
@@ -53,9 +81,27 @@ export async function logStockIn(data: FormData) {
             vendorId,
             billNo,
             userId: session.user.id,
-            notes: `${notePrefix}Cost Info: Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
+            notes: `${notePrefix}Cost Info: Cost=${safeUnitCost.toFixed(4)}. ${notes}`,
           }
         })
+
+        if (parsedAllocations.length > 0) {
+          await tx.costHubAllocation.createMany({
+            data: parsedAllocations.map((alloc) => {
+              const allocFinalQty = isContainer ? alloc.quantity * piecesPerBox : alloc.quantity
+              return {
+                ledgerId: ledger.id,
+                outletId: alloc.outletId,
+                itemId,
+                userId: session.user.id,
+                quantity: allocFinalQty,
+                unitCost: safeUnitCost,
+                totalCost: allocFinalQty * safeUnitCost,
+                notes: notes || null,
+              }
+            }),
+          })
+        }
 
         if (autoDispatchOutletId) {
           await tx.inventoryLedger.create({
@@ -94,6 +140,7 @@ export async function logStockIn(data: FormData) {
 
     revalidatePath("/dashboard/inventory/stock-in")
     revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
     return { success: true }
   } catch (error) {
     console.error("Stock In Error:", error)
@@ -131,14 +178,31 @@ export async function editStockInPrice(data: FormData) {
       updatedNotes = updatedNotes.trim() + ` Cost Info: Cost=${newCost.toFixed(4)}.`
     }
 
-    await prisma.inventoryLedger.update({
-      where: { id: ledgerId },
-      data: { notes: updatedNotes }
+    await prisma.$transaction(async (tx) => {
+      await tx.inventoryLedger.update({
+        where: { id: ledgerId },
+        data: { notes: updatedNotes }
+      })
+
+      const allocations = await tx.costHubAllocation.findMany({
+        where: { ledgerId }
+      })
+
+      for (const alloc of allocations) {
+        await tx.costHubAllocation.update({
+          where: { id: alloc.id },
+          data: {
+            unitCost: newCost,
+            totalCost: alloc.quantity * newCost,
+          }
+        })
+      }
     })
 
     revalidatePath("/dashboard/inventory/stock-in")
     revalidatePath("/dashboard/inventory")
     revalidatePath("/dashboard/vendors") // since vendor balances may change
+    revalidatePath("/dashboard/cost-hub")
     return { success: true }
   } catch (error) {
     console.error("Edit Stock In Price Error:", error)

@@ -21,6 +21,7 @@ model User {
   Tabs              Tab[]
   VendorPayments    VendorPayment[]
   ChaiDailyStock    ChaiHubDailyStock[]
+  CostHubAllocations CostHubAllocation[]
 }
 
 model Outlet {
@@ -35,6 +36,7 @@ model Outlet {
   Stock          OutletStock[]
   Tabs           Tab[]
   ChaiDailyStock ChaiHubDailyStock[]
+  CostHubAllocations CostHubAllocation[]
 }
 
 model Vendor {
@@ -79,6 +81,7 @@ model Item {
   MenuItems    MenuItem[]
   ingredients  MenuItemIngredient[]
   OutletStock  OutletStock[]
+  CostHubAllocations CostHubAllocation[]
 }
 
 model InventoryLedger {
@@ -96,6 +99,7 @@ model InventoryLedger {
   Outlet    Outlet?  @relation(fields: [outletId], references: [id])
   User      User     @relation(fields: [userId], references: [id])
   Vendor    Vendor?  @relation(fields: [vendorId], references: [id])
+  CostHubAllocations CostHubAllocation[]
 
   @@index([createdAt])
   @@index([type])
@@ -230,5 +234,27 @@ model IdempotencyKey {
   userId    String
   createdAt DateTime @default(now())
 
+  @@index([createdAt])
+}
+
+model CostHubAllocation {
+  id        String          @id @default(cuid())
+  ledgerId  String
+  outletId  String
+  itemId    String
+  userId    String
+  quantity  Float
+  unitCost  Float
+  totalCost Float
+  notes     String?
+  createdAt DateTime        @default(now())
+
+  Ledger    InventoryLedger @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  Outlet    Outlet          @relation(fields: [outletId], references: [id])
+  Item      Item            @relation(fields: [itemId], references: [id])
+  User      User            @relation(fields: [userId], references: [id])
+
+  @@index([outletId, createdAt])
+  @@index([ledgerId])
   @@index([createdAt])
 }
