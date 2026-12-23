@@ -403,7 +403,7 @@ export function GlobalCatalogFeed({
                     <div
                       key={item.id}
                       className={cn(
-                        "rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all hover:brightness-105 shadow-sm",
+                        "relative overflow-hidden rounded-2xl border p-4 flex flex-col justify-between gap-3.5 transition-all hover:brightness-105 shadow-md",
                         isCritical
                           ? "aurora-kpi-rose"
                           : isLow
@@ -411,20 +411,31 @@ export function GlobalCatalogFeed({
                             : "aurora-kpi-emerald"
                       )}
                     >
-                      <div className="flex justify-between items-start gap-2">
+                      <div className="pointer-events-none absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
+
+                      <div className="relative flex justify-between items-start gap-2">
                         <div className="min-w-0">
                           <h3
-                            className="text-base font-bold text-white truncate"
+                            className="text-base font-bold text-white truncate tracking-tight"
                             title={item.name}
                           >
                             {item.name}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-black/25 border border-white/15 text-white text-xs font-semibold">
                               {item.category || "Uncategorized"}
                             </span>
-                            <span className="px-2.5 py-0.5 rounded-full bg-black/20 text-white text-xs font-bold uppercase tracking-wider">
-                              {isCritical ? "Out" : isLow ? "Low" : "In Stock"}
+                            <span
+                              className={cn(
+                                "px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider shadow-xs",
+                                isCritical
+                                  ? "bg-white text-rose-800"
+                                  : isLow
+                                    ? "bg-white text-amber-900"
+                                    : "bg-white text-emerald-800"
+                              )}
+                            >
+                              {isCritical ? "Out of Stock" : isLow ? "Low Stock" : "In Stock"}
                             </span>
                           </div>
                         </div>
@@ -432,7 +443,7 @@ export function GlobalCatalogFeed({
                         <div className="flex items-center gap-0.5 shrink-0 [&_button]:text-white/90 [&_button:hover]:text-white [&_button:hover]:bg-white/20">
                           <button
                             onClick={() => setHistoryItem(item)}
-                            className="p-1.5 rounded-md transition-colors"
+                            className="p-1.5 rounded-lg transition-colors"
                             title="View change history"
                           >
                             <History className="w-4 h-4" />
@@ -446,7 +457,7 @@ export function GlobalCatalogFeed({
                           {(isOwner || isManager) && (
                             <button
                               onClick={() => setItemToDelete(item)}
-                              className="p-1.5 rounded-md transition-colors"
+                              className="p-1.5 rounded-lg transition-colors"
                               title="Delete item"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -455,44 +466,50 @@ export function GlobalCatalogFeed({
                         </div>
                       </div>
 
-                      {/* Stock Progress Bar + Qty */}
-                      <div className="space-y-1.5">
-                        <div className="h-2 w-full bg-black/20 rounded-full overflow-hidden">
+                      {/* Highlighted Stock Panel */}
+                      <div className="relative rounded-xl bg-black/20 border border-white/15 p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-white/85">
+                            Min: {item.minStock || 0} {item.unit}
+                          </span>
+                          <span className="text-base font-extrabold text-white tabular-nums">
+                            {item.currentStock} {hasConversion ? "pcs" : item.unit}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full bg-white/20 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full bg-white transition-all"
                             style={{ width: `${isCritical ? 0 : progress}%` }}
                           />
                         </div>
-                        <div className="flex items-center justify-between text-xs pt-0.5">
-                          <span className="text-xs text-white/85 font-medium">
-                            Min: {item.minStock || 0} {item.unit}
-                          </span>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-white/20 text-white text-sm font-bold tabular-nums">
-                            {item.currentStock} {hasConversion ? "pcs" : item.unit}
-                          </span>
-                        </div>
                       </div>
 
-                      {/* Pricing & Value Footer */}
-                      <div className="flex items-center justify-between pt-2 border-t border-white/20 text-xs tabular-nums text-white/95">
-                        <div>
-                          <span className="font-semibold">
-                            Buy ₹{item.costPerUnit?.toFixed(0) || "0"}
-                          </span>
-                          <span className="mx-1 opacity-75">·</span>
-                          <span className="font-semibold">
-                            Sell ₹{item.sellPrice?.toFixed(0) || "0"}
-                          </span>
+                      {/* Highlighted Pricing & Value Pills */}
+                      <div className="relative grid grid-cols-3 gap-1.5 text-center tabular-nums">
+                        <div className="rounded-lg bg-amber-950/35 border border-white/10 px-2 py-1.5">
+                          <p className="text-[10px] font-semibold uppercase text-amber-200/90">Buy</p>
+                          <p className="text-xs font-bold text-white">
+                            ₹{item.costPerUnit?.toFixed(0) || "0"}
+                          </p>
                         </div>
-                        <span className="font-bold text-sm text-white">
-                          Val ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
-                        </span>
+                        <div className="rounded-lg bg-sky-950/35 border border-white/10 px-2 py-1.5">
+                          <p className="text-[10px] font-semibold uppercase text-sky-200/90">Sell</p>
+                          <p className="text-xs font-bold text-white">
+                            ₹{item.sellPrice?.toFixed(0) || "0"}
+                          </p>
+                        </div>
+                        <div className="rounded-lg bg-white/20 border border-white/25 px-2 py-1.5">
+                          <p className="text-[10px] font-semibold uppercase text-white/90">Value</p>
+                          <p className="text-xs font-extrabold text-white">
+                            ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                          </p>
+                        </div>
                       </div>
 
                       {lastLog && (
-                        <p className="text-xs text-white/80 truncate pt-1 border-t border-white/15">
+                        <p className="relative text-xs text-white/85 truncate pt-1 border-t border-white/15">
                           {lastLog.User?.name || "System"} ·{" "}
-                          <span className="font-semibold text-white">
+                          <span className="font-bold text-white">
                             {getActionBadge(lastLog.type).label}
                           </span>
                         </p>

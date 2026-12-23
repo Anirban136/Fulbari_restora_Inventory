@@ -458,7 +458,7 @@ export function OutletStockClient({
                     <div
                       key={stock.id}
                       className={cn(
-                        "rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all hover:brightness-105 shadow-sm",
+                        "relative overflow-hidden rounded-2xl border p-4 flex flex-col justify-between gap-3.5 transition-all hover:brightness-105 shadow-md",
                         isCritical
                           ? "aurora-kpi-rose"
                           : isLow
@@ -466,31 +466,42 @@ export function OutletStockClient({
                           : "aurora-kpi-emerald"
                       )}
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="pointer-events-none absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10" />
+
+                      <div className="relative flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h4 className="font-bold text-base text-white truncate" title={stock.Item.name}>
+                          <h4 className="font-bold text-base text-white truncate tracking-tight" title={stock.Item.name}>
                             {stock.Item.name}
                           </h4>
-                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold">
+                          <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-black/25 border border-white/15 text-white text-xs font-semibold">
                             {stock.Item.category || "Uncategorized"}
                           </span>
                         </div>
 
-                        <span className="px-2.5 py-0.5 rounded-full bg-black/20 text-white text-xs font-bold uppercase tracking-wider shrink-0">
+                        <span
+                          className={cn(
+                            "px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wider shrink-0 shadow-xs",
+                            isCritical
+                              ? "bg-white text-rose-800"
+                              : isLow
+                              ? "bg-white text-amber-900"
+                              : "bg-white text-emerald-800"
+                          )}
+                        >
                           {isCritical ? "Out" : isLow ? "Low" : "In Stock"}
                         </span>
                       </div>
 
-                      <div className="space-y-1.5">
-                        <div className="h-2 w-full bg-black/20 rounded-full overflow-hidden">
+                      <div className="relative rounded-xl bg-black/20 border border-white/15 p-3 space-y-2">
+                        <div className="h-2 w-full bg-white/20 rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full bg-white transition-all"
                             style={{ width: `${isCritical ? 0 : progress}%` }}
                           />
                         </div>
 
-                        <div className="flex items-center justify-between pt-1">
-                          <span className="text-xs text-white/85 font-medium">
+                        <div className="flex items-center justify-between pt-0.5">
+                          <span className="text-xs text-white/85 font-semibold">
                             Min: {stock.Item.minStock || 0} {stock.Item.unit}
                           </span>
 
@@ -501,7 +512,7 @@ export function OutletStockClient({
                                 setEditQuantity(stock.quantity.toString())
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white cursor-pointer transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/25 hover:bg-white/35 border border-white/20 text-white cursor-pointer transition-colors"
                             title="Click to edit stock"
                           >
                             {editingStockId === stock.id ? (
@@ -521,11 +532,11 @@ export function OutletStockClient({
                               />
                             ) : (
                               <>
-                                <span className="font-bold text-sm tabular-nums">
+                                <span className="font-extrabold text-sm tabular-nums">
                                   {stock.quantity}{" "}
                                   {stock.Item.piecesPerBox ? "pcs" : stock.Item.unit}
                                 </span>
-                                <Edit2 className="w-3.5 h-3.5 opacity-90" />
+                                <Edit2 className="w-3.5 h-3.5 opacity-95" />
                               </>
                             )}
                           </div>
