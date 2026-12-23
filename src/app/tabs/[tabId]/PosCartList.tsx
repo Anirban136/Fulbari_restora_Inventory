@@ -100,15 +100,24 @@ export function PosCartList({ isCafe }: { isCafe: boolean }) {
                       setEditingPrice(item.priceAtTime.toString())
                     }}
                     disabled={item.isPaid}
-                    className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground group/price py-0.5 px-1.5 rounded-md hover:bg-foreground/5 transition-colors border border-transparent hover:border-border cursor-pointer"
+                    className={cn(
+                      "inline-flex items-center gap-1.5 py-1 px-2.5 rounded-lg border text-xs font-semibold transition-all cursor-pointer",
+                      isCustomPrice
+                        ? "bg-amber-500/15 border-amber-500/35 text-amber-700 dark:text-amber-300"
+                        : "bg-violet-500/10 hover:bg-violet-500/20 border-violet-500/25 text-violet-700 dark:text-violet-300"
+                    )}
                     title="Click to edit price for this order"
                   >
-                    <span className="font-medium text-[10px] sm:text-xs">₹{item.priceAtTime.toFixed(2)} each</span>
+                    <span>₹{item.priceAtTime.toFixed(2)} each</span>
                     {!item.isPaid && (
-                      <Pencil className="w-2.5 h-2.5 opacity-40 group-hover/price:opacity-100 text-primary transition-opacity" />
+                      <>
+                        <span className="opacity-50">·</span>
+                        <Pencil className="w-3 h-3" />
+                        <span>Edit Price</span>
+                      </>
                     )}
                     {isCustomPrice && (
-                      <span className="text-[9px] font-bold text-amber-500 bg-amber-500/10 px-1 py-0.2 rounded border border-amber-500/20">
+                      <span className="text-[10px] font-bold bg-amber-500/20 px-1.5 py-0.5 rounded">
                         Custom
                       </span>
                     )}

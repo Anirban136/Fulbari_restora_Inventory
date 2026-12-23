@@ -11,6 +11,7 @@ import {
   Printer,
   CheckCircle2,
   Gift,
+  Pencil,
 } from "lucide-react"
 import { PrintReceiptButton } from "@/components/PrintReceiptButton"
 import { toast } from "sonner"
@@ -47,7 +48,10 @@ export function CheckoutSidebar({
     sgstAmount,
     effCgstPct,
     effSgstPct,
+    updatePrice,
   } = usePos()
+
+  const [showPriceEditor, setShowPriceEditor] = useState(false)
 
   const [billGenerated, setBillGenerated] = useState<boolean>(() => {
     if (typeof window === "undefined") return false
@@ -160,19 +164,68 @@ export function CheckoutSidebar({
             <input type="hidden" name="isHold" value={isHold ? "true" : "false"} />
 
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                   Step 2: Payment Mode
                 </label>
-                <button
-                  type="button"
-                  onClick={() => clearBill()}
-                  className="text-xs text-primary hover:underline font-medium"
-                >
-                  Edit Order
-                </button>
+                <div className="flex items-center gap-2.5">
+                  {unpaidItems.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPriceEditor((v) => !v)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-300 hover:underline cursor-pointer"
+                    >
+                      <Pencil className="w-3 h-3" />
+                      {showPriceEditor ? "Done Prices" : "Edit Prices"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => clearBill()}
+                    className="text-xs text-primary hover:underline font-medium cursor-pointer"
+                  >
+                    Edit Order
+                  </button>
+                </div>
               </div>
+
+              {showPriceEditor && unpaidItems.length > 0 && (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2 max-h-40 overflow-y-auto">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                    Adjust Unit Price Before Checkout
+                  </p>
+                  {unpaidItems.map((item: any) => (
+                    <div key={item.id} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-foreground truncate flex-1">
+                        {item.quantity}x {item.MenuItem?.name}
+                      </span>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-muted-foreground font-semibold">₹</span>
+                        <Input
+                          type="number"
+                          step="any"
+                          min="0"
+                          defaultValue={item.priceAtTime}
+                          onBlur={(e) => {
+                            const val = parseFloat(e.target.value)
+                            if (!isNaN(val) && val >= 0 && val !== item.priceAtTime) {
+                              updatePrice(item.id, val)
+                            }
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault()
+                              e.currentTarget.blur()
+                            }
+                          }}
+                          className="w-20 h-7 text-xs font-bold text-right bg-background border-border"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <input type="hidden" name="paymentMode" value={paymentMode} />
               <div className="grid grid-cols-2 gap-2">
                 {[
