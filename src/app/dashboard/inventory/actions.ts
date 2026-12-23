@@ -89,13 +89,44 @@ export async function payVendor(data: FormData) {
 
   const vendorId = data.get("vendorId") as string
   const amountStr = data.get("amount") as string
-  const notes = data.get("notes") as string || ""
+  const rawMode = ((data.get("paymentMode") as string) || "CASH").toUpperCase()
+  const paymentMode = rawMode === "UPI" || rawMode === "SPLIT" ? rawMode : "CASH"
+  const rawCash = parseFloat((data.get("cashAmount") as string) || "0") || 0
+  const rawUpi = parseFloat((data.get("upiAmount") as string) || "0") || 0
+  const notes = (data.get("notes") as string) || ""
   const idempotencyKey = (data.get("idempotencyKey") as string) || null
 
-  const amount = parseFloat(amountStr)
+  let amount = parseFloat(amountStr)
+  let cashAmount = 0
+  let upiAmount = 0
+
+  if (paymentMode === "SPLIT") {
+    if (rawCash < 0 || rawUpi < 0 || rawCash + rawUpi <= 0) {
+      throw new Error("Invalid split Cash/UPI amounts")
+    }
+    cashAmount = Number(rawCash.toFixed(2))
+    upiAmount = Number(rawUpi.toFixed(2))
+    amount = Number((cashAmount + upiAmount).toFixed(2))
+  } else if (paymentMode === "UPI") {
+    if (isNaN(amount) || amount <= 0) throw new Error("Invalid payment data")
+    amount = Number(amount.toFixed(2))
+    upiAmount = amount
+    cashAmount = 0
+  } else {
+    if (isNaN(amount) || amount <= 0) throw new Error("Invalid payment data")
+    amount = Number(amount.toFixed(2))
+    cashAmount = amount
+    upiAmount = 0
+  }
+
   if (!vendorId || isNaN(amount) || amount <= 0) {
     throw new Error("Invalid payment data")
   }
+
+  const modeLabel =
+    paymentMode === "SPLIT"
+      ? `Split (Cash ₹${cashAmount.toLocaleString("en-IN")} + UPI ₹${upiAmount.toLocaleString("en-IN")})`
+      : paymentMode
 
   await runIdempotent(
     { key: idempotencyKey, action: "payVendor", userId: session.user.id },
@@ -104,9 +135,12 @@ export async function payVendor(data: FormData) {
         data: {
           vendorId,
           amount,
-          notes: notes || `Payment of ₹${amount}`,
+          paymentMode,
+          cashAmount,
+          upiAmount,
+          notes: notes || `Payment of ₹${amount} via ${modeLabel}`,
           paidBy: session.user.id,
-        }
+        },
       })
     }
   )

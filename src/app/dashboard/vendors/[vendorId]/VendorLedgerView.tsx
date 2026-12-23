@@ -52,6 +52,9 @@ export type TimelineEntry = {
   notes?: string
   billNo?: string
   isManualBill?: boolean
+  paymentMode?: string
+  cashAmount?: number
+  upiAmount?: number
   balance?: number
 }
 
@@ -335,16 +338,28 @@ export function VendorLedgerView({
   const handleExportExcel = () => {
     const wb = XLSX.utils.book_new()
 
-    const summaryRows = dateGroups.map((dg) => ({
-      Date: dg.dateLabel,
-      Bills: dg.billCount,
-      Payments: dg.paymentCount,
-      Waste: dg.wasteCount,
-      "Bought (INR)": dg.totalBought,
-      "Paid (INR)": dg.totalPaid,
-      "Waste Return (INR)": dg.totalWaste,
-      "Closing Balance (INR)": dg.closingBalance,
-    }))
+    const summaryRows = dateGroups.map((dg) => {
+      const cashOnDate = dg.entries.reduce(
+        (s, e) => s + (e.type === "PAYMENT" ? e.cashAmount || 0 : 0),
+        0
+      )
+      const upiOnDate = dg.entries.reduce(
+        (s, e) => s + (e.type === "PAYMENT" ? e.upiAmount || 0 : 0),
+        0
+      )
+      return {
+        Date: dg.dateLabel,
+        Bills: dg.billCount,
+        Payments: dg.paymentCount,
+        Waste: dg.wasteCount,
+        "Bought (INR)": dg.totalBought,
+        "Paid (INR)": dg.totalPaid,
+        "Cash Paid (INR)": Number(cashOnDate.toFixed(2)),
+        "UPI Paid (INR)": Number(upiOnDate.toFixed(2)),
+        "Waste Return (INR)": dg.totalWaste,
+        "Closing Balance (INR)": dg.closingBalance,
+      }
+    })
     const wsSummary = XLSX.utils.json_to_sheet(summaryRows)
     XLSX.utils.book_append_sheet(wb, wsSummary, "Date Summary")
 
@@ -359,6 +374,9 @@ export function VendorLedgerView({
       "Rate (INR)": e.rate ?? "",
       "Debit (INR)": e.debit,
       "Credit (INR)": e.credit,
+      "Payment Mode": e.type === "PAYMENT" ? e.paymentMode || "UNSPECIFIED" : "—",
+      "Cash Paid (INR)": e.type === "PAYMENT" ? Number((e.cashAmount || 0).toFixed(2)) : 0,
+      "UPI Paid (INR)": e.type === "PAYMENT" ? Number((e.upiAmount || 0).toFixed(2)) : 0,
       "Balance (INR)": e.balance ?? 0,
       "Logged By": e.user,
     }))
@@ -782,9 +800,27 @@ export function VendorLedgerView({
                                       </span>
 
                                       <div>
-                                        <p className="text-sm font-semibold text-foreground">
-                                          {bill.title}
-                                        </p>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <p className="text-sm font-semibold text-foreground">
+                                            {bill.title}
+                                          </p>
+                                          {bill.type === "PAYMENT" && bill.entries[0]?.paymentMode && bill.entries[0].paymentMode !== "UNSPECIFIED" && (
+                                            <span
+                                              className={cn(
+                                                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                                                bill.entries[0].paymentMode === "CASH"
+                                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                                                  : bill.entries[0].paymentMode === "UPI"
+                                                  ? "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300"
+                                                  : "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                                              )}
+                                            >
+                                              {bill.entries[0].paymentMode === "SPLIT"
+                                                ? `Split: Cash ₹${(bill.entries[0].cashAmount || 0).toLocaleString("en-IN")} + UPI ₹${(bill.entries[0].upiAmount || 0).toLocaleString("en-IN")}`
+                                                : bill.entries[0].paymentMode}
+                                            </span>
+                                          )}
+                                        </div>
                                         <p className="text-xs text-muted-foreground">
                                           {bill.timeLabel} · By {bill.user}
                                           {bill.type === "BILL" &&

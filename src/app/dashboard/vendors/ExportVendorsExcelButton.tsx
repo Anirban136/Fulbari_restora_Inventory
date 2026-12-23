@@ -26,6 +26,8 @@ export function ExportVendorsExcelButton() {
         "Net Volume (Units)": v.netQty,
         "Total Purchases (₹)": v.totalBought,
         "Total Paid (₹)": v.totalPaid,
+        "Cash Paid (₹)": v.totalCashPaid,
+        "UPI Paid (₹)": v.totalUpiPaid,
         "Waste Deductions (₹)": v.totalWaste,
         "Balance Due (₹)": v.balanceDue,
         "Status": v.balanceDue > 0 ? "Due" : "Settled",
@@ -33,6 +35,8 @@ export function ExportVendorsExcelButton() {
 
       const grandBought = vendorSummary.reduce((s, v) => s + v.totalBought, 0)
       const grandPaid = vendorSummary.reduce((s, v) => s + v.totalPaid, 0)
+      const grandCash = vendorSummary.reduce((s, v) => s + v.totalCashPaid, 0)
+      const grandUpi = vendorSummary.reduce((s, v) => s + v.totalUpiPaid, 0)
       const grandWaste = vendorSummary.reduce((s, v) => s + v.totalWaste, 0)
       const grandDue = vendorSummary.reduce((s, v) => s + v.balanceDue, 0)
 
@@ -45,6 +49,8 @@ export function ExportVendorsExcelButton() {
         ),
         "Total Purchases (₹)": Number(grandBought.toFixed(2)),
         "Total Paid (₹)": Number(grandPaid.toFixed(2)),
+        "Cash Paid (₹)": Number(grandCash.toFixed(2)),
+        "UPI Paid (₹)": Number(grandUpi.toFixed(2)),
         "Waste Deductions (₹)": Number(grandWaste.toFixed(2)),
         "Balance Due (₹)": Number(grandDue.toFixed(2)),
         "Status": grandDue > 0 ? "Due" : "Settled",
@@ -57,6 +63,8 @@ export function ExportVendorsExcelButton() {
         { wch: 24 },
         { wch: 18 },
         { wch: 18 },
+        { wch: 16 },
+        { wch: 16 },
         { wch: 16 },
         { wch: 18 },
         { wch: 16 },
@@ -102,6 +110,9 @@ export function ExportVendorsExcelButton() {
         "Rate (₹)": row.rate,
         "Purchase Cost (₹)": row.purchaseCost,
         "Paid / Credit (₹)": row.paidOrWasteCredit,
+        "Payment Mode": row.paymentMode,
+        "Cash Paid (₹)": row.cashPaid,
+        "UPI Paid (₹)": row.upiPaid,
         "Logged By": row.loggedBy,
         "Notes": row.notes,
       }))
@@ -118,6 +129,9 @@ export function ExportVendorsExcelButton() {
         { wch: 12 },
         { wch: 16 },
         { wch: 16 },
+        { wch: 14 },
+        { wch: 14 },
+        { wch: 14 },
         { wch: 16 },
         { wch: 28 },
       ]

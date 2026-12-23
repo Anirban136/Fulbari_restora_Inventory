@@ -44,6 +44,8 @@ export async function getVendorsExcelData() {
     netQty: number
     totalBought: number
     totalPaid: number
+    totalCashPaid: number
+    totalUpiPaid: number
     totalWaste: number
     balanceDue: number
   }> = []
@@ -72,6 +74,9 @@ export async function getVendorsExcelData() {
     rate: number | string
     purchaseCost: number
     paidOrWasteCredit: number
+    paymentMode: string
+    cashPaid: number
+    upiPaid: number
     loggedBy: string
     notes: string
   }> = []
@@ -122,6 +127,9 @@ export async function getVendorsExcelData() {
           rate: Number(rate.toFixed(2)),
           purchaseCost: Number(amount.toFixed(2)),
           paidOrWasteCredit: 0,
+          paymentMode: "—",
+          cashPaid: 0,
+          upiPaid: 0,
           loggedBy: log.User.name,
           notes: cleanNotes,
         })
@@ -140,6 +148,9 @@ export async function getVendorsExcelData() {
           rate: Number(rate.toFixed(2)),
           purchaseCost: 0,
           paidOrWasteCredit: Number(amount.toFixed(2)),
+          paymentMode: "—",
+          cashPaid: 0,
+          upiPaid: 0,
           loggedBy: log.User.name,
           notes: cleanNotes,
         })
@@ -147,6 +158,8 @@ export async function getVendorsExcelData() {
     }
 
     const totalPaid = v.Payments.reduce((sum, p) => sum + p.amount, 0)
+    const totalCashPaid = v.Payments.reduce((sum, p) => sum + (p.cashAmount || 0), 0)
+    const totalUpiPaid = v.Payments.reduce((sum, p) => sum + (p.upiAmount || 0), 0)
     const balanceDue = Math.max(0, totalOwed - totalPaid - totalWasteValue)
     const netQty = Math.max(0, totalCollection - totalWasteQty)
 
@@ -157,6 +170,8 @@ export async function getVendorsExcelData() {
       netQty: Number(netQty.toFixed(2)),
       totalBought: Number(totalOwed.toFixed(2)),
       totalPaid: Number(totalPaid.toFixed(2)),
+      totalCashPaid: Number(totalCashPaid.toFixed(2)),
+      totalUpiPaid: Number(totalUpiPaid.toFixed(2)),
       totalWaste: Number(totalWasteValue.toFixed(2)),
       balanceDue: Number(balanceDue.toFixed(2)),
     })
@@ -173,6 +188,9 @@ export async function getVendorsExcelData() {
         rate: "—",
         purchaseCost: 0,
         paidOrWasteCredit: Number(p.amount.toFixed(2)),
+        paymentMode: p.paymentMode || "UNSPECIFIED",
+        cashPaid: Number((p.cashAmount || 0).toFixed(2)),
+        upiPaid: Number((p.upiAmount || 0).toFixed(2)),
         loggedBy: p.User.name,
         notes: p.notes || "",
       })

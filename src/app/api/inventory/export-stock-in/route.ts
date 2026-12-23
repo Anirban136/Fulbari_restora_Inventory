@@ -149,7 +149,14 @@ export async function GET(req: NextRequest) {
     // 5. Build Cost Hub, Category/Group, and Product-Hub Summaries
     const hubMap = new Map<
       string,
-      { costHub: string; entriesCount: number; itemIds: Set<string>; totalQty: number; totalValue: number }
+      {
+        costHub: string
+        entriesCount: number
+        itemIds: Set<string>
+        totalQty: number
+        totalValue: number
+        products: Map<string, { name: string; qty: number; unit: string }>
+      }
     >()
     const categoryMap = new Map<
       string,
@@ -160,6 +167,7 @@ export async function GET(req: NextRequest) {
         totalQty: number
         totalValue: number
         hubTotals: Map<string, number>
+        products: Map<string, { name: string; qty: number; unit: string }>
       }
     >()
     const productHubMap = new Map<
@@ -178,13 +186,26 @@ export async function GET(req: NextRequest) {
 
     const addHubAgg = (hubName: string, itemId: string, itemName: string, category: string, unit: string, qty: number, val: number, createdAt: Date) => {
       if (!hubMap.has(hubName)) {
-        hubMap.set(hubName, { costHub: hubName, entriesCount: 0, itemIds: new Set(), totalQty: 0, totalValue: 0 })
+        hubMap.set(hubName, {
+          costHub: hubName,
+          entriesCount: 0,
+          itemIds: new Set(),
+          totalQty: 0,
+          totalValue: 0,
+          products: new Map(),
+        })
       }
       const h = hubMap.get(hubName)!
       h.entriesCount += 1
       h.itemIds.add(itemId)
       h.totalQty += qty
       h.totalValue += val
+      const existingHubProd = h.products.get(itemId)
+      if (existingHubProd) {
+        existingHubProd.qty += qty
+      } else {
+        h.products.set(itemId, { name: itemName, qty, unit })
+      }
 
       if (!categoryMap.has(category)) {
         categoryMap.set(category, {
@@ -194,6 +215,7 @@ export async function GET(req: NextRequest) {
           totalQty: 0,
           totalValue: 0,
           hubTotals: new Map(),
+          products: new Map(),
         })
       }
       const c = categoryMap.get(category)!
@@ -202,6 +224,12 @@ export async function GET(req: NextRequest) {
       c.totalQty += qty
       c.totalValue += val
       c.hubTotals.set(hubName, (c.hubTotals.get(hubName) || 0) + val)
+      const existingCatProd = c.products.get(itemId)
+      if (existingCatProd) {
+        existingCatProd.qty += qty
+      } else {
+        c.products.set(itemId, { name: itemName, qty, unit })
+      }
 
       const phKey = `${itemId}::${hubName}`
       if (!productHubMap.has(phKey)) {
@@ -274,6 +302,12 @@ export async function GET(req: NextRequest) {
       }
     })
 
+    const formatProductsList = (prodMap: Map<string, { name: string; qty: number; unit: string }>) =>
+      Array.from(prodMap.values())
+        .sort((a, b) => b.qty - a.qty)
+        .map((p) => `${p.name} (${round2(p.qty)} ${p.unit})`)
+        .join(", ")
+
     const costHubSummary = Array.from(hubMap.values())
       .map((h) => ({
         costHub: h.costHub,
@@ -281,6 +315,7 @@ export async function GET(req: NextRequest) {
         uniqueProducts: h.itemIds.size,
         totalQty: round2(h.totalQty),
         totalValue: round2(h.totalValue),
+        productsList: formatProductsList(h.products),
       }))
       .sort((a, b) => b.totalValue - a.totalValue)
 
@@ -295,6 +330,7 @@ export async function GET(req: NextRequest) {
           .sort((a, b) => b[1] - a[1])
           .map(([hub, val]) => `${hub}: ₹${round2(val).toLocaleString("en-IN")}`)
           .join(" | "),
+        productsList: formatProductsList(c.products),
       }))
       .sort((a, b) => b.totalValue - a.totalValue)
 

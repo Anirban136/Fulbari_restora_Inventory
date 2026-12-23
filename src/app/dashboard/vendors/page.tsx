@@ -101,13 +101,20 @@ export default async function VendorsPage() {
     `,
     prisma.vendorPayment.groupBy({
       by: ["vendorId"],
-      _sum: { amount: true },
+      _sum: { amount: true, cashAmount: true, upiAmount: true },
     }),
   ])
 
   const ledgerByVendor = new Map(ledgerAggs.map((row) => [row.vendorId, row]))
   const paidByVendor = new Map(
-    paymentAggs.map((row) => [row.vendorId, row._sum.amount || 0])
+    paymentAggs.map((row) => [
+      row.vendorId,
+      {
+        total: row._sum.amount || 0,
+        cash: row._sum.cashAmount || 0,
+        upi: row._sum.upiAmount || 0,
+      },
+    ])
   )
 
   const vendorStats = vendors.map((vendor) => {
@@ -116,7 +123,10 @@ export default async function VendorsPage() {
     const totalOwed = Number(agg?.total_owed || 0)
     const totalWasteQty = Number(agg?.waste_qty || 0)
     const totalWasteValue = Number(agg?.total_waste_value || 0)
-    const totalPaid = Number(paidByVendor.get(vendor.id) || 0)
+    const paidInfo = paidByVendor.get(vendor.id)
+    const totalPaid = Number(paidInfo?.total || 0)
+    const totalCashPaid = Number(paidInfo?.cash || 0)
+    const totalUpiPaid = Number(paidInfo?.upi || 0)
 
     const balanceDue = Math.max(0, totalOwed - totalPaid - totalWasteValue)
     const netCollection = Math.max(0, totalCollection - totalWasteQty)
@@ -126,12 +136,16 @@ export default async function VendorsPage() {
       netCollection,
       totalOwed,
       totalPaid,
+      totalCashPaid,
+      totalUpiPaid,
       balanceDue,
     }
   })
 
   const totalOwed = vendorStats.reduce((sum: number, v: any) => sum + v.totalOwed, 0)
   const totalPaid = vendorStats.reduce((sum: number, v: any) => sum + v.totalPaid, 0)
+  const totalCashPaid = vendorStats.reduce((sum: number, v: any) => sum + v.totalCashPaid, 0)
+  const totalUpiPaid = vendorStats.reduce((sum: number, v: any) => sum + v.totalUpiPaid, 0)
   const totalBalance = vendorStats.reduce((sum: number, v: any) => sum + v.balanceDue, 0)
 
   return (
@@ -169,6 +183,9 @@ export default async function VendorsPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Paid Already</p>
             <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">
               ₹{totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
+            </p>
+            <p className="text-[11px] font-medium text-white/85 mt-1 tabular-nums">
+              Cash: ₹{totalCashPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })} · UPI: ₹{totalUpiPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
@@ -263,7 +280,21 @@ export default async function VendorsPage() {
                     </TableCell>
 
                     <TableCell className="px-5 py-4 text-right text-emerald-600 dark:text-emerald-400 font-semibold">
-                      ₹{vendor.totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
+                      <div>₹{vendor.totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 0 })}</div>
+                      {(vendor.totalCashPaid > 0 || vendor.totalUpiPaid > 0) && (
+                        <div className="flex items-center justify-end gap-1.5 mt-1 text-[10px] font-bold">
+                          {vendor.totalCashPaid > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                              Cash ₹{vendor.totalCashPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                            </span>
+                          )}
+                          {vendor.totalUpiPaid > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                              UPI ₹{vendor.totalUpiPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </TableCell>
 
                     <TableCell className="px-5 py-4 text-right">
@@ -332,6 +363,21 @@ export default async function VendorsPage() {
                     Due: ₹{vendor.balanceDue.toLocaleString("en-IN")}
                   </span>
                 </div>
+
+                {(vendor.totalCashPaid > 0 || vendor.totalUpiPaid > 0) && (
+                  <div className="flex items-center gap-2 text-[11px] font-semibold">
+                    {vendor.totalCashPaid > 0 && (
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        Cash: ₹{vendor.totalCashPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                      </span>
+                    )}
+                    {vendor.totalUpiPaid > 0 && (
+                      <span className="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300">
+                        UPI: ₹{vendor.totalUpiPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex items-center gap-2 overflow-x-auto pt-1">
                   <Link

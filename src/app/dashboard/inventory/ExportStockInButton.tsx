@@ -101,68 +101,77 @@ export function ExportStockInButton() {
     const wb = XLSX.utils.book_new()
     const round2 = (n: number) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100
 
-    // Sheet 1: Cost Hub Summary
-    const hubRows = (data.costHubSummary || []).map((h: any) => ({
-      "Cost Hub / Center": h.costHub,
-      "Entries": h.entriesCount,
-      "Unique Products": h.uniqueProducts,
-      "Total Qty": round2(h.totalQty),
-      "Total Value (INR)": round2(h.totalValue),
-    }))
-    if (hubRows.length > 0) {
-      hubRows.push({
-        "Cost Hub / Center": "GRAND TOTAL",
-        "Entries": hubRows.reduce((s: number, r: any) => s + r["Entries"], 0),
-        "Unique Products": hubRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
-        "Total Qty": round2(hubRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
-        "Total Value (INR)": round2(hubRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
+    // Sheet 1 (Default View): Detailed Date-wise Stock-In Log with Products & Cost Hubs
+    const logRows = (data.logs || []).map((log: any) => {
+      const dt = new Date(log.createdAt)
+      const dateStr = dt.toLocaleDateString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
       })
-    } else {
-      hubRows.push({
-        "Cost Hub / Center": "No records in selected range",
-        "Entries": 0,
-        "Unique Products": 0,
-        "Total Qty": 0,
+      const timeStr = dt.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      })
+
+      return {
+        "Date": dateStr,
+        "Time": timeStr,
+        "Product Name": log.itemName,
+        "Category / Group": log.category,
+        "Qty": round2(log.quantity),
+        "Unit": log.unit,
+        "Buy Rate (INR)": round2(log.rate),
+        "Total Value (INR)": round2(log.value),
+        "Cost Hub(s) / Center": log.costHubText || "Unassigned",
+        "Vendor": log.vendorName || "-",
+        "Bill #": log.billNo || "-",
+        "Type": log.type,
+        "Logged By": log.userName || "System",
+        "Notes": log.notes || "",
+      }
+    })
+    if (logRows.length === 0) {
+      logRows.push({
+        "Date": "-",
+        "Time": "-",
+        "Product Name": "No records in selected range",
+        "Category / Group": "-",
+        "Qty": 0,
+        "Unit": "-",
+        "Buy Rate (INR)": 0,
         "Total Value (INR)": 0,
+        "Cost Hub(s) / Center": "-",
+        "Vendor": "-",
+        "Bill #": "-",
+        "Type": "-",
+        "Logged By": "-",
+        "Notes": "",
       })
     }
-    const wsHub = XLSX.utils.json_to_sheet(hubRows)
-    wsHub["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }]
-    XLSX.utils.book_append_sheet(wb, wsHub, "Cost Hub Summary")
+    const wsLogs = XLSX.utils.json_to_sheet(logRows)
+    wsLogs["!cols"] = [
+      { wch: 14 },
+      { wch: 11 },
+      { wch: 28 },
+      { wch: 20 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 38 },
+      { wch: 22 },
+      { wch: 14 },
+      { wch: 12 },
+      { wch: 16 },
+      { wch: 30 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsLogs, "Stock-In Log")
 
-    // Sheet 2: Category / Group Summary
-    const catRows = (data.categorySummary || []).map((c: any) => ({
-      "Category / Group": c.category,
-      "Entries": c.entriesCount,
-      "Unique Products": c.uniqueProducts,
-      "Total Qty": round2(c.totalQty),
-      "Total Value (INR)": round2(c.totalValue),
-      "Cost Hub Breakdown": c.hubBreakdown,
-    }))
-    if (catRows.length > 0) {
-      catRows.push({
-        "Category / Group": "GRAND TOTAL",
-        "Entries": catRows.reduce((s: number, r: any) => s + r["Entries"], 0),
-        "Unique Products": catRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
-        "Total Qty": round2(catRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
-        "Total Value (INR)": round2(catRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
-        "Cost Hub Breakdown": "",
-      })
-    } else {
-      catRows.push({
-        "Category / Group": "No records in selected range",
-        "Entries": 0,
-        "Unique Products": 0,
-        "Total Qty": 0,
-        "Total Value (INR)": 0,
-        "Cost Hub Breakdown": "",
-      })
-    }
-    const wsCat = XLSX.utils.json_to_sheet(catRows)
-    wsCat["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 46 }]
-    XLSX.utils.book_append_sheet(wb, wsCat, "Category Summary")
-
-    // Sheet 3: Product & Cost Hub Summary
+    // Sheet 2: Product & Cost Hub Summary
     const prodRows = (data.productHubSummary || []).map((p: any) => ({
       "Product Name": p.itemName,
       "Category / Group": p.category,
@@ -208,75 +217,72 @@ export function ExportStockInButton() {
     ]
     XLSX.utils.book_append_sheet(wb, wsProd, "Product Summary")
 
-    // Sheet 4: Detailed Date-wise Stock-In Log
-    const logRows = (data.logs || []).map((log: any) => {
-      const dt = new Date(log.createdAt)
-      const dateStr = dt.toLocaleDateString("en-IN", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
+    // Sheet 3: Category / Group Summary (with Products Stocked In)
+    const catRows = (data.categorySummary || []).map((c: any) => ({
+      "Category / Group": c.category,
+      "Entries": c.entriesCount,
+      "Unique Products": c.uniqueProducts,
+      "Total Qty": round2(c.totalQty),
+      "Total Value (INR)": round2(c.totalValue),
+      "Cost Hub Breakdown": c.hubBreakdown,
+      "Products Stocked In": c.productsList || "",
+    }))
+    if (catRows.length > 0) {
+      catRows.push({
+        "Category / Group": "GRAND TOTAL",
+        "Entries": catRows.reduce((s: number, r: any) => s + r["Entries"], 0),
+        "Unique Products": catRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
+        "Total Qty": round2(catRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
+        "Total Value (INR)": round2(catRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
+        "Cost Hub Breakdown": "",
+        "Products Stocked In": "",
       })
-      const timeStr = dt.toLocaleTimeString("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      })
-
-      return {
-        "Date": dateStr,
-        "Time": timeStr,
-        "Type": log.type,
-        "Product Name": log.itemName,
-        "Category / Group": log.category,
-        "Qty": round2(log.quantity),
-        "Unit": log.unit,
-        "Buy Rate (INR)": round2(log.rate),
-        "Total Value (INR)": round2(log.value),
-        "Cost Hub(s) / Center": log.costHubText || "Unassigned",
-        "Vendor": log.vendorName || "-",
-        "Bill #": log.billNo || "-",
-        "Logged By": log.userName || "System",
-        "Notes": log.notes || "",
-      }
-    })
-    if (logRows.length === 0) {
-      logRows.push({
-        "Date": "-",
-        "Time": "-",
-        "Type": "-",
-        "Product Name": "No records in selected range",
-        "Category / Group": "-",
-        "Qty": 0,
-        "Unit": "-",
-        "Buy Rate (INR)": 0,
+    } else {
+      catRows.push({
+        "Category / Group": "No records in selected range",
+        "Entries": 0,
+        "Unique Products": 0,
+        "Total Qty": 0,
         "Total Value (INR)": 0,
-        "Cost Hub(s) / Center": "-",
-        "Vendor": "-",
-        "Bill #": "-",
-        "Logged By": "-",
-        "Notes": "",
+        "Cost Hub Breakdown": "",
+        "Products Stocked In": "",
       })
     }
-    const wsLogs = XLSX.utils.json_to_sheet(logRows)
-    wsLogs["!cols"] = [
-      { wch: 14 },
-      { wch: 11 },
-      { wch: 12 },
-      { wch: 28 },
-      { wch: 20 },
-      { wch: 10 },
-      { wch: 10 },
-      { wch: 14 },
-      { wch: 16 },
-      { wch: 38 },
-      { wch: 22 },
-      { wch: 14 },
-      { wch: 16 },
-      { wch: 30 },
-    ]
-    XLSX.utils.book_append_sheet(wb, wsLogs, "Stock-In Log")
+    const wsCat = XLSX.utils.json_to_sheet(catRows)
+    wsCat["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 40 }, { wch: 60 }]
+    XLSX.utils.book_append_sheet(wb, wsCat, "Category Summary")
+
+    // Sheet 4: Cost Hub Summary (with Products Stocked In)
+    const hubRows = (data.costHubSummary || []).map((h: any) => ({
+      "Cost Hub / Center": h.costHub,
+      "Entries": h.entriesCount,
+      "Unique Products": h.uniqueProducts,
+      "Total Qty": round2(h.totalQty),
+      "Total Value (INR)": round2(h.totalValue),
+      "Products Stocked In": h.productsList || "",
+    }))
+    if (hubRows.length > 0) {
+      hubRows.push({
+        "Cost Hub / Center": "GRAND TOTAL",
+        "Entries": hubRows.reduce((s: number, r: any) => s + r["Entries"], 0),
+        "Unique Products": hubRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
+        "Total Qty": round2(hubRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
+        "Total Value (INR)": round2(hubRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
+        "Products Stocked In": "",
+      })
+    } else {
+      hubRows.push({
+        "Cost Hub / Center": "No records in selected range",
+        "Entries": 0,
+        "Unique Products": 0,
+        "Total Qty": 0,
+        "Total Value (INR)": 0,
+        "Products Stocked In": "",
+      })
+    }
+    const wsHub = XLSX.utils.json_to_sheet(hubRows)
+    wsHub["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 60 }]
+    XLSX.utils.book_append_sheet(wb, wsHub, "Cost Hub Summary")
 
     XLSX.writeFile(wb, `stock-in-report_${start}_to_${end}.xlsx`)
   }

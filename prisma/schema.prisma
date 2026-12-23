@@ -52,14 +52,17 @@ model Vendor {
 }
 
 model VendorPayment {
-  id        String   @id @default(cuid())
-  vendorId  String
-  amount    Float
-  notes     String?
-  paidBy    String
-  createdAt DateTime @default(now())
-  User      User     @relation(fields: [paidBy], references: [id])
-  Vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  id          String   @id @default(cuid())
+  vendorId    String
+  amount      Float
+  paymentMode String   @default("CASH")
+  cashAmount  Float    @default(0)
+  upiAmount   Float    @default(0)
+  notes       String?
+  paidBy      String
+  createdAt   DateTime @default(now())
+  User        User     @relation(fields: [paidBy], references: [id])
+  Vendor      Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
   @@index([vendorId])
 }
 

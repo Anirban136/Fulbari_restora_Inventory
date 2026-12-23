@@ -61,7 +61,10 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
     user: string,
     notes?: string,
     billNo?: string,
-    isManualBill?: boolean
+    isManualBill?: boolean,
+    paymentMode?: string,
+    cashAmount?: number,
+    upiAmount?: number
   }
 
   const timeline: TimelineEntry[] = []
@@ -144,6 +147,9 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
       debit: 0,
       credit: payment.amount,
       user: payment.User.name,
+      paymentMode: payment.paymentMode,
+      cashAmount: payment.cashAmount,
+      upiAmount: payment.upiAmount,
     })
   }
 
@@ -160,6 +166,8 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
   // Calculate stats
   const totalPurchased = ledger.reduce((sum, e) => sum + (e.type === 'PURCHASE' ? e.debit : 0), 0)
   const totalPaid = ledger.reduce((sum, e) => sum + (e.type === 'PAYMENT' ? e.credit : 0), 0)
+  const totalCashPaid = ledger.reduce((sum, e) => sum + (e.type === 'PAYMENT' ? (e.cashAmount || 0) : 0), 0)
+  const totalUpiPaid = ledger.reduce((sum, e) => sum + (e.type === 'PAYMENT' ? (e.upiAmount || 0) : 0), 0)
   const totalWaste = ledger.reduce((sum, e) => sum + (e.type === 'WASTE' ? e.credit : 0), 0)
   const balanceDue = totalPurchased - totalPaid - totalWaste
   const totalTransactions = ledger.length
@@ -255,6 +263,9 @@ export default async function VendorDetailPage({ params }: { params: Promise<{ v
             <p className="text-xs font-semibold text-white/90">Total Paid</p>
             <p className="text-xl font-bold text-white tabular-nums mt-0.5">
               ₹{totalPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
+            </p>
+            <p className="text-[10px] font-medium text-white/85 mt-0.5 tabular-nums">
+              Cash: ₹{totalCashPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })} · UPI: ₹{totalUpiPaid.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
             </p>
           </div>
         </div>
