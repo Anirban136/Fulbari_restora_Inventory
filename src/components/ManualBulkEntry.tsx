@@ -44,6 +44,7 @@ interface ManualRow {
   isNew: boolean
   isNewVendor: boolean
   autoDispatchOutletId: string | null
+  costHubId: string | null
 }
 
 interface ImportResult {
@@ -215,6 +216,7 @@ export function ManualBulkEntry({
       isNew: true,
       isNewVendor: false,
       autoDispatchOutletId: null,
+      costHubId: null,
     }])
   }
 
@@ -365,6 +367,7 @@ export function ManualBulkEntry({
                  <th className="p-4 w-[280px]">Product & Category</th>
                  <th className="p-4 w-[220px]">Quantity & Unit</th>
                  <th className="p-4 w-[240px]">Cost & Sell Price (₹)</th>
+                 <th className="p-4 w-[200px]">Cost Hub (Outlet)</th>
                  <th className="p-4 w-[280px]">Vendor, Dispatch & Notes</th>
                  <th className="p-4 text-right w-16 sticky right-0 bg-muted/30 z-10 backdrop-blur-md">Act</th>
                </tr>
@@ -460,6 +463,33 @@ export function ManualBulkEntry({
                              className="h-8 bg-transparent border-transparent hover:border-border/50 text-foreground text-xs font-bold shadow-none flex-1"
                            />
                         </div>
+                     </td>
+
+                     {/* Cost Hub Selection per Product */}
+                     <td className="p-4 space-y-2 align-top">
+                        <div className="relative group/select w-full">
+                          <select
+                            value={row.costHubId || ""}
+                            onChange={(e) => updateRow(row.id, "costHubId", e.target.value === "" ? null : e.target.value)}
+                            className={cn(
+                              "h-10 w-full rounded-lg border text-xs font-bold outline-none px-3 appearance-none shadow-none focus:ring-2 focus:ring-violet-500/30",
+                              row.costHubId
+                                ? "border-violet-400 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-200"
+                                : "border-border/60 bg-background text-muted-foreground"
+                            )}
+                          >
+                            <option value="">Unassigned (General)</option>
+                            {outlets.map(o => (
+                              <option key={o.id} value={o.id}>{o.name}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+                        </div>
+                        {row.costHubId && Number(row.addStock) > 0 && Number(row.costPerUnit) > 0 && (
+                          <p className="text-[11px] font-bold text-violet-600 dark:text-violet-300">
+                            ₹{(Number(row.addStock) * Number(row.costPerUnit)).toLocaleString("en-IN", { maximumFractionDigits: 2 })} → Cost Hub
+                          </p>
+                        )}
                      </td>
 
                      {/* Vendor, Dispatch & Notes */}
@@ -678,13 +708,20 @@ export function ManualBulkEntry({
                   
                   <div className="grid grid-cols-2 gap-4">
                      <div className="space-y-2">
-                        <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Bill No. / Invoice #</label>
-                        <Input 
-                          placeholder="e.g. INV-102"
-                          value={row.billNo}
-                          onChange={(e) => updateRow(row.id, "billNo", e.target.value)}
-                          className="h-10 bg-background border-border/50 text-foreground font-bold text-sm shadow-sm"
-                        />
+                        <label className="text-[9px] font-black uppercase tracking-widest text-violet-600 dark:text-violet-400 ml-1">Cost Hub (Outlet)</label>
+                        <div className="relative w-full">
+                          <select
+                            value={row.costHubId || ""}
+                            onChange={(e) => updateRow(row.id, "costHubId", e.target.value === "" ? null : e.target.value)}
+                            className="h-10 w-full rounded-xl border border-violet-300 dark:border-violet-500/30 bg-violet-50/50 dark:bg-violet-500/10 text-xs font-bold text-foreground outline-none px-2 appearance-none shadow-sm"
+                          >
+                            <option value="">Unassigned</option>
+                            {outlets.map(o => (
+                              <option key={o.id} value={o.id}>{o.name}</option>
+                            ))}
+                          </select>
+                          <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+                        </div>
                      </div>
                      <div className="space-y-2">
                         <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Notes</label>
@@ -695,6 +732,15 @@ export function ManualBulkEntry({
                           className="h-10 bg-background border-border/50 text-foreground text-sm shadow-sm"
                         />
                      </div>
+                  </div>
+                  <div className="space-y-2">
+                     <label className="text-[9px] font-black uppercase tracking-widest text-muted-foreground ml-1">Bill No. / Invoice #</label>
+                     <Input 
+                       placeholder="e.g. INV-102"
+                       value={row.billNo}
+                       onChange={(e) => updateRow(row.id, "billNo", e.target.value)}
+                       className="h-10 bg-background border-border/50 text-foreground font-bold text-sm shadow-sm"
+                     />
                   </div>
                </div>
             </div>

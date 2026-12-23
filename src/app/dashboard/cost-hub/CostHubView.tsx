@@ -597,15 +597,19 @@ export function CostHubView({
                         </p>
                         {row.billNo && <p>Bill #{row.billNo}</p>}
                       </td>
-                      <td className="px-5 py-3.5 text-right text-foreground">
-                        {row.quantity.toLocaleString("en-IN", { maximumFractionDigits: 2 })}{" "}
-                        {row.itemUnit}
+                      <td className="px-5 py-3.5 text-right">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 text-xs font-semibold">
+                          {row.quantity.toLocaleString("en-IN", { maximumFractionDigits: 2 })}{" "}
+                          {row.itemUnit}
+                        </span>
                       </td>
-                      <td className="px-5 py-3.5 text-right text-muted-foreground">
+                      <td className="px-5 py-3.5 text-right text-amber-700 dark:text-amber-300 font-medium">
                         ₹{row.unitCost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
-                      <td className="px-5 py-3.5 text-right font-bold text-foreground">
-                        ₹{row.totalCost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      <td className="px-5 py-3.5 text-right">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-bold">
+                          ₹{row.totalCost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        </span>
                       </td>
                     </tr>
                   )

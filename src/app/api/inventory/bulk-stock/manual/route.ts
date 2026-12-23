@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { revalidatePath } from "next/cache"
 
 export const dynamic = "force-dynamic"
 
@@ -11,17 +12,32 @@ export async function POST(req: NextRequest) {
     
     const session = await getServerSession(authOptions)
     if (!session) {
-      return NextResponse.json({ error: "Authentication required. Please log in." }, { status: 401 })
+      revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
+    revalidatePath("/dashboard/vendors")
+
+    return NextResponse.json({ error: "Authentication required. Please log in." }, { status: 401 })
     }
     
     if (session.user.role !== "OWNER" && session.user.role !== "INV_MANAGER") {
-      return NextResponse.json({ error: "Insufficient permissions. Owner or Inventory Manager role required." }, { status: 403 })
+      revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
+    revalidatePath("/dashboard/vendors")
+
+    return NextResponse.json({ error: "Insufficient permissions. Owner or Inventory Manager role required." }, { status: 403 })
     }
 
     const { rows } = await req.json()
 
     if (!Array.isArray(rows) || rows.length === 0) {
-      return NextResponse.json({ error: "No data provided or invalid format" }, { status: 400 })
+      revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
+    revalidatePath("/dashboard/vendors")
+
+    return NextResponse.json({ error: "No data provided or invalid format" }, { status: 400 })
     }
 
     const results = []
@@ -134,9 +150,11 @@ export async function POST(req: NextRequest) {
 
         const totalCost = (unitCost || 0) * Math.abs(stockDifference)
         const finalQuantity = currentStock + stockDifference
+        const safeUnitCost = isNaN(unitCost) ? 0 : unitCost
+        const costHubId = typeof row.costHubId === "string" && row.costHubId.trim() ? row.costHubId.trim() : null
 
-        const transactionOps: any[] = [
-          prisma.inventoryLedger.create({
+        await prisma.$transaction(async (tx) => {
+          const ledger = await tx.inventoryLedger.create({
             data: {
               type: stockDifference >= 0 ? "STOCK_IN" : "ADJUSTMENT",
               itemId: item.id,
@@ -144,14 +162,27 @@ export async function POST(req: NextRequest) {
               vendorId: vendor?.id || null,
               billNo,
               userId: session.user.id,
-              notes: `[MANUAL-BULK] ${isAdjustment ? "TOTAL_UPDATE" : "ENTRY"}: Diff=${stockDifference > 0 ? "+" : ""}${stockDifference} ${unitType}. Cost=${isNaN(unitCost) ? 0 : unitCost.toFixed(4)}. ${notes}`,
+              notes: `[MANUAL-BULK] ${isAdjustment ? "TOTAL_UPDATE" : "ENTRY"}: Diff=${stockDifference > 0 ? "+" : ""}${stockDifference} ${unitType}. Cost=${safeUnitCost.toFixed(4)}. ${notes}`,
             }
           })
-        ]
 
-        if (row.autoDispatchOutletId && stockDifference > 0 && !isAdjustment) {
-          transactionOps.push(
-            prisma.inventoryLedger.create({
+          if (costHubId && stockDifference > 0) {
+            await tx.costHubAllocation.create({
+              data: {
+                ledgerId: ledger.id,
+                outletId: costHubId,
+                itemId: item.id,
+                userId: session.user.id,
+                quantity: Math.abs(stockDifference),
+                unitCost: safeUnitCost,
+                totalCost: Math.abs(stockDifference) * safeUnitCost,
+                notes: notes || null,
+              }
+            })
+          }
+
+          if (row.autoDispatchOutletId && stockDifference > 0 && !isAdjustment) {
+            await tx.inventoryLedger.create({
               data: {
                 type: "DISPATCH",
                 itemId: item.id,
@@ -160,13 +191,13 @@ export async function POST(req: NextRequest) {
                 userId: session.user.id,
                 notes: `[Auto-dispatched during bulk intake]`,
               }
-            }),
-            prisma.outletStock.upsert({
+            })
+            await tx.outletStock.upsert({
               where: { outletId_itemId: { outletId: row.autoDispatchOutletId, itemId: item.id } },
               update: { quantity: { increment: Math.abs(stockDifference) } },
               create: { outletId: row.autoDispatchOutletId, itemId: item.id, quantity: Math.abs(stockDifference) }
-            }),
-            prisma.item.update({
+            })
+            await tx.item.update({
               where: { id: item.id },
               data: {
                 costPerUnit: isNaN(unitCost) || unitCost === 0 ? undefined : unitCost,
@@ -174,10 +205,8 @@ export async function POST(req: NextRequest) {
                 piecesPerBox: piecesPerBox !== undefined && !isNaN(piecesPerBox) ? piecesPerBox : undefined,
               }
             })
-          )
-        } else {
-          transactionOps.push(
-            prisma.item.update({
+          } else {
+            await tx.item.update({
               where: { id: item.id },
               data: {
                 currentStock: finalQuantity,
@@ -186,10 +215,8 @@ export async function POST(req: NextRequest) {
                 piecesPerBox: piecesPerBox !== undefined && !isNaN(piecesPerBox) ? piecesPerBox : undefined,
               }
             })
-          )
-        }
-
-        await prisma.$transaction(transactionOps)
+          }
+        })
 
         results.push({
           rowNum,
@@ -207,6 +234,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
+    revalidatePath("/dashboard/vendors")
+
     return NextResponse.json({
       success: true,
       summary: {
@@ -220,6 +252,11 @@ export async function POST(req: NextRequest) {
 
   } catch (error) {
     console.error("Manual Import error:", error)
+    revalidatePath("/dashboard/inventory/stock-in")
+    revalidatePath("/dashboard/inventory")
+    revalidatePath("/dashboard/cost-hub")
+    revalidatePath("/dashboard/vendors")
+
     return NextResponse.json({ error: "Failed to process data" }, { status: 500 })
   }
 }

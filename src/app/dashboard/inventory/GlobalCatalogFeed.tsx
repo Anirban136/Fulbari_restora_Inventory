@@ -497,7 +497,12 @@ export function GlobalCatalogFeed({
                           </TableCell>
 
                           <TableCell>
-                            <span className="px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 text-xs font-medium">
+                            <span className={cn(
+                              "px-2.5 py-0.5 rounded-full text-xs font-semibold border",
+                              item.category === "Uncategorized" || !item.category
+                                ? "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-500/20 dark:text-slate-200 dark:border-slate-400/30"
+                                : "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/30"
+                            )}>
                               {item.category || "Uncategorized"}
                             </span>
                           </TableCell>
@@ -505,31 +510,29 @@ export function GlobalCatalogFeed({
                           <TableCell className="text-right font-semibold tabular-nums">
                             <span
                               className={cn(
+                                "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold",
                                 isCritical
-                                  ? "text-rose-600 dark:text-rose-400"
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
                                   : isLow
-                                    ? "text-amber-600 dark:text-amber-400"
-                                    : "text-emerald-600 dark:text-emerald-400"
+                                    ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                               )}
                             >
-                              {item.currentStock}
-                            </span>{" "}
-                            <span className="text-xs text-muted-foreground font-normal">
-                              {hasConversion ? "pcs" : item.unit}
+                              {item.currentStock} {hasConversion ? "pcs" : item.unit}
                             </span>
                           </TableCell>
 
                           <TableCell className="text-right text-xs tabular-nums">
-                            <span className="text-muted-foreground">
+                            <span className="text-amber-700 dark:text-amber-300 font-semibold">
                               ₹{item.costPerUnit?.toFixed(2) || "0.00"}
                             </span>
                             <span className="text-muted-foreground mx-1">/</span>
-                            <span className="font-semibold text-foreground">
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300">
                               ₹{item.sellPrice?.toFixed(2) || "0.00"}
                             </span>
                           </TableCell>
 
-                          <TableCell className="text-right font-semibold text-foreground tabular-nums">
+                          <TableCell className="text-right font-bold text-violet-700 dark:text-violet-300 tabular-nums">
                             ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                           </TableCell>
 

@@ -152,25 +152,34 @@
     @apply font-sans tracking-tight;
   }
 
-  /* Global Table Readability: Clear Colored Headers + Distinct Zebra Striping in Light & Dark Mode */
+  /* Global Table Readability: Rich Violet-Indigo Gradient Headers + Distinct Zebra Striping in Light & Dark Mode */
+  table thead tr {
+    background: linear-gradient(135deg, #6D28D9 0%, #4F46E5 100%) !important;
+  }
   table thead th {
-    background-color: #EDE8FA;
-    color: #3B2770;
-    border-bottom: 2px solid #D5CBEF;
+    background: transparent !important;
+    color: #FFFFFF !important;
+    border-bottom: 2px solid #4338CA !important;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .dark table thead tr {
+    background: linear-gradient(135deg, #4C1D95 0%, #3730A3 100%) !important;
   }
   .dark table thead th {
-    background-color: #322861;
-    color: #EDE9FE;
-    border-bottom: 2px solid #4C3E8A;
+    background: transparent !important;
+    color: #F5F3FF !important;
+    border-bottom: 2px solid #5B21B6 !important;
   }
   table tbody tr:nth-child(odd) {
     background-color: #FFFFFF;
   }
   table tbody tr:nth-child(even) {
-    background-color: #F4F0FC;
+    background-color: #F3EEFC;
   }
   table tbody tr:hover {
-    background-color: #EAE2FA !important;
+    background-color: #E7DFFB !important;
+    box-shadow: inset 4px 0 0 #7C3AED;
   }
   .dark table tbody tr:nth-child(odd) {
     background-color: #241D47;
@@ -180,6 +189,7 @@
   }
   .dark table tbody tr:hover {
     background-color: #3A2F70 !important;
+    box-shadow: inset 4px 0 0 #A78BFA;
   }
 }
 

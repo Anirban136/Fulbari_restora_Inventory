@@ -23,7 +23,7 @@ export function TableHeader({ className, ...props }: React.ComponentProps<"thead
     <thead
       data-slot="table-header"
       className={cn(
-        "sticky top-0 z-10 bg-[#EDE8FA] dark:bg-[#322861] border-b-2 border-[#D5CBEF] dark:border-[#4C3E8A]",
+        "sticky top-0 z-10 bg-gradient-to-r from-violet-700 to-indigo-600 text-white",
         className
       )}
       {...props}
@@ -75,7 +75,7 @@ export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 px-4 text-left align-middle text-xs font-bold uppercase tracking-wider whitespace-nowrap text-violet-950/75 dark:text-violet-200/85 [&:has([role=checkbox])]:pr-0",
+        "h-12 px-4 text-left align-middle text-xs font-bold uppercase tracking-wider whitespace-nowrap text-white [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

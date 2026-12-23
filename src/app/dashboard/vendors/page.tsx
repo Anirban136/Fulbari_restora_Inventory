@@ -258,21 +258,21 @@ export default async function VendorsPage() {
                       </span>
                     </TableCell>
 
-                    <TableCell className="px-5 py-4 text-right font-medium text-foreground">
+                    <TableCell className="px-5 py-4 text-right font-semibold text-indigo-700 dark:text-indigo-300">
                       ₹{vendor.totalOwed.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
                     </TableCell>
 
-                    <TableCell className="px-5 py-4 text-right text-emerald-600 dark:text-emerald-400 font-medium">
+                    <TableCell className="px-5 py-4 text-right text-emerald-600 dark:text-emerald-400 font-semibold">
                       ₹{vendor.totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
                     </TableCell>
 
                     <TableCell className="px-5 py-4 text-right">
                       <span
                         className={cn(
-                          "font-semibold",
+                          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold",
                           vendor.balanceDue > 0
-                            ? "text-rose-600 dark:text-rose-400"
-                            : "text-muted-foreground"
+                            ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                            : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                         )}
                       >
                         ₹{vendor.balanceDue.toLocaleString("en-IN", { minimumFractionDigits: 0 })}
