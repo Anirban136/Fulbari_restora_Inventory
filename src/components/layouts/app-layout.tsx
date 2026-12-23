@@ -132,7 +132,7 @@ export default function AppLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1440px] mx-auto overflow-x-hidden">
+        <main className="flex-1 p-3 sm:p-4 lg:p-5 w-full overflow-x-hidden">
           {children}
         </main>
       </div>

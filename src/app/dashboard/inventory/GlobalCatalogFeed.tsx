@@ -403,53 +403,39 @@ export function GlobalCatalogFeed({
                     <div
                       key={item.id}
                       className={cn(
-                        "rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all hover:shadow-md",
+                        "rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-all hover:brightness-105 shadow-sm",
                         isCritical
-                          ? "border-rose-200 dark:border-rose-500/30 bg-rose-50/40 dark:bg-rose-500/[0.05]"
+                          ? "aurora-kpi-rose"
                           : isLow
-                            ? "border-amber-200 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/[0.05]"
-                            : "border-emerald-200 dark:border-emerald-500/25 bg-emerald-50/35 dark:bg-emerald-500/[0.04]"
+                            ? "aurora-kpi-amber"
+                            : "aurora-kpi-emerald"
                       )}
                     >
                       <div className="flex justify-between items-start gap-2">
                         <div className="min-w-0">
                           <h3
-                            className="text-sm font-bold text-foreground truncate"
+                            className="text-base font-bold text-white truncate"
                             title={item.name}
                           >
                             {item.name}
                           </h3>
                           <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <span
-                              className={cn(
-                                "px-2 py-0.5 rounded-full border text-[10px] font-semibold",
-                                getCategoryBadgeClass(item.category || "Uncategorized")
-                              )}
-                            >
+                            <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-semibold">
                               {item.category || "Uncategorized"}
                             </span>
-                            <span
-                              className={cn(
-                                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
-                                isCritical
-                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200"
-                                  : isLow
-                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200"
-                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200"
-                              )}
-                            >
+                            <span className="px-2.5 py-0.5 rounded-full bg-black/20 text-white text-xs font-bold uppercase tracking-wider">
                               {isCritical ? "Out" : isLow ? "Low" : "In Stock"}
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-0.5 shrink-0">
+                        <div className="flex items-center gap-0.5 shrink-0 [&_button]:text-white/90 [&_button:hover]:text-white [&_button:hover]:bg-white/20">
                           <button
                             onClick={() => setHistoryItem(item)}
-                            className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-background/80"
+                            className="p-1.5 rounded-md transition-colors"
                             title="View change history"
                           >
-                            <History className="w-3.5 h-3.5" />
+                            <History className="w-4 h-4" />
                           </button>
                           <EditItemDialog
                             item={item}
@@ -460,10 +446,10 @@ export function GlobalCatalogFeed({
                           {(isOwner || isManager) && (
                             <button
                               onClick={() => setItemToDelete(item)}
-                              className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                              className="p-1.5 rounded-md transition-colors"
                               title="Delete item"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
@@ -471,58 +457,42 @@ export function GlobalCatalogFeed({
 
                       {/* Stock Progress Bar + Qty */}
                       <div className="space-y-1.5">
-                        <div className="h-2 w-full bg-slate-200/80 dark:bg-white/10 rounded-full overflow-hidden">
+                        <div className="h-2 w-full bg-black/20 rounded-full overflow-hidden">
                           <div
-                            className={cn(
-                              "h-full rounded-full transition-all",
-                              isCritical
-                                ? "bg-rose-500"
-                                : isLow
-                                  ? "bg-amber-500"
-                                  : "bg-emerald-500"
-                            )}
+                            className="h-full rounded-full bg-white transition-all"
                             style={{ width: `${isCritical ? 0 : progress}%` }}
                           />
                         </div>
                         <div className="flex items-center justify-between text-xs pt-0.5">
-                          <span className="text-[11px] text-muted-foreground font-medium">
+                          <span className="text-xs text-white/85 font-medium">
                             Min: {item.minStock || 0} {item.unit}
                           </span>
-                          <span
-                            className={cn(
-                              "px-2 py-0.5 rounded-md font-bold tabular-nums",
-                              isCritical
-                                ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-                                : isLow
-                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200"
-                                  : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                            )}
-                          >
+                          <span className="px-2.5 py-0.5 rounded-lg bg-white/20 text-white text-sm font-bold tabular-nums">
                             {item.currentStock} {hasConversion ? "pcs" : item.unit}
                           </span>
                         </div>
                       </div>
 
                       {/* Pricing & Value Footer */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border/70 text-xs tabular-nums">
+                      <div className="flex items-center justify-between pt-2 border-t border-white/20 text-xs tabular-nums text-white/95">
                         <div>
-                          <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                          <span className="font-semibold">
                             Buy ₹{item.costPerUnit?.toFixed(0) || "0"}
                           </span>
-                          <span className="text-muted-foreground mx-1">·</span>
-                          <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                          <span className="mx-1 opacity-75">·</span>
+                          <span className="font-semibold">
                             Sell ₹{item.sellPrice?.toFixed(0) || "0"}
                           </span>
                         </div>
-                        <span className="font-bold text-violet-700 dark:text-violet-300">
+                        <span className="font-bold text-sm text-white">
                           Val ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                         </span>
                       </div>
 
                       {lastLog && (
-                        <p className="text-[11px] text-muted-foreground truncate pt-1 border-t border-border/50">
+                        <p className="text-xs text-white/80 truncate pt-1 border-t border-white/15">
                           {lastLog.User?.name || "System"} ·{" "}
-                          <span className="font-semibold">
+                          <span className="font-semibold text-white">
                             {getActionBadge(lastLog.type).label}
                           </span>
                         </p>
