@@ -86,6 +86,11 @@ export async function GET(req: NextRequest) {
         User: { select: { name: true } },
         Vendor: { select: { name: true } },
         Outlet: { select: { name: true } },
+        CostHubAllocations: {
+          include: {
+            Outlet: { select: { id: true, name: true, type: true } },
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     })
@@ -119,45 +124,193 @@ export async function GET(req: NextRequest) {
       const lastActivityDate = lastLedger ? new Date(lastLedger.createdAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) : "N/A"
       const lastActivityType = lastLedger ? lastLedger.type : "N/A"
 
+      const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
       return {
         id: item.id,
         name: item.name,
         category: item.category || "Uncategorized",
         unit: item.unit || "pieces",
-        currentStock: item.currentStock || 0,
-        qtyStockedIn: totalStockInQty,
-        valueStockedIn: totalStockInValue,
-        qtyDispatched: totalDispatchQty,
-        qtyWasted: totalWasteQty,
-        qtyConsumed: totalConsumptionQty,
-        qtyReversed: totalReversalQty,
-        qtyAdjusted: totalAdjustmentQty,
+        currentStock: round2(item.currentStock || 0),
+        qtyStockedIn: round2(totalStockInQty),
+        valueStockedIn: round2(totalStockInValue),
+        qtyDispatched: round2(totalDispatchQty),
+        qtyWasted: round2(totalWasteQty),
+        qtyConsumed: round2(totalConsumptionQty),
+        qtyReversed: round2(totalReversalQty),
+        qtyAdjusted: round2(totalAdjustmentQty),
         lastActivityDate,
         lastActivityType,
       }
     })
 
-    // 5. Process data for Detailed Logs
+    const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
+    // 5. Build Cost Hub, Category/Group, and Product-Hub Summaries
+    const hubMap = new Map<
+      string,
+      { costHub: string; entriesCount: number; itemIds: Set<string>; totalQty: number; totalValue: number }
+    >()
+    const categoryMap = new Map<
+      string,
+      {
+        category: string
+        entriesCount: number
+        itemIds: Set<string>
+        totalQty: number
+        totalValue: number
+        hubTotals: Map<string, number>
+      }
+    >()
+    const productHubMap = new Map<
+      string,
+      {
+        itemName: string
+        category: string
+        costHub: string
+        unit: string
+        entriesCount: number
+        totalQty: number
+        totalValue: number
+        lastDate: Date
+      }
+    >()
+
+    const addHubAgg = (hubName: string, itemId: string, itemName: string, category: string, unit: string, qty: number, val: number, createdAt: Date) => {
+      if (!hubMap.has(hubName)) {
+        hubMap.set(hubName, { costHub: hubName, entriesCount: 0, itemIds: new Set(), totalQty: 0, totalValue: 0 })
+      }
+      const h = hubMap.get(hubName)!
+      h.entriesCount += 1
+      h.itemIds.add(itemId)
+      h.totalQty += qty
+      h.totalValue += val
+
+      if (!categoryMap.has(category)) {
+        categoryMap.set(category, {
+          category,
+          entriesCount: 0,
+          itemIds: new Set(),
+          totalQty: 0,
+          totalValue: 0,
+          hubTotals: new Map(),
+        })
+      }
+      const c = categoryMap.get(category)!
+      c.entriesCount += 1
+      c.itemIds.add(itemId)
+      c.totalQty += qty
+      c.totalValue += val
+      c.hubTotals.set(hubName, (c.hubTotals.get(hubName) || 0) + val)
+
+      const phKey = `${itemId}::${hubName}`
+      if (!productHubMap.has(phKey)) {
+        productHubMap.set(phKey, {
+          itemName,
+          category,
+          costHub: hubName,
+          unit,
+          entriesCount: 0,
+          totalQty: 0,
+          totalValue: 0,
+          lastDate: createdAt,
+        })
+      }
+      const ph = productHubMap.get(phKey)!
+      ph.entriesCount += 1
+      ph.totalQty += qty
+      ph.totalValue += val
+      if (createdAt > ph.lastDate) ph.lastDate = createdAt
+    }
+
+    // 6. Process data for Detailed Logs
     const detailedRows = ledgerEntries.map((l) => {
       const unitCost = extractUnitCost(l.notes, l.Item.costPerUnit)
       const totalCost = l.quantity * unitCost
+      const category = l.Item.category || "Uncategorized"
+      const unit = l.Item.unit || "pieces"
+
+      const allocs = l.CostHubAllocations || []
+      const costHubs = allocs.map((a) => ({
+        hubName: a.Outlet?.name || "Unknown Hub",
+        quantity: round2(a.quantity),
+        unitCost: round2(a.unitCost),
+        totalCost: round2(a.totalCost),
+      }))
+
+      if (costHubs.length > 0) {
+        for (const a of costHubs) {
+          addHubAgg(a.hubName, l.itemId, l.Item.name, category, unit, a.quantity, a.totalCost, l.createdAt)
+        }
+      } else {
+        const fallbackHub = l.Outlet?.name || "Unassigned"
+        addHubAgg(fallbackHub, l.itemId, l.Item.name, category, unit, l.quantity, totalCost, l.createdAt)
+      }
+
+      const costHubText =
+        costHubs.length > 0
+          ? costHubs.map((a) => `${a.hubName}: ${a.quantity} ${unit} (₹${a.totalCost})`).join(" | ")
+          : l.Outlet?.name || "Unassigned"
+
+      const cleanNotes = (l.notes || "").replace(/\[UnitCost=[\d.]+\]\s*/g, "").trim()
 
       return {
         id: l.id,
         createdAt: l.createdAt,
         itemName: l.Item.name,
-        category: l.Item.category || "Uncategorized",
+        category,
         type: l.type,
-        quantity: l.quantity,
-        unit: l.Item.unit || "pieces",
-        rate: unitCost,
-        value: totalCost,
+        quantity: round2(l.quantity),
+        unit,
+        rate: round2(unitCost),
+        value: round2(totalCost),
         outletName: l.Outlet?.name || null,
         vendorName: l.Vendor?.name || null,
+        billNo: l.billNo || null,
         userName: l.User.name || "System",
-        notes: l.notes || "",
+        costHubs,
+        costHubText,
+        notes: cleanNotes,
       }
     })
+
+    const costHubSummary = Array.from(hubMap.values())
+      .map((h) => ({
+        costHub: h.costHub,
+        entriesCount: h.entriesCount,
+        uniqueProducts: h.itemIds.size,
+        totalQty: round2(h.totalQty),
+        totalValue: round2(h.totalValue),
+      }))
+      .sort((a, b) => b.totalValue - a.totalValue)
+
+    const categorySummary = Array.from(categoryMap.values())
+      .map((c) => ({
+        category: c.category,
+        entriesCount: c.entriesCount,
+        uniqueProducts: c.itemIds.size,
+        totalQty: round2(c.totalQty),
+        totalValue: round2(c.totalValue),
+        hubBreakdown: Array.from(c.hubTotals.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([hub, val]) => `${hub}: ₹${round2(val).toLocaleString("en-IN")}`)
+          .join(" | "),
+      }))
+      .sort((a, b) => b.totalValue - a.totalValue)
+
+    const productHubSummary = Array.from(productHubMap.values())
+      .map((ph) => ({
+        itemName: ph.itemName,
+        category: ph.category,
+        costHub: ph.costHub,
+        unit: ph.unit,
+        entriesCount: ph.entriesCount,
+        totalQty: round2(ph.totalQty),
+        avgRate: ph.totalQty > 0 ? round2(ph.totalValue / ph.totalQty) : 0,
+        totalValue: round2(ph.totalValue),
+        lastDate: ph.lastDate,
+      }))
+      .sort((a, b) => b.totalValue - a.totalValue)
 
     return NextResponse.json({
       range: {
@@ -165,6 +318,9 @@ export async function GET(req: NextRequest) {
         to: hasEnd ? endParam : "All Time",
       },
       types: allowedTypes,
+      costHubSummary,
+      categorySummary,
+      productHubSummary,
       summary: summaryRows,
       logs: detailedRows,
     })

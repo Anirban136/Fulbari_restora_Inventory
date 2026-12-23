@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from "react"
+import * as XLSX from "xlsx"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { FileText, Loader2, Calendar, X, ClipboardList, FileSpreadsheet } from "lucide-react"
+import { Loader2, X, ClipboardList, FileSpreadsheet, Download } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -15,35 +16,27 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { toast } from "sonner"
-import { generateInventoryReportPDF } from "@/lib/report-generator"
 
 export function ExportStockInButton() {
   const [open, setOpen] = useState(false)
-  const [loadingPdf, setLoadingPdf] = useState(false)
+  const [loadingExcel, setLoadingExcel] = useState(false)
   const [loadingCsv, setLoadingCsv] = useState(false)
 
-  // Default date calculations
-  const getThirtyDaysAgo = () => {
-    const d = new Date()
-    d.setDate(d.getDate() - 30)
-    return d.toISOString().split("T")[0]
-  }
+  // Default to last 30 days
+  const today = new Date().toISOString().split("T")[0]
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0]
 
-  const getToday = () => {
-    return new Date().toISOString().split("T")[0]
-  }
+  const [startDate, setStartDate] = useState(thirtyDaysAgo)
+  const [endDate, setEndDate] = useState(today)
 
-  const [startDate, setStartDate] = useState(getThirtyDaysAgo())
-  const [endDate, setEndDate] = useState(getToday())
-  
-  // Transaction type filter states
+  // Default to STOCK_IN only so the report is clean and focused on stocked-in products & cost hubs
   const [types, setTypes] = useState({
     STOCK_IN: true,
-    DISPATCH: true,
-    WASTE: true,
-    ADJUSTMENT: true,
-    CONSUMPTION: true,
-    REVERSAL: true,
+    DISPATCH: false,
+    WASTE: false,
+    ADJUSTMENT: false,
+    CONSUMPTION: false,
+    REVERSAL: false,
   })
 
   const toggleType = (key: keyof typeof types) => {
@@ -53,20 +46,19 @@ export function ExportStockInButton() {
     }))
   }
 
-  const handleExport = async (e: React.FormEvent, format: "PDF" | "CSV") => {
+  const handleExport = async (e: React.FormEvent, format: "EXCEL" | "CSV") => {
     e.preventDefault()
 
-    // Extract active transaction types
     const activeTypes = Object.entries(types)
-      .filter(([_, active]) => active)
+      .filter(([, active]) => active)
       .map(([type]) => type)
 
     if (activeTypes.length === 0) {
-      toast.error("Please select at least one transaction type to export.")
+      toast.error("Please select at least one activity type to export.")
       return
     }
 
-    if (format === "PDF") setLoadingPdf(true)
+    if (format === "EXCEL") setLoadingExcel(true)
     else setLoadingCsv(true)
 
     try {
@@ -82,56 +74,236 @@ export function ExportStockInButton() {
       }
 
       const data = await response.json()
-      
-      if (format === "PDF") {
-        await generateInventoryReportPDF(data, startDate || "All-Time", endDate || "All-Time")
-        toast.success("PDF ledger report downloaded successfully!", {
-          icon: <FileText className="w-5 h-5 text-emerald-500" />,
+
+      if (format === "EXCEL") {
+        generateExcel(data, startDate || "All-Time", endDate || "All-Time")
+        toast.success("Excel Stock-In report downloaded!", {
+          icon: <FileSpreadsheet className="w-5 h-5 text-emerald-500" />,
         })
       } else {
         generateCSV(data, startDate, endDate)
-        toast.success("CSV report downloaded successfully!", {
+        toast.success("CSV report downloaded!", {
           icon: <FileSpreadsheet className="w-5 h-5 text-emerald-500" />,
         })
       }
-      
+
       setOpen(false)
     } catch (error) {
-      console.error("Export Ledger Error:", error)
-      toast.error(error instanceof Error ? error.message : "Failed to export PDF ledger report.")
+      console.error("Export Stock-In Error:", error)
+      toast.error(error instanceof Error ? error.message : "Failed to export Stock-In report.")
     } finally {
-      setLoadingPdf(false)
+      setLoadingExcel(false)
       setLoadingCsv(false)
     }
   }
 
-  const generateCSV = (data: any, start: string, end: string) => {
-    let csv = "Inventory Ledger Report\\n"
-    csv += `Date Range: ${start || "All-Time"} to ${end || "All-Time"}\\n\\n`
-    
-    // Summary Section
-    csv += "--- SUMMARY BY ITEM ---\\n"
-    csv += "Item Name,Category,Current Stock,Unit,Stock In Qty,Value In (INR),Dispatch Qty,Waste Qty,Consumed Qty,Adjusted Qty,Last Activity\\n"
-    
-    data.summary.forEach((row: any) => {
-      if (row.qtyStockedIn > 0 || row.qtyDispatched > 0 || row.qtyWasted > 0 || row.qtyConsumed > 0 || row.qtyAdjusted > 0) {
-        csv += `"${row.name}","${row.category}",${row.currentStock},${row.unit},${row.qtyStockedIn},${row.valueStockedIn.toFixed(2)},${row.qtyDispatched},${row.qtyWasted},${row.qtyConsumed},${row.qtyAdjusted},"${row.lastActivityDate}"\\n`
+  const generateExcel = (data: any, start: string, end: string) => {
+    const wb = XLSX.utils.book_new()
+    const round2 = (n: number) => Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100
+
+    // Sheet 1: Cost Hub Summary
+    const hubRows = (data.costHubSummary || []).map((h: any) => ({
+      "Cost Hub / Center": h.costHub,
+      "Entries": h.entriesCount,
+      "Unique Products": h.uniqueProducts,
+      "Total Qty": round2(h.totalQty),
+      "Total Value (INR)": round2(h.totalValue),
+    }))
+    if (hubRows.length > 0) {
+      hubRows.push({
+        "Cost Hub / Center": "GRAND TOTAL",
+        "Entries": hubRows.reduce((s: number, r: any) => s + r["Entries"], 0),
+        "Unique Products": hubRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
+        "Total Qty": round2(hubRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
+        "Total Value (INR)": round2(hubRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
+      })
+    } else {
+      hubRows.push({
+        "Cost Hub / Center": "No records in selected range",
+        "Entries": 0,
+        "Unique Products": 0,
+        "Total Qty": 0,
+        "Total Value (INR)": 0,
+      })
+    }
+    const wsHub = XLSX.utils.json_to_sheet(hubRows)
+    wsHub["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }]
+    XLSX.utils.book_append_sheet(wb, wsHub, "Cost Hub Summary")
+
+    // Sheet 2: Category / Group Summary
+    const catRows = (data.categorySummary || []).map((c: any) => ({
+      "Category / Group": c.category,
+      "Entries": c.entriesCount,
+      "Unique Products": c.uniqueProducts,
+      "Total Qty": round2(c.totalQty),
+      "Total Value (INR)": round2(c.totalValue),
+      "Cost Hub Breakdown": c.hubBreakdown,
+    }))
+    if (catRows.length > 0) {
+      catRows.push({
+        "Category / Group": "GRAND TOTAL",
+        "Entries": catRows.reduce((s: number, r: any) => s + r["Entries"], 0),
+        "Unique Products": catRows.reduce((s: number, r: any) => s + r["Unique Products"], 0),
+        "Total Qty": round2(catRows.reduce((s: number, r: any) => s + r["Total Qty"], 0)),
+        "Total Value (INR)": round2(catRows.reduce((s: number, r: any) => s + r["Total Value (INR)"], 0)),
+        "Cost Hub Breakdown": "",
+      })
+    } else {
+      catRows.push({
+        "Category / Group": "No records in selected range",
+        "Entries": 0,
+        "Unique Products": 0,
+        "Total Qty": 0,
+        "Total Value (INR)": 0,
+        "Cost Hub Breakdown": "",
+      })
+    }
+    const wsCat = XLSX.utils.json_to_sheet(catRows)
+    wsCat["!cols"] = [{ wch: 24 }, { wch: 10 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 46 }]
+    XLSX.utils.book_append_sheet(wb, wsCat, "Category Summary")
+
+    // Sheet 3: Product & Cost Hub Summary
+    const prodRows = (data.productHubSummary || []).map((p: any) => ({
+      "Product Name": p.itemName,
+      "Category / Group": p.category,
+      "Cost Hub / Center": p.costHub,
+      "Entries": p.entriesCount,
+      "Total Qty": round2(p.totalQty),
+      "Unit": p.unit,
+      "Avg Rate (INR)": round2(p.avgRate),
+      "Total Value (INR)": round2(p.totalValue),
+      "Last Stocked In": p.lastDate
+        ? new Date(p.lastDate).toLocaleDateString("en-IN", {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "",
+    }))
+    if (prodRows.length === 0) {
+      prodRows.push({
+        "Product Name": "No records in selected range",
+        "Category / Group": "",
+        "Cost Hub / Center": "",
+        "Entries": 0,
+        "Total Qty": 0,
+        "Unit": "",
+        "Avg Rate (INR)": 0,
+        "Total Value (INR)": 0,
+        "Last Stocked In": "",
+      })
+    }
+    const wsProd = XLSX.utils.json_to_sheet(prodRows)
+    wsProd["!cols"] = [
+      { wch: 28 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 10 },
+      { wch: 12 },
+      { wch: 10 },
+      { wch: 14 },
+      { wch: 18 },
+      { wch: 16 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsProd, "Product Summary")
+
+    // Sheet 4: Detailed Date-wise Stock-In Log
+    const logRows = (data.logs || []).map((log: any) => {
+      const dt = new Date(log.createdAt)
+      const dateStr = dt.toLocaleDateString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+      const timeStr = dt.toLocaleTimeString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+      })
+
+      return {
+        "Date": dateStr,
+        "Time": timeStr,
+        "Type": log.type,
+        "Product Name": log.itemName,
+        "Category / Group": log.category,
+        "Qty": round2(log.quantity),
+        "Unit": log.unit,
+        "Buy Rate (INR)": round2(log.rate),
+        "Total Value (INR)": round2(log.value),
+        "Cost Hub(s) / Center": log.costHubText || "Unassigned",
+        "Vendor": log.vendorName || "-",
+        "Bill #": log.billNo || "-",
+        "Logged By": log.userName || "System",
+        "Notes": log.notes || "",
       }
     })
-    
-    csv += "\\n--- DETAILED TRANSACTION LOG ---\\n"
-    csv += "Date & Time,Item,Category,Type,Quantity,Unit,Unit Rate (INR),Total Value (INR),Outlet,Vendor,User,Notes\\n"
-    
-    data.logs.forEach((log: any) => {
-      const dt = new Date(log.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }).replace(/,/g, "")
-      csv += `"${dt}","${log.itemName}","${log.category}","${log.type}",${log.quantity},"${log.unit}",${log.rate.toFixed(2)},${log.value.toFixed(2)},"${log.outletName || ""}","${log.vendorName || ""}","${log.userName}","${log.notes.replace(/"/g, '""')}"\\n`
+    if (logRows.length === 0) {
+      logRows.push({
+        "Date": "-",
+        "Time": "-",
+        "Type": "-",
+        "Product Name": "No records in selected range",
+        "Category / Group": "-",
+        "Qty": 0,
+        "Unit": "-",
+        "Buy Rate (INR)": 0,
+        "Total Value (INR)": 0,
+        "Cost Hub(s) / Center": "-",
+        "Vendor": "-",
+        "Bill #": "-",
+        "Logged By": "-",
+        "Notes": "",
+      })
+    }
+    const wsLogs = XLSX.utils.json_to_sheet(logRows)
+    wsLogs["!cols"] = [
+      { wch: 14 },
+      { wch: 11 },
+      { wch: 12 },
+      { wch: 28 },
+      { wch: 20 },
+      { wch: 10 },
+      { wch: 10 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 38 },
+      { wch: 22 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 30 },
+    ]
+    XLSX.utils.book_append_sheet(wb, wsLogs, "Stock-In Log")
+
+    XLSX.writeFile(wb, `stock-in-report_${start}_to_${end}.xlsx`)
+  }
+
+  const generateCSV = (data: any, start: string, end: string) => {
+    let csv = "Stock-In & Cost Hub Report\n"
+    csv += `Date Range: ${start || "All-Time"} to ${end || "All-Time"}\n\n`
+
+    csv += "--- COST HUB SUMMARY ---\n"
+    csv += "Cost Hub,Entries,Unique Products,Total Qty,Total Value (INR)\n"
+    ;(data.costHubSummary || []).forEach((h: any) => {
+      csv += `"${h.costHub}",${h.entriesCount},${h.uniqueProducts},${h.totalQty},${Number(h.totalValue).toFixed(2)}\n`
     })
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    csv += "\n--- DETAILED STOCK-IN LOG ---\n"
+    csv += "Date & Time,Type,Product,Category,Quantity,Unit,Buy Rate (INR),Total Value (INR),Cost Hub(s),Vendor,Bill #,Logged By,Notes\n"
+
+    ;(data.logs || []).forEach((log: any) => {
+      const dt = new Date(log.createdAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }).replace(/,/g, "")
+      csv += `"${dt}","${log.type}","${log.itemName}","${log.category}",${log.quantity},"${log.unit}",${Number(log.rate).toFixed(2)},${Number(log.value).toFixed(2)},"${(log.costHubText || "").replace(/"/g, '""')}","${log.vendorName || ""}","${log.billNo || ""}","${log.userName}","${(log.notes || "").replace(/"/g, '""')}"\n`
+    })
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
     const link = document.createElement("a")
     const url = URL.createObjectURL(blob)
     link.setAttribute("href", url)
-    link.setAttribute("download", `inventory_ledger_${start || "all"}_to_${end || "all"}.csv`)
+    link.setAttribute("download", `stock-in-report_${start || "all"}_to_${end || "all"}.csv`)
     link.style.visibility = "hidden"
     document.body.appendChild(link)
     link.click()
@@ -140,171 +312,181 @@ export function ExportStockInButton() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={
-        <Button className="h-12 px-6 rounded-2xl md:rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full shrink-0">
-          <FileText className="w-5 h-5" />
-          Export PDF Report
-        </Button>
-      } />
+      <DialogTrigger
+        render={
+          <Button className="h-12 px-6 rounded-2xl md:rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-wider text-[11px] sm:w-auto w-full shrink-0">
+            <FileSpreadsheet className="w-5 h-5" />
+            Download Excel
+          </Button>
+        }
+      />
 
-      <DialogContent className="sm:max-w-[500px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl sm:rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col" showCloseButton={false}>
-        {/* Explicit Close Button */}
-        <DialogClose render={
-          <button className="absolute top-8 right-8 p-3 rounded-2xl bg-foreground/5 border border-border text-foreground/40 hover:text-foreground transition-all active:scale-90 z-50">
-            <X className="w-5 h-5" />
-          </button>
-        } />
-        
-        {/* Glowing Decorator */}
-        <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-[80px] -z-10"></div>
-        
-        <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-6 sm:p-10 flex flex-col">
-          <DialogHeader className="mb-6">
-            <div className="w-16 h-16 bg-emerald-500/10 rounded-[1.5rem] flex items-center justify-center mb-6 border border-emerald-500/20 shadow-inner">
-              <ClipboardList className="w-8 h-8 text-emerald-500" />
+      <DialogContent
+        className="sm:max-w-[520px] w-[95vw] lg:w-full bg-background/95 border-border rounded-xl shadow-2xl p-0 overflow-hidden max-h-[92vh] flex flex-col"
+        showCloseButton={false}
+      >
+        <DialogClose
+          render={
+            <button className="absolute top-6 right-6 p-2.5 rounded-xl bg-foreground/5 border border-border text-foreground/50 hover:text-foreground transition-all active:scale-90 z-50">
+              <X className="w-5 h-5" />
+            </button>
+          }
+        />
+
+        <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/10 rounded-full blur-[80px] -z-10" />
+
+        <div className="flex-1 overflow-y-auto custom-scrollbar-premium p-6 sm:p-8 flex flex-col">
+          <DialogHeader className="mb-5">
+            <div className="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-4 border border-emerald-500/20 shadow-inner">
+              <ClipboardList className="w-7 h-7 text-emerald-500" />
             </div>
-            <DialogTitle className="text-3xl font-black text-foreground tracking-tighter uppercase leading-none">Export PDF Ledger</DialogTitle>
-            <DialogDescription className="text-muted-foreground font-medium mt-4 tracking-tight leading-relaxed text-sm">
-              Filter the master ledger by date range and activities to download a detailed PDF audit report.
+            <DialogTitle className="text-2xl font-black text-foreground tracking-tight uppercase leading-none">
+              Download Stock-In Excel
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground font-medium mt-2.5 tracking-tight leading-relaxed text-sm">
+              Exports a 4-sheet Excel workbook with Cost Hub Summary, Category/Group totals, Product-wise Cost Hub breakdown, and Date-wise Stock-In Log.
             </DialogDescription>
           </DialogHeader>
 
-          <form className="space-y-6 sm:space-y-8">
-            {/* Date Selection */}
+          <form className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2.5">
-                <Label htmlFor="startDate" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.25em] ml-1">From Date</Label>
-                <div className="relative">
-                  <Input
-                    type="date"
-                    id="startDate"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="h-12 bg-foreground/[0.03] border-border text-foreground rounded-2xl pl-4 pr-4 text-xs font-bold focus-visible:ring-emerald-500/40 focus:border-emerald-500/50 transition-all shadow-inner"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="startDate" className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
+                  From Date
+                </Label>
+                <Input
+                  type="date"
+                  id="startDate"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="h-11 bg-foreground/[0.03] border-border text-foreground rounded-xl px-3 text-xs font-bold focus-visible:ring-emerald-500/40 focus:border-emerald-500/50 transition-all"
+                />
               </div>
 
-              <div className="space-y-2.5">
-                <Label htmlFor="endDate" className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.25em] ml-1">To Date</Label>
-                <div className="relative">
-                  <Input
-                    type="date"
-                    id="endDate"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="h-12 bg-foreground/[0.03] border-border text-foreground rounded-2xl pl-4 pr-4 text-xs font-bold focus-visible:ring-emerald-500/40 focus:border-emerald-500/50 transition-all shadow-inner"
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="endDate" className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
+                  To Date
+                </Label>
+                <Input
+                  type="date"
+                  id="endDate"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="h-11 bg-foreground/[0.03] border-border text-foreground rounded-xl px-3 text-xs font-bold focus-visible:ring-emerald-500/40 focus:border-emerald-500/50 transition-all"
+                />
               </div>
             </div>
 
-            {/* Checkbox Filtering */}
-            <div className="space-y-3">
-              <Label className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.25em] ml-1">Activity Types</Label>
-              <div className="bg-foreground/[0.02] border border-border/50 rounded-2xl p-5 space-y-3.5 shadow-inner">
-                
+            <div className="space-y-2.5">
+              <Label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider ml-1">
+                Include Activity Types
+              </Label>
+              <div className="bg-foreground/[0.02] border border-border/60 rounded-2xl p-4 shadow-inner">
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.STOCK_IN}
                       onChange={() => toggleType("STOCK_IN")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
-                      Stock In
+                    <span className="text-xs font-bold text-foreground/90 group-hover:text-foreground">
+                      Stock In (Purchases)
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.DISPATCH}
                       onChange={() => toggleType("DISPATCH")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
+                    <span className="text-xs font-bold text-foreground/75 group-hover:text-foreground">
                       Dispatches
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.WASTE}
                       onChange={() => toggleType("WASTE")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
+                    <span className="text-xs font-bold text-foreground/75 group-hover:text-foreground">
                       Waste / Spoilage
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.ADJUSTMENT}
                       onChange={() => toggleType("ADJUSTMENT")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
+                    <span className="text-xs font-bold text-foreground/75 group-hover:text-foreground">
                       Adjustments
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.CONSUMPTION}
                       onChange={() => toggleType("CONSUMPTION")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
+                    <span className="text-xs font-bold text-foreground/75 group-hover:text-foreground">
                       POS Sales (Qty)
                     </span>
                   </label>
 
-                  <label className="flex items-center gap-3 cursor-pointer group">
+                  <label className="flex items-center gap-2.5 cursor-pointer group">
                     <input
                       type="checkbox"
                       checked={types.REVERSAL}
                       onChange={() => toggleType("REVERSAL")}
-                      className="w-4 h-4 rounded border-border text-emerald-500 focus:ring-emerald-500/30 focus:ring-offset-0 bg-foreground/[0.03] cursor-pointer accent-emerald-500"
+                      className="w-4 h-4 rounded border-border cursor-pointer accent-emerald-600"
                     />
-                    <span className="text-[10px] font-black text-foreground/80 group-hover:text-foreground uppercase tracking-wider transition-colors">
+                    <span className="text-xs font-bold text-foreground/75 group-hover:text-foreground">
                       Reversals
                     </span>
                   </label>
                 </div>
-
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-3 pt-2">
-              <DialogClose render={
-                <Button type="button" variant="outline" className="flex-[1] h-14 rounded-2xl border-border bg-foreground/5 hover:bg-foreground/10 text-foreground font-black text-[10px] uppercase tracking-widest transition-all">
-                  Cancel
-                </Button>
-              } />
+            <div className="flex gap-3 pt-1">
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-[1] h-12 rounded-xl border-border bg-foreground/5 hover:bg-foreground/10 text-foreground font-bold text-xs uppercase tracking-wider transition-all"
+                  >
+                    Cancel
+                  </Button>
+                }
+              />
               <Button
                 type="button"
                 onClick={(e) => handleExport(e, "CSV")}
-                disabled={loadingCsv || loadingPdf}
-                className="flex-[2] h-14 rounded-2xl bg-amber-600 hover:bg-amber-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(245,158,11,0.5)] transition-all active:scale-95 gap-2 uppercase tracking-widest text-[11px]"
+                disabled={loadingCsv || loadingExcel}
+                className="flex-[1] h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold shadow-md transition-all active:scale-95 gap-2 uppercase tracking-wider text-xs"
               >
-                {loadingCsv ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileSpreadsheet className="w-5 h-5" />}
+                {loadingCsv ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                 {loadingCsv ? "..." : "CSV"}
               </Button>
               <Button
                 type="button"
-                onClick={(e) => handleExport(e, "PDF")}
-                disabled={loadingCsv || loadingPdf}
-                className="flex-[3] h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2.5 uppercase tracking-widest text-[11px]"
+                onClick={(e) => handleExport(e, "EXCEL")}
+                disabled={loadingCsv || loadingExcel}
+                className="flex-[2] h-12 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-[0_12px_24px_-8px_rgba(16,185,129,0.5)] transition-all active:scale-95 gap-2 uppercase tracking-wider text-xs"
               >
-                {loadingPdf ? <Loader2 className="w-5 h-5 animate-spin" /> : <FileText className="w-5 h-5" />}
-                {loadingPdf ? "Generating..." : "Download PDF"}
+                {loadingExcel ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+                {loadingExcel ? "Generating..." : "Download Excel (.xlsx)"}
               </Button>
             </div>
           </form>
