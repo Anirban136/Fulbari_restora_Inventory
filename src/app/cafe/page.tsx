@@ -359,7 +359,7 @@ export default async function CafeDashboard({
                                 {tab.paymentMode}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right font-bold text-foreground">
+                            <td className="px-4 py-3 text-right font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
                               <span
                                 className={
                                   tab.status === "CANCELLED"
@@ -370,8 +370,8 @@ export default async function CafeDashboard({
                                 ₹{tab.totalAmount.toFixed(0)}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-right">
-                              <div className="flex items-center justify-end gap-1">
+                            <td className="px-4 py-3 text-right whitespace-nowrap">
+                              <div className="flex items-center justify-end gap-1.5">
                                 <TabReceiptModal
                                   tabId={tab.id}
                                   customerName={tab.customerName}
@@ -393,19 +393,20 @@ export default async function CafeDashboard({
                                     paymentMode={tab.paymentMode}
                                     closedAt={tab.closedAt}
                                     accentColor="amber"
+                                    compact
                                   />
                                 )}
                                 {(tab.status === "CLOSED" || tab.status === "CANCELLED") && (
-                                  <form action={reopenTab.bind(null, tab.id)}>
+                                  <Link href={`/tabs/${tab.id}?edit=1`} title="Edit Bill">
                                     <Button
-                                      type="submit"
+                                      type="button"
                                       variant="ghost"
                                       size="icon"
                                       className="h-8 w-8 text-muted-foreground hover:text-foreground"
                                     >
                                       <Edit className="w-4 h-4" />
                                     </Button>
-                                  </form>
+                                  </Link>
                                 )}
                               </div>
                             </td>

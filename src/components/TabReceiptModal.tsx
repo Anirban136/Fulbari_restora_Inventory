@@ -80,9 +80,9 @@ export function TabReceiptModal({
       <button
         onClick={() => setOpen(true)}
         title="View bill"
-        className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-3 py-1.5 rounded-lg border transition-all ${accent.trigger}`}
+        className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-indigo-500/25 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-all whitespace-nowrap cursor-pointer"
       >
-        <ShoppingBag className="w-3 h-3" />
+        <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
         View Bill
       </button>
 

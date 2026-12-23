@@ -14,8 +14,15 @@ import { cn } from "@/lib/utils"
 import { PosProvider } from "./PosContext"
 import { PosCartList } from "./PosCartList"
 
-export default async function TabTerminal({ params }: { params: Promise<{ tabId: string }> }) {
+export default async function TabTerminal({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ tabId: string }>
+  searchParams: Promise<{ edit?: string }>
+}) {
   const { tabId } = await params
+  const { edit } = (await searchParams) || {}
   
   const session = await getServerSession(authOptions)
   if (!session) redirect('/login')
@@ -33,8 +40,9 @@ export default async function TabTerminal({ params }: { params: Promise<{ tabId:
 
   const isCafe = tab.Outlet.type === "CAFE"
 
-  // ===== CLOSED STATE: Show Receipt + Print Screen =====
-  if (tab.status === "CLOSED" || tab.status === "CANCELLED") {
+  // ===== CLOSED STATE: Show Receipt + Print Screen (unless explicitly editing via ?edit=1) =====
+  const isEditingClosed = edit === "1" && (tab.status === "CLOSED" || tab.status === "CANCELLED")
+  if ((tab.status === "CLOSED" || tab.status === "CANCELLED") && !isEditingClosed) {
     return (
       <div className={`min-h-screen bg-background flex items-center justify-center p-6 relative`}>
         {/* Background */}

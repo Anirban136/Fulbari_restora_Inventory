@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useCallback, useEffect } from "react"
-import { Printer, Loader2, CheckCircle2, AlertCircle, Bluetooth, BluetoothOff, Unplug } from "lucide-react"
+import { Printer, Loader2, CheckCircle2, AlertCircle, Bluetooth, BluetoothOff, Unplug, X } from "lucide-react"
 
 // Known service UUIDs for thermal printers
 const PRINTER_SERVICES = [
@@ -33,6 +33,7 @@ interface PrintReceiptButtonProps {
   closedAt: Date | string | null
   accentColor?: string
   isSidebar?: boolean
+  compact?: boolean
 }
 
 // Generate PLAIN TEXT receipt bytes (no ESC/POS commands - maximum compatibility)
@@ -259,8 +260,9 @@ let globalSerialPort: any = null
 export function PrintReceiptButton({
   outletName, tokenNumber, tableName, customerName, tabId,
   items, totalAmount, paymentMode, closedAt,
-  accentColor = "amber", isSidebar = false
+  accentColor = "amber", isSidebar = false, compact = false
 }: PrintReceiptButtonProps) {
+  const [modalOpen, setModalOpen] = useState(false)
   const [btStatus, setBtStatus] = useState<"disconnected" | "connecting" | "connected" | "error">("disconnected")
   const [printStatus, setPrintStatus] = useState<"idle" | "printing_customer" | "printing_kitchen" | "success" | "error">("idle")
   const [deviceName, setDeviceName] = useState("")
@@ -598,7 +600,7 @@ export function PrintReceiptButton({
 
   const isAmber = accentColor === "amber"
 
-  return (
+  const controlsContent = (
     <div className="flex flex-col items-center gap-3 w-full">
       {/* Connect Printer Buttons / Status (desktop only) */}
       {!isAndroid && (
@@ -710,5 +712,54 @@ export function PrintReceiptButton({
         </span>
       )}
     </div>
+  )
+
+  if (!compact) return controlsContent
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setModalOpen(true)}
+        title="Print receipt"
+        className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-violet-500/25 bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 transition-all whitespace-nowrap cursor-pointer"
+      >
+        <Printer className="w-3.5 h-3.5 shrink-0" />
+        Print
+      </button>
+
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md"
+          onClick={(e) => e.target === e.currentTarget && setModalOpen(false)}
+        >
+          <div className="relative w-full max-w-sm rounded-2xl border border-border bg-card shadow-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-300 flex items-center justify-center">
+                  <Printer className="w-4 h-4" />
+                </div>
+                <div className="text-left">
+                  <p className="text-sm font-bold text-foreground">
+                    Print Receipt {tokenNumber ? `#${tokenNumber}` : ""}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {customerName || "Walk-in"} · ₹{totalAmount.toFixed(0)}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {controlsContent}
+          </div>
+        </div>
+      )}
+    </>
   )
 }

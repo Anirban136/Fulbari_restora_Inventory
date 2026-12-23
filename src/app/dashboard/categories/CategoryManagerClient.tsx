@@ -1,10 +1,11 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Layers, Search, Edit3, Trash2, Info, LayoutGrid, Store, Warehouse } from "lucide-react"
+import { Layers, Search, Edit3, Trash2, Info, LayoutGrid, Store, Warehouse, Plus, Loader2 } from "lucide-react"
 import { DeleteVerificationDialog } from "@/components/DeleteVerificationDialog"
 import {
   getAggregatedCategories,
+  createCategory,
   updateCategoryLabel,
   deleteCategory,
 } from "./actions"
@@ -30,6 +31,10 @@ export function CategoryManagerClient({
   const [categories, setCategories] = useState(initialCategories)
   const [searchTerm, setSearchTerm] = useState("")
   const [scope, setScope] = useState<FilterScope>("ALL")
+
+  const [isAdding, setIsAdding] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState("")
+  const [addingLoading, setAddingLoading] = useState(false)
 
   const [isEditing, setIsEditing] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<any>(null)
@@ -63,6 +68,26 @@ export function CategoryManagerClient({
         categories.find((c) => c.name === "UNCATEGORIZED")?.inventoryCount || 0,
     }
   }, [categories])
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const standardized = newCategoryName.trim().toUpperCase()
+    if (!standardized) return
+    setAddingLoading(true)
+    try {
+      toast.loading("Adding category...", { id: "category-create" })
+      await createCategory(standardized)
+      const fresh = await getAggregatedCategories()
+      setCategories(fresh)
+      toast.success(`Category "${standardized}" added`, { id: "category-create" })
+      setIsAdding(false)
+      setNewCategoryName("")
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to add category", { id: "category-create" })
+    } finally {
+      setAddingLoading(false)
+    }
+  }
 
   const handleRename = async () => {
     if (!newLabel.trim()) return
@@ -102,35 +127,35 @@ export function CategoryManagerClient({
     <div className="space-y-6">
       {/* 3 Summary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-violet border rounded-2xl p-5 flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Total Categories</p>
-            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Total Categories</p>
+            <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">{stats.total}</p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-emerald border rounded-2xl p-5 flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Store className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-muted-foreground">Top Category</p>
-            <p className="text-xl font-bold text-foreground truncate">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Top Category</p>
+            <p className="text-xl font-bold text-white truncate mt-0.5">
               {stats.topCategory}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 shadow-2xs flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300 flex items-center justify-center shrink-0">
+        <div className="aurora-kpi-indigo border rounded-2xl p-5 flex items-center gap-4">
+          <div className="w-11 h-11 rounded-xl bg-white/20 text-white flex items-center justify-center shrink-0">
             <Warehouse className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-xs font-medium text-muted-foreground">Uncategorized Items</p>
-            <p className="text-2xl font-bold text-foreground">
+            <p className="text-xs font-semibold uppercase tracking-wider text-white/90">Uncategorized Items</p>
+            <p className="text-2xl font-bold text-white mt-0.5 tabular-nums">
               {stats.uncategorizedCount}
             </p>
           </div>
@@ -162,14 +187,23 @@ export function CategoryManagerClient({
             ))}
           </div>
 
-          <div className="relative flex-1 sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-            <Input
-              placeholder="Search categories..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-9 pl-9 bg-card border-border rounded-lg text-sm"
-            />
+          <div className="flex items-center gap-2.5 flex-1 sm:flex-initial sm:justify-end">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Input
+                placeholder="Search categories..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="h-9 pl-9 bg-card border-border rounded-lg text-sm"
+              />
+            </div>
+            <Button
+              type="button"
+              onClick={() => setIsAdding(true)}
+              className="h-9 px-3.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs gap-1.5 shrink-0"
+            >
+              <Plus className="w-4 h-4" /> Add Category
+            </Button>
           </div>
         </div>
 
@@ -233,6 +267,51 @@ export function CategoryManagerClient({
           )}
         </div>
       </div>
+
+      {/* Add Category Dialog */}
+      <Dialog open={isAdding} onOpenChange={setIsAdding}>
+        <DialogContent className="border-border rounded-2xl bg-card text-foreground max-w-md shadow-xl">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold flex items-center gap-2">
+              <Plus className="w-5 h-5 text-[#6D28D9]" />
+              Add New Category
+            </DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4 py-2">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Category Name
+              </label>
+              <Input
+                value={newCategoryName}
+                onChange={(e) => setNewCategoryName(e.target.value)}
+                className="h-10 bg-muted/40 border-border rounded-lg uppercase font-semibold"
+                placeholder="e.g. BEVERAGES, SNACKS, DAIRY"
+                autoFocus
+                required
+              />
+            </div>
+            <DialogFooter className="gap-2">
+              <Button type="button" variant="outline" onClick={() => setIsAdding(false)}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={addingLoading || !newCategoryName.trim()}
+                className="bg-[#6D28D9] hover:bg-[#5B21B6] text-white"
+              >
+                {addingLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> Creating...
+                  </>
+                ) : (
+                  "Create Category"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Rename Dialog */}
       <Dialog open={isEditing} onOpenChange={setIsEditing}>

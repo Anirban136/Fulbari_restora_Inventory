@@ -261,7 +261,7 @@ export async function closeTab(data: FormData) {
       paymentMode,
       tokenNumber,
       totalPaid: { increment: paymentMode === "COMPLEMENTARY" ? 0 : sessionSubtotal },
-      closedAt: new Date(),
+      closedAt: tab.status === "CLOSED" && tab.closedAt ? tab.closedAt : new Date(),
       splitCashAmount: paymentMode === "SPLIT" ? splitCashAmount : null,
       splitOnlineAmount: paymentMode === "SPLIT" ? splitOnlineAmount : null
     }
