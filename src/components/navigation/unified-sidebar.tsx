@@ -102,7 +102,7 @@ export function UnifiedSidebar({ user }: { user: any }) {
 
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-[100] w-60 transform transition-transform duration-200 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0",
+          "fixed inset-y-0 left-0 z-[100] w-64 transform transition-transform duration-200 ease-out lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0",
           isOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -143,20 +143,43 @@ export function UnifiedSidebar({ user }: { user: any }) {
             {groups.map((grp) => {
               const items = filteredItems.filter((i) => i.group === grp.key)
               if (items.length === 0) return null
-              const dotColor =
+
+              const groupMeta =
                 grp.key === "MAIN"
-                  ? "bg-violet-600"
+                  ? {
+                      dot: "bg-violet-500",
+                      header: "text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-500/15",
+                      iconBox: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300",
+                    }
                   : grp.key === "INVENTORY"
-                  ? "bg-purple-600"
+                  ? {
+                      dot: "bg-indigo-500",
+                      header: "text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15",
+                      iconBox: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
+                    }
                   : grp.key === "OUTLETS"
-                  ? "bg-emerald-600"
-                  : "bg-amber-600"
+                  ? {
+                      dot: "bg-emerald-500",
+                      header: "text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15",
+                      iconBox: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
+                    }
+                  : {
+                      dot: "bg-amber-500",
+                      header: "text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/15",
+                      iconBox: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+                    }
+
               return (
-                <div key={grp.key} className="space-y-1">
-                  <p className="px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-violet-300/65 mb-1.5 flex items-center gap-1.5">
-                    <span className={cn("w-1.5 h-1.5 rounded-full", dotColor)} />
+                <div key={grp.key} className="space-y-1.5">
+                  <div
+                    className={cn(
+                      "px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider mb-1.5 flex items-center gap-2 w-fit",
+                      groupMeta.header
+                    )}
+                  >
+                    <span className={cn("w-2 h-2 rounded-full", groupMeta.dot)} />
                     {grp.label}
-                  </p>
+                  </div>
                   {items.map((item) => {
                     const isActive = pathname === item.href
                     return (
@@ -165,18 +188,20 @@ export function UnifiedSidebar({ user }: { user: any }) {
                         href={item.href}
                         prefetch={true}
                         className={cn(
-                          "flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-medium transition-all",
+                          "flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-all",
                           isActive
-                            ? "bg-gradient-to-r from-violet-600 to-purple-600 text-white shadow-md shadow-violet-500/25 font-semibold"
-                            : "text-slate-600 dark:text-violet-100/80 hover:text-slate-900 dark:hover:text-white hover:bg-violet-50 dark:hover:bg-white/10"
+                            ? "bg-gradient-to-r from-[#6D28D9] to-[#4F46E5] text-white shadow-md shadow-violet-500/25 font-semibold"
+                            : "text-slate-700 dark:text-violet-100/90 hover:text-slate-950 dark:hover:text-white hover:bg-violet-50/80 dark:hover:bg-white/10"
                         )}
                       >
-                        <item.icon
+                        <span
                           className={cn(
-                            "w-4 h-4 shrink-0",
-                            isActive ? "text-white" : "text-slate-400 dark:text-violet-300/80"
+                            "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                            isActive ? "bg-white/20 text-white" : groupMeta.iconBox
                           )}
-                        />
+                        >
+                          <item.icon className="w-4 h-4" />
+                        </span>
                         <span className="truncate">{item.name}</span>
                       </Link>
                     )
