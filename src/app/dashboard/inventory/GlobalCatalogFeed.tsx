@@ -53,6 +53,24 @@ type AuditLog = {
   Vendor: { id: string; name: string } | null
 }
 
+const CATEGORY_BADGE_CLASSES = [
+  "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-500/20 dark:text-violet-200 dark:border-violet-400/30",
+  "bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-200 dark:border-indigo-400/30",
+  "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-400/30",
+  "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/20 dark:text-amber-200 dark:border-amber-400/30",
+  "bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-500/20 dark:text-sky-200 dark:border-sky-400/30",
+  "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200 dark:bg-fuchsia-500/20 dark:text-fuchsia-200 dark:border-fuchsia-400/30",
+]
+
+function getCategoryBadgeClass(category: string): string {
+  const str = category || "Uncategorized"
+  let hash = 0
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0
+  }
+  return CATEGORY_BADGE_CLASSES[hash % CATEGORY_BADGE_CLASSES.length]
+}
+
 function getActionBadge(type: string) {
   switch (type) {
     case "STOCK_IN":
@@ -112,7 +130,7 @@ export function GlobalCatalogFeed({
   const [sortBy, setSortBy] = useState<"NAME" | "STOCK_ASC" | "STOCK_DESC" | "PRICE_DESC">(
     "NAME"
   )
-  const [viewMode, setViewMode] = useState<"TABLE" | "GRID">("TABLE")
+  const [viewMode, setViewMode] = useState<"TABLE" | "GRID">("GRID")
   const [itemToDelete, setItemToDelete] = useState<any>(null)
   const [historyItem, setHistoryItem] = useState<any>(null)
 
@@ -121,9 +139,9 @@ export function GlobalCatalogFeed({
   const [auditType, setAuditType] = useState<string>("ALL")
   const [auditUser, setAuditUser] = useState<string>("ALL")
 
-  // Pagination state (10 records per page)
+  // Pagination state (12 records per page for 4-col grid)
   const [catalogPage, setCatalogPage] = useState(1)
-  const [catalogPageSize, setCatalogPageSize] = useState(10)
+  const [catalogPageSize, setCatalogPageSize] = useState(12)
   const [auditPage, setAuditPage] = useState(1)
   const [auditPageSize, setAuditPageSize] = useState(10)
 
@@ -355,12 +373,12 @@ export function GlobalCatalogFeed({
             {/* GRID VIEW (Mobile + Desktop Grid Toggle) */}
             <div
               className={cn(
-                "p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3",
+                "p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5",
                 viewMode === "TABLE" && "lg:hidden"
               )}
             >
               {paginatedItems.length === 0 ? (
-                <div className="col-span-full py-12 text-center text-muted-foreground">
+                <div className="col-span-full py-14 text-center text-muted-foreground">
                   No products match your filter
                 </div>
               ) : (
@@ -371,25 +389,64 @@ export function GlobalCatalogFeed({
                     item.currentStock > 0 &&
                     item.currentStock <= item.minStock
                   const lastLog = latestChangeByItem[item.id]
+                  const hasConversion = (item.piecesPerBox || 0) > 1
+                  const stockValue = Math.max(0, item.currentStock) * (item.costPerUnit || 0)
+                  const progress = Math.min(
+                    Math.max(
+                      (item.currentStock / ((item.minStock || 10) * 4)) * 100,
+                      8
+                    ),
+                    100
+                  )
 
                   return (
                     <div
                       key={item.id}
-                      className="bg-card border border-border rounded-lg p-3.5 space-y-2.5"
+                      className={cn(
+                        "rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all hover:shadow-md",
+                        isCritical
+                          ? "border-rose-200 dark:border-rose-500/30 bg-rose-50/40 dark:bg-rose-500/[0.05]"
+                          : isLow
+                            ? "border-amber-200 dark:border-amber-500/30 bg-amber-50/40 dark:bg-amber-500/[0.05]"
+                            : "border-emerald-200 dark:border-emerald-500/25 bg-emerald-50/35 dark:bg-emerald-500/[0.04]"
+                      )}
                     >
                       <div className="flex justify-between items-start gap-2">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-foreground truncate">
+                          <h3
+                            className="text-sm font-bold text-foreground truncate"
+                            title={item.name}
+                          >
                             {item.name}
                           </h3>
-                          <span className="text-xs text-muted-foreground">
-                            {item.category || "Uncategorized"}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span
+                              className={cn(
+                                "px-2 py-0.5 rounded-full border text-[10px] font-semibold",
+                                getCategoryBadgeClass(item.category || "Uncategorized")
+                              )}
+                            >
+                              {item.category || "Uncategorized"}
+                            </span>
+                            <span
+                              className={cn(
+                                "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider",
+                                isCritical
+                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-500/25 dark:text-rose-200"
+                                  : isLow
+                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-500/25 dark:text-amber-200"
+                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-200"
+                              )}
+                            >
+                              {isCritical ? "Out" : isLow ? "Low" : "In Stock"}
+                            </span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0">
+
+                        <div className="flex items-center gap-0.5 shrink-0">
                           <button
                             onClick={() => setHistoryItem(item)}
-                            className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted"
+                            className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-background/80"
                             title="View change history"
                           >
                             <History className="w-3.5 h-3.5" />
@@ -404,6 +461,7 @@ export function GlobalCatalogFeed({
                             <button
                               onClick={() => setItemToDelete(item)}
                               className="p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
+                              title="Delete item"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -411,27 +469,62 @@ export function GlobalCatalogFeed({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-border text-xs">
-                        <span
-                          className={cn(
-                            "font-mono font-bold",
-                            isCritical
-                              ? "text-rose-600"
-                              : isLow
-                                ? "text-amber-600"
-                                : "text-emerald-600"
-                          )}
-                        >
-                          {item.currentStock} {item.piecesPerBox ? "pcs" : item.unit}
-                        </span>
-                        <span className="font-mono font-semibold text-foreground">
-                          ₹{item.sellPrice?.toFixed(2) || "0.00"}
+                      {/* Stock Progress Bar + Qty */}
+                      <div className="space-y-1.5">
+                        <div className="h-2 w-full bg-slate-200/80 dark:bg-white/10 rounded-full overflow-hidden">
+                          <div
+                            className={cn(
+                              "h-full rounded-full transition-all",
+                              isCritical
+                                ? "bg-rose-500"
+                                : isLow
+                                  ? "bg-amber-500"
+                                  : "bg-emerald-500"
+                            )}
+                            style={{ width: `${isCritical ? 0 : progress}%` }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-xs pt-0.5">
+                          <span className="text-[11px] text-muted-foreground font-medium">
+                            Min: {item.minStock || 0} {item.unit}
+                          </span>
+                          <span
+                            className={cn(
+                              "px-2 py-0.5 rounded-md font-bold tabular-nums",
+                              isCritical
+                                ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                                : isLow
+                                  ? "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200"
+                                  : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                            )}
+                          >
+                            {item.currentStock} {hasConversion ? "pcs" : item.unit}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Pricing & Value Footer */}
+                      <div className="flex items-center justify-between pt-2 border-t border-border/70 text-xs tabular-nums">
+                        <div>
+                          <span className="text-amber-700 dark:text-amber-300 font-semibold">
+                            Buy ₹{item.costPerUnit?.toFixed(0) || "0"}
+                          </span>
+                          <span className="text-muted-foreground mx-1">·</span>
+                          <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                            Sell ₹{item.sellPrice?.toFixed(0) || "0"}
+                          </span>
+                        </div>
+                        <span className="font-bold text-violet-700 dark:text-violet-300">
+                          Val ₹{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}
                         </span>
                       </div>
 
                       {lastLog && (
-                        <p className="text-[11px] text-muted-foreground truncate pt-1 border-t border-border/60">
-                          Last: {lastLog.User?.name} ({getActionBadge(lastLog.type).label})
+                        <p className="text-[11px] text-muted-foreground truncate pt-1 border-t border-border/50">
+                          {lastLog.User?.name || "System"} ·{" "}
+                          <span className="font-semibold">
+                            {getActionBadge(lastLog.type).label}
+                          </span>
                         </p>
                       )}
                     </div>
@@ -508,18 +601,35 @@ export function GlobalCatalogFeed({
                           </TableCell>
 
                           <TableCell className="text-right font-semibold tabular-nums">
-                            <span
-                              className={cn(
-                                "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold",
-                                isCritical
-                                  ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-                                  : isLow
-                                    ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                                    : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                              )}
-                            >
-                              {item.currentStock} {hasConversion ? "pcs" : item.unit}
-                            </span>
+                            <div className="inline-flex flex-col items-end gap-1 min-w-[90px]">
+                              <span
+                                className={cn(
+                                  "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold",
+                                  isCritical
+                                    ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                                    : isLow
+                                      ? "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
+                                      : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                                )}
+                              >
+                                {item.currentStock} {hasConversion ? "pcs" : item.unit}
+                              </span>
+                              <div className="w-20 h-1.5 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
+                                <div
+                                  className={cn(
+                                    "h-full rounded-full",
+                                    isCritical
+                                      ? "bg-rose-500"
+                                      : isLow
+                                        ? "bg-amber-500"
+                                        : "bg-emerald-500"
+                                  )}
+                                  style={{
+                                    width: `${isCritical ? 0 : Math.min(Math.max((item.currentStock / ((item.minStock || 10) * 4)) * 100, 10), 100)}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
                           </TableCell>
 
                           <TableCell className="text-right text-xs tabular-nums">
