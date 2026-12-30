@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -5,6 +6,7 @@ import { AuthProvider } from "@/components/providers/auth-provider";
 
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
+import { GlobalFeedback } from "@/components/GlobalFeedback";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -51,6 +53,9 @@ export default function RootLayout({
           <SmoothScroll>
             <AuthProvider>{children}</AuthProvider>
           </SmoothScroll>
+          <Suspense fallback={null}>
+            <GlobalFeedback />
+          </Suspense>
         </ThemeProvider>
       </body>
     </html>

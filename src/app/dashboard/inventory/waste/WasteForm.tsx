@@ -86,7 +86,7 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
         })
         idempotencyKeyRef.current = crypto.randomUUID()
         setSelectedItem(null)
-        setTimeout(() => setStatus(null), 3000)
+        setTimeout(() => setStatus(null), 6000)
         const form = document.getElementById("waste-form") as HTMLFormElement
         form?.reset()
       }
@@ -100,7 +100,16 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
   }
 
   return (
-    <div className="bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+    <div className="relative bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+      {loading && (
+        <div className="absolute inset-0 z-30 bg-background/75 backdrop-blur-xs flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center shadow-lg">
+            <Loader2 className="w-6 h-6 animate-spin" />
+          </div>
+          <p className="text-sm font-bold text-foreground">Logging Waste...</p>
+          <p className="text-xs text-muted-foreground">Updating stock &amp; vendor claim, please wait</p>
+        </div>
+      )}
       <div className="px-5 py-4 bg-gradient-to-r from-rose-600 to-red-600 text-white flex items-center gap-3">
         <div className="h-9 w-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
           <Trash2 className="w-4 h-4 text-white" />
@@ -116,6 +125,13 @@ export function WasteForm({ items, vendors, outlets }: { items: Item[], vendors:
           <div className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20 rounded-xl flex items-center gap-2.5 text-rose-700 dark:text-rose-400 text-xs font-medium">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <p>{status.error}</p>
+          </div>
+        )}
+
+        {status?.success && (
+          <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 rounded-xl flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <p>Waste logged and stock updated successfully!</p>
           </div>
         )}
 

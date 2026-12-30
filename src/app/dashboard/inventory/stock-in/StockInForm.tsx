@@ -153,7 +153,7 @@ export function StockInForm({
         setCostMode("NONE")
         setSingleHubId("")
         setSplitQtys({})
-        setTimeout(() => setStatus(null), 3000)
+        setTimeout(() => setStatus(null), 6000)
         const form = document.getElementById("stock-in-form") as HTMLFormElement
         form?.reset()
       }
@@ -167,7 +167,16 @@ export function StockInForm({
   }
 
   return (
-    <div className="w-full bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+    <div className="relative w-full bg-card border border-border rounded-2xl shadow-xs overflow-hidden">
+      {loading && (
+        <div className="absolute inset-0 z-30 bg-background/75 backdrop-blur-xs flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#6D28D9] text-white flex items-center justify-center shadow-lg">
+            <Loader2 className="w-6 h-6 animate-spin" />
+          </div>
+          <p className="text-sm font-bold text-foreground">Submitting Stock In...</p>
+          <p className="text-xs text-muted-foreground">Updating warehouse &amp; Cost Hub, please wait</p>
+        </div>
+      )}
       <div className="px-6 py-4 bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 text-white flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
@@ -661,7 +670,11 @@ export function StockInForm({
         >
           {loading ? (
             <span className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin" /> Saving...
+              <Loader2 className="w-4 h-4 animate-spin" /> Submitting Stock In...
+            </span>
+          ) : status?.success ? (
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" /> Submitted Successfully!
             </span>
           ) : (
             <span className="flex items-center gap-2">

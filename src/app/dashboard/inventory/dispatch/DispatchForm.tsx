@@ -5,7 +5,7 @@ import { dispatchStock } from "./actions"
 import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { ArrowLeftRight, AlertTriangle, CheckCircle2 } from "lucide-react"
+import { ArrowLeftRight, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react"
 import { ItemSearchableSelect } from "@/components/inventory/ItemSearchableSelect"
 import { toast } from "sonner"
 
@@ -68,7 +68,16 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
   }, [items, selectedCategory])
 
   return (
-    <div className="max-w-2xl bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+    <div className="relative max-w-2xl bg-card border border-border rounded-2xl shadow-xs overflow-hidden self-start">
+      {isPending && (
+        <div className="absolute inset-0 z-30 bg-background/75 backdrop-blur-xs flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-lg">
+            <Loader2 className="w-6 h-6 animate-spin" />
+          </div>
+          <p className="text-sm font-bold text-foreground">Submitting Dispatch...</p>
+          <p className="text-xs text-muted-foreground">Transferring stock to outlet, please wait</p>
+        </div>
+      )}
       <div className="px-5 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center gap-3">
         <div className="h-9 w-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center shrink-0">
           <ArrowLeftRight className="w-4 h-4 text-white" />
@@ -214,7 +223,17 @@ export function DispatchForm({ items, outlets }: { items: Item[]; outlets: Outle
           disabled={isPending}
           className="w-full h-11 text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs disabled:opacity-60"
         >
-          {isPending ? "Processing…" : "Approve Dispatch"}
+          {isPending ? (
+            <span className="flex items-center gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Submitting Dispatch...
+            </span>
+          ) : isSuccess ? (
+            <span className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4" /> Dispatch Submitted!
+            </span>
+          ) : (
+            "Approve Dispatch"
+          )}
         </Button>
       </form>
 

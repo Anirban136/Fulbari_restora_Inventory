@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Gift,
   Pencil,
+  Loader2,
 } from "lucide-react"
 import { PrintReceiptButton } from "@/components/PrintReceiptButton"
 import { toast } from "sonner"
@@ -52,6 +53,8 @@ export function CheckoutSidebar({
   } = usePos()
 
   const [showPriceEditor, setShowPriceEditor] = useState(false)
+  const [isPayingNow, setIsPayingNow] = useState(false)
+  const [isSubmittingClose, setIsSubmittingClose] = useState(false)
 
   const [billGenerated, setBillGenerated] = useState<boolean>(() => {
     if (typeof window === "undefined") return false
@@ -126,14 +129,28 @@ export function CheckoutSidebar({
       {!billGenerated ? (
         <Button
           onClick={async () => {
-            await assignTokenToTab(tabId)
-            setBillGenerated(true)
+            setIsPayingNow(true)
+            try {
+              await assignTokenToTab(tabId)
+              setBillGenerated(true)
+            } finally {
+              setIsPayingNow(false)
+            }
           }}
-          disabled={items.length === 0}
+          disabled={items.length === 0 || isPayingNow}
           className="w-full h-12 text-sm font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-sm"
         >
-          <Receipt className="w-4 h-4 mr-2" />
-          Pay Now (₹{dueAmount.toFixed(0)})
+          {isPayingNow ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              Preparing Checkout...
+            </>
+          ) : (
+            <>
+              <Receipt className="w-4 h-4 mr-2" />
+              Pay Now (₹{dueAmount.toFixed(0)})
+            </>
+          )}
         </Button>
       ) : (
         <div className="space-y-4">
@@ -159,7 +176,25 @@ export function CheckoutSidebar({
             />
           </div>
 
-          <form action={closeTab} className="space-y-4">
+          <form
+            action={async (formData: FormData) => {
+              if (isSubmittingClose) return
+              setIsSubmittingClose(true)
+              try {
+                await closeTab(formData)
+                toast.success(
+                  formData.get("isHold") === "true"
+                    ? "Payment Successful — Order On Hold"
+                    : "Payment Successful — Bill Closed!"
+                )
+              } catch {
+                toast.error("Failed to complete checkout. Please try again.")
+              } finally {
+                setIsSubmittingClose(false)
+              }
+            }}
+            className="space-y-4"
+          >
             <input type="hidden" name="tabId" value={tabId} />
             <input type="hidden" name="isHold" value={isHold ? "true" : "false"} />
 
@@ -290,26 +325,32 @@ export function CheckoutSidebar({
             <div className="grid grid-cols-2 gap-2.5">
               <Button
                 type="submit"
-                onClick={() => {
-                  setIsHold(true)
-                  toast.success("Payment Successful - Order On Hold")
-                }}
-                disabled={!isSplitValid || dueAmount <= 0}
+                onClick={() => setIsHold(true)}
+                disabled={!isSplitValid || dueAmount <= 0 || isSubmittingClose}
                 variant="outline"
                 className="h-11 text-xs font-semibold border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-500/30 dark:text-amber-300"
               >
-                Pay &amp; Hold
+                {isSubmittingClose && isHold ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Saving...
+                  </>
+                ) : (
+                  "Pay & Hold"
+                )}
               </Button>
               <Button
                 type="submit"
-                onClick={() => {
-                  setIsHold(false)
-                  toast.success("Payment Successful - Tab Closed")
-                }}
-                disabled={!isSplitValid || dueAmount <= 0}
+                onClick={() => setIsHold(false)}
+                disabled={!isSplitValid || dueAmount <= 0 || isSubmittingClose}
                 className="h-11 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
               >
-                Pay &amp; Close
+                {isSubmittingClose && !isHold ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Closing...
+                  </>
+                ) : (
+                  "Pay & Close"
+                )}
               </Button>
             </div>
           </form>
