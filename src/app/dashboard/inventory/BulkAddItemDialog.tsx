@@ -330,7 +330,7 @@ export function BulkAddItemDialog({
         }
       />
       <DialogContent
-        className="!max-w-[97vw] w-[97vw] h-[94vh] max-h-[94vh] bg-card border-border rounded-2xl shadow-2xl p-0 overflow-hidden flex flex-col"
+        className="!max-w-[96vw] w-[96vw] lg:left-[calc(50%+8rem)] lg:w-[calc(100vw-18rem)] lg:!max-w-[calc(100vw-18rem)] h-[92vh] max-h-[92vh] bg-card border-border rounded-2xl shadow-2xl p-0 overflow-hidden flex flex-col"
         showCloseButton={false}
       >
         {/* Top Gradient Header Bar */}
@@ -475,41 +475,57 @@ export function BulkAddItemDialog({
               </Button>
             </div>
           ) : (
-            <div className="flex-1 min-h-0 overflow-auto border border-border rounded-xl bg-background">
-              <table className="w-full text-left text-sm border-collapse min-w-[1050px]">
-                <thead className="sticky top-0 z-20">
-                  <tr className="bg-gradient-to-r from-[#6D28D9] to-[#4F46E5] text-white text-xs font-bold uppercase tracking-wider">
-                    <th className="px-3 py-3.5 w-12 text-center">#</th>
-                    <th className="px-3 py-3.5 min-w-[280px]">Product Name *</th>
-                    <th className="px-3 py-3.5 min-w-[230px]">Category</th>
-                    <th className="px-3 py-3.5 w-[120px]">Unit</th>
-                    <th className="px-3 py-3.5 w-[125px]">Cost (₹)</th>
-                    <th className="px-3 py-3.5 w-[125px]">Sell (₹)</th>
-                    <th className="px-3 py-3.5 w-[105px]">Min Stock</th>
-                    <th className="px-3 py-3.5 w-[105px]">Pcs / Box</th>
-                    <th className="px-3 py-3.5 w-14 text-center">Del</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/70">
-                  {rows.map((row, idx) => (
-                    <tr
-                      key={row.id}
-                      className="even:bg-violet-50/40 dark:even:bg-violet-500/[0.04] hover:bg-violet-100/40 dark:hover:bg-violet-500/10 transition-colors"
-                    >
-                      <td className="px-3 py-2.5 text-center text-xs font-bold text-muted-foreground tabular-nums">
-                        {idx + 1}
-                      </td>
-                      <td className="px-2 py-2">
+            <div className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3">
+              {rows.map((row, idx) => {
+                const isReady = row.name.trim().length > 0
+                const boxEnabled = ["box", "packet", "plate"].includes(row.unit)
+
+                return (
+                  <div
+                    key={row.id}
+                    className={cn(
+                      "rounded-2xl border p-3.5 sm:p-4 transition-all border-l-4",
+                      isReady
+                        ? "bg-emerald-50/40 dark:bg-emerald-500/[0.06] border-emerald-200 dark:border-emerald-500/30 border-l-emerald-500 shadow-xs"
+                        : "bg-muted/25 dark:bg-white/[0.03] border-border border-l-violet-500/60"
+                    )}
+                  >
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                      {/* Row Number + Product Name */}
+                      <div className="sm:col-span-2 lg:col-span-4 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-300 flex items-center gap-1.5">
+                            <span
+                              className={cn(
+                                "w-5 h-5 rounded-md text-[11px] font-extrabold inline-flex items-center justify-center text-white",
+                                isReady ? "bg-emerald-600" : "bg-[#6D28D9]"
+                              )}
+                            >
+                              {idx + 1}
+                            </span>
+                            Product Name *
+                          </label>
+                          {isReady && (
+                            <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-500/20 px-2 py-0.5 rounded-full">
+                              Ready
+                            </span>
+                          )}
+                        </div>
                         <Input
                           value={row.name}
                           onChange={(e) =>
                             handleUpdateRow(row.id, "name", e.target.value)
                           }
-                          placeholder="Enter product name..."
+                          placeholder="e.g. Black Dog 750ml, Chicken Momo..."
                           className="h-10 text-sm font-semibold bg-background border-border focus-visible:ring-violet-500/40"
                         />
-                      </td>
-                      <td className="px-2 py-2">
+                      </div>
+
+                      {/* Category Picker */}
+                      <div className="lg:col-span-3 space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                          Category
+                        </label>
                         <BulkCategoryPicker
                           value={row.category}
                           categories={existingCategories}
@@ -517,14 +533,19 @@ export function BulkAddItemDialog({
                             handleUpdateRow(row.id, "category", val)
                           }
                         />
-                      </td>
-                      <td className="px-2 py-2">
+                      </div>
+
+                      {/* Unit */}
+                      <div className="lg:col-span-1 space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                          Unit
+                        </label>
                         <select
                           value={row.unit}
                           onChange={(e) =>
                             handleUpdateRow(row.id, "unit", e.target.value)
                           }
-                          className="h-10 w-full rounded-lg border border-border bg-background text-foreground text-sm font-semibold px-2.5 outline-none focus:ring-2 focus:ring-violet-500/40 cursor-pointer"
+                          className="h-10 w-full rounded-lg border border-border bg-background text-foreground text-sm font-semibold px-2 outline-none focus:ring-2 focus:ring-violet-500/40 cursor-pointer"
                         >
                           <option value="pcs">pcs</option>
                           <option value="kg">kg</option>
@@ -537,8 +558,13 @@ export function BulkAddItemDialog({
                           <option value="bottle">bottle</option>
                           <option value="tin">tin</option>
                         </select>
-                      </td>
-                      <td className="px-2 py-2">
+                      </div>
+
+                      {/* Cost Price */}
+                      <div className="lg:col-span-1 space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                          Cost (₹)
+                        </label>
                         <Input
                           type="number"
                           step="0.01"
@@ -546,11 +572,16 @@ export function BulkAddItemDialog({
                           onChange={(e) =>
                             handleUpdateRow(row.id, "costPerUnit", e.target.value)
                           }
-                          placeholder="0.00"
-                          className="h-10 text-sm font-semibold bg-background border-border tabular-nums"
+                          placeholder="0"
+                          className="h-10 text-sm font-semibold bg-amber-50/40 dark:bg-amber-500/10 border-amber-300/60 dark:border-amber-500/30 tabular-nums"
                         />
-                      </td>
-                      <td className="px-2 py-2">
+                      </div>
+
+                      {/* Sell Price */}
+                      <div className="lg:col-span-1 space-y-1.5">
+                        <label className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                          Sell (₹)
+                        </label>
                         <Input
                           type="number"
                           step="0.01"
@@ -558,57 +589,65 @@ export function BulkAddItemDialog({
                           onChange={(e) =>
                             handleUpdateRow(row.id, "sellPrice", e.target.value)
                           }
-                          placeholder="0.00"
-                          className="h-10 text-sm font-bold text-emerald-700 dark:text-emerald-400 bg-background border-border tabular-nums"
-                        />
-                      </td>
-                      <td className="px-2 py-2">
-                        <Input
-                          type="number"
-                          step="0.01"
-                          value={row.minStock}
-                          onChange={(e) =>
-                            handleUpdateRow(row.id, "minStock", e.target.value)
-                          }
                           placeholder="0"
-                          className="h-10 text-sm bg-background border-border tabular-nums"
+                          className="h-10 text-sm font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/40 dark:bg-emerald-500/10 border-emerald-300/60 dark:border-emerald-500/30 tabular-nums"
                         />
-                      </td>
-                      <td className="px-2 py-2">
-                        <Input
-                          type="number"
-                          value={row.piecesPerBox}
-                          onChange={(e) =>
-                            handleUpdateRow(
-                              row.id,
-                              "piecesPerBox",
-                              e.target.value
-                            )
-                          }
-                          placeholder="1"
-                          className="h-10 text-sm bg-background border-border tabular-nums disabled:opacity-40"
-                          disabled={
-                            !["box", "packet", "plate"].includes(row.unit)
-                          }
-                        />
-                      </td>
-                      <td className="px-2 py-2 text-center">
+                      </div>
+
+                      {/* Min Stock + Pcs/Box + Delete */}
+                      <div className="sm:col-span-2 lg:col-span-2 flex items-end gap-2">
+                        <div className="flex-1 space-y-1.5">
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-sky-700 dark:text-sky-300">
+                            Min
+                          </label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            value={row.minStock}
+                            onChange={(e) =>
+                              handleUpdateRow(row.id, "minStock", e.target.value)
+                            }
+                            placeholder="0"
+                            className="h-10 text-sm bg-background border-border tabular-nums"
+                          />
+                        </div>
+
+                        <div className="flex-1 space-y-1.5">
+                          <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                            Pcs/Box
+                          </label>
+                          <Input
+                            type="number"
+                            value={row.piecesPerBox}
+                            onChange={(e) =>
+                              handleUpdateRow(
+                                row.id,
+                                "piecesPerBox",
+                                e.target.value
+                              )
+                            }
+                            placeholder="1"
+                            className="h-10 text-sm bg-background border-border tabular-nums disabled:opacity-35"
+                            disabled={!boxEnabled}
+                          />
+                        </div>
+
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
                           onClick={() => handleRemoveRow(row.id)}
                           disabled={rows.length <= 1}
-                          className="h-9 w-9 text-rose-500/70 hover:text-rose-600 hover:bg-rose-500/10 disabled:opacity-30"
+                          className="h-10 w-10 shrink-0 rounded-lg text-rose-500 hover:text-rose-600 hover:bg-rose-500/15 disabled:opacity-30"
                           title="Remove row"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           )}
         </div>
