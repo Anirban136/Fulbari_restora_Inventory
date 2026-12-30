@@ -14,7 +14,7 @@ export default async function GlobalCatalogPage() {
   const isOwner = role === "OWNER" || role === "ADMIN"
   const isManager = role === "INV_MANAGER"
 
-  const [items, recentLogs] = await Promise.all([
+  const [items, recentLogs, savedCategories] = await Promise.all([
     prisma.item.findMany({
       orderBy: { name: "asc" },
     }),
@@ -28,11 +28,19 @@ export default async function GlobalCatalogPage() {
       orderBy: { createdAt: "desc" },
       take: 150,
     }),
+    prisma.category.findMany({
+      where: { scope: { in: ["CATALOG", "BOTH"] } },
+      select: { name: true },
+      orderBy: { name: "asc" },
+    }),
   ])
 
   const existingCategories = Array.from(
-    new Set(items.map((item: any) => item.category).filter(Boolean))
-  ) as string[]
+    new Set([
+      ...savedCategories.map((c) => c.name.trim().toUpperCase()),
+      ...items.map((item: any) => item.category?.trim().toUpperCase()).filter(Boolean),
+    ])
+  ).sort() as string[]
 
   // Map latest change per itemId so each product row shows "who changed what"
   const latestChangeByItem: Record<string, any> = {}

@@ -8,6 +8,7 @@ import {
   createCategory,
   updateCategoryLabel,
   deleteCategory,
+  type CategoryScope,
 } from "./actions"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,6 +35,7 @@ export function CategoryManagerClient({
 
   const [isAdding, setIsAdding] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState("")
+  const [newCategoryScope, setNewCategoryScope] = useState<CategoryScope>("BOTH")
   const [addingLoading, setAddingLoading] = useState(false)
 
   const [isEditing, setIsEditing] = useState(false)
@@ -49,8 +51,10 @@ export function CategoryManagerClient({
           .includes(searchTerm.toLowerCase())
         const matchesScope =
           scope === "ALL" ||
-          (scope === "CATALOG" && c.inventoryCount > 0) ||
-          (scope === "MENU" && c.menuCount > 0)
+          (scope === "CATALOG" &&
+            (c.inventoryCount > 0 || c.scope === "CATALOG" || c.scope === "BOTH")) ||
+          (scope === "MENU" &&
+            (c.menuCount > 0 || c.scope === "MENU" || c.scope === "BOTH"))
 
         return matchesSearch && matchesScope
       })
@@ -76,7 +80,7 @@ export function CategoryManagerClient({
     setAddingLoading(true)
     try {
       toast.loading("Adding category...", { id: "category-create" })
-      await createCategory(standardized)
+      await createCategory(standardized, newCategoryScope)
       const fresh = await getAggregatedCategories()
       setCategories(fresh)
       toast.success(`Category "${standardized}" added`, { id: "category-create" })
@@ -199,7 +203,12 @@ export function CategoryManagerClient({
             </div>
             <Button
               type="button"
-              onClick={() => setIsAdding(true)}
+              onClick={() => {
+                setNewCategoryScope(
+                  scope === "CATALOG" ? "CATALOG" : scope === "MENU" ? "MENU" : "BOTH"
+                )
+                setIsAdding(true)
+              }}
               className="h-9 px-3.5 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-xs gap-1.5 shrink-0"
             >
               <Plus className="w-4 h-4" /> Add Category
@@ -290,6 +299,33 @@ export function CategoryManagerClient({
                 autoFocus
                 required
               />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-muted-foreground">
+                Where should this category appear?
+              </label>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "CATALOG" as CategoryScope, label: "Global Catalog", icon: Warehouse },
+                  { id: "MENU" as CategoryScope, label: "Outlet Menus", icon: Store },
+                  { id: "BOTH" as CategoryScope, label: "Both", icon: LayoutGrid },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setNewCategoryScope(opt.id)}
+                    className={cn(
+                      "py-2.5 px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer",
+                      newCategoryScope === opt.id
+                        ? "bg-[#6D28D9] text-white border-[#6D28D9] shadow-xs"
+                        : "bg-muted/40 text-muted-foreground border-border hover:text-foreground"
+                    )}
+                  >
+                    <opt.icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{opt.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" onClick={() => setIsAdding(false)}>

@@ -25,10 +25,20 @@ export default async function MenusPage() {
   })
 
   const validMenuItems = menuItems.filter((item) => item.Outlet)
-  const globalItems = await prisma.item.findMany({ orderBy: { name: "asc" } })
+  const [globalItems, savedMenuCategories] = await Promise.all([
+    prisma.item.findMany({ orderBy: { name: "asc" } }),
+    prisma.category.findMany({
+      where: { scope: { in: ["MENU", "BOTH"] } },
+      select: { name: true },
+      orderBy: { name: "asc" },
+    }),
+  ])
   const existingCategories = Array.from(
-    new Set(validMenuItems.map((item: any) => item.categoryId).filter(Boolean))
-  ) as string[]
+    new Set([
+      ...savedMenuCategories.map((c) => c.name.trim().toUpperCase()),
+      ...validMenuItems.map((item: any) => item.categoryId?.trim().toUpperCase()).filter(Boolean),
+    ])
+  ).sort() as string[]
   const boxMenuItems = validMenuItems.filter((item: any) =>
     item.categoryId?.toLowerCase().includes("box")
   )

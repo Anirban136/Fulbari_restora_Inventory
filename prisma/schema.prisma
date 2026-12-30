@@ -69,6 +69,7 @@ model VendorPayment {
 model Category {
   id        String   @id @default(cuid())
   name      String   @unique
+  scope     String   @default("BOTH")
   createdAt DateTime @default(now())
 }
 
